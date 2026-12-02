@@ -133,6 +133,15 @@ th{color:var(--y);font-weight:700}
 /* portal */
 .banner{display:flex;gap:10px;align-items:center;background:rgba(var(--yr),.1);border:1px dashed rgba(var(--yr),.5);color:var(--y);padding:10px 12px;border-radius:14px;font-size:12.5px;font-weight:600;margin-bottom:14px}
 
+/* tarjeta constancia */
+.tc-box{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px}
+.tc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.tc-qr{background:#fff;border-radius:12px;padding:4px;flex:none;display:block}
+.tc-semanas{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.tc-sello{border-radius:14px;padding:10px 4px;text-align:center;border:1px solid var(--line);background:var(--card);color:var(--muted);font-weight:800;font-size:12px}
+.tc-sello.on{border-color:var(--y);background:rgba(var(--yr),.18);color:var(--y)}
+.tc-logs{list-style:none;padding:0;margin:10px 0 0;font-size:12.5px;color:var(--muted);display:flex;flex-direction:column;gap:5px}
+
 /* flotante y menú */
 .wa{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--y);color:var(--on);display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 5px rgba(var(--yr),.14);z-index:20}
 .wa svg{width:30px;height:30px}
@@ -255,7 +264,7 @@ input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--y
 /* ================= iconos ================= */
 const P = {
   home:'<path d="M3.5 10.8 12 3.5l8.5 7.3V19a1.5 1.5 0 0 1-1.5 1.5h-3.8v-5.6H8.8v5.6H5A1.5 1.5 0 0 1 3.5 19z"/>',
-  users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20c.3-3.4 2.9-5.5 6.2-5.5s5.900 2.100 6.200 5.500"/><path d="M15.800 5.200a3.400 3.400 0 0 1 0 6.600"/><path d="M18.200 14.800c1.900.6 3.200 2.300 3.400 5.200"/>',
+  users:'<circle cx="9" cy="8.5" r="3.5"/><path d="M2.8 20c.3-3.4 2.9-5.5 6.2-5.5s5.900 2.100 6.200 5.500"/><path d="M15.800 5.200a3.400 0 0 1 0 6.600"/><path d="M18.200 14.800c1.900.6 3.200 2.300 3.400 5.200"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   wallet:'<rect x="2.5" y="5.5" width="19" height="13" rx="3"/><path d="M2.500 10h19"/><circle cx="17" cy="14.200" r="1"/>',
   cal:'<rect x="3.500" y="5" width="17" height="15.500" rx="3"/><path d="M3.500 10h17M8 3v4M16 3v4"/>',
@@ -295,7 +304,6 @@ const META = {grasa:'Perder grasa', masa:'Ganar masa muscular', tono:'Tonificar'
 const FREC = {semanal:{n:'Semanal', dias:7, sem:1}, quincenal:{n:'Quincenal', dias:14, sem:2}, mensual:{n:'Mensual', dias:28, sem:4}};
 const DIAS = [['L','Lunes'],['M','Martes'],['X','Miércoles'],['J','Jueves'],['V','Viernes'],['S','Sábado'],['D','Domingo']];
 const MED = [['peso','Peso'],['estatura','Estatura'],['pantorrillas','Pantorrillas'],['piernas','Piernas'],['gluteos','Glúteos'],['abdomen','Abdomen'],['pecho','Pecho'],['espalda','Espalda'],['brazos','Brazos']];
-// medidas guardadas antes de este cambio: brazo y pierna pasan a Brazos y Piernas; lo demás se muestra aparte para no perder nada
 const MED_ANT = {brazos:'brazo', piernas:'pierna'};
 const MED_VIEJAS = [['cintura','Cintura'],['cadera','Cadera'],['grasa','% grasa']];
 const medVal = (m, k) => (m[k] !== undefined && m[k] !== null && m[k] !== '') ? m[k] : ((MED_ANT[k] && m[MED_ANT[k]] !== undefined && m[MED_ANT[k]] !== null) ? m[MED_ANT[k]] : '');
@@ -376,14 +384,12 @@ function cargar(){
   return base;
 }
 function guardarDB(){
-  if (esCliente()) return;                       // un cliente nunca guarda datos en el equipo
+  if (esCliente()) return;
   try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
   if (hayNube() && esAdmin()) programarSync();
 }
 
 /* ================= nube (Supabase propio) ================= */
-// Aquí van los datos de TU proyecto de Supabase. La llave "anon" es pública por diseño:
-// lo que protege los datos es el inicio de sesión y las reglas RLS (ver supabase/esquema.sql).
 const NUBE = {url:'https://ewlddjwdusbdbdqduqzu.supabase.co', key:'sb_publishable_Htq74qQAaQs9W8DCkKjLCA_7c7dOlnw'};
 const hayNube = () => !!(NUBE.url && NUBE.key);
 const SKEY = 'hector-gym-sesion';
@@ -391,8 +397,8 @@ let ses = (() => { try { return JSON.parse(localStorage.getItem(SKEY)); } catch(
 const guardarSes = () => { try{ ses ? localStorage.setItem(SKEY, JSON.stringify(ses)) : localStorage.removeItem(SKEY); }catch(e){} };
 const esCliente = () => !!(ses && ses.tipo === 'cliente');
 const esAdmin = () => !!(ses && ses.tipo === 'admin');
-let clienteInfo = null;                 // {id, consentimiento}
-let accesos = {}, consents = {};        // solo administrador
+let clienteInfo = null;
+let accesos = {}, consents = {};
 let snap = {}, catSnap = '', estadoNube = 'ok', tSync = null, refrescando = null;
 
 async function tokenAdmin(){
@@ -410,7 +416,7 @@ async function tokenAdmin(){
 async function sb(path, o = {}){
   const t = o.auth === false ? null : await tokenAdmin();
   const h = {apikey:NUBE.key, 'Content-Type':'application/json'};
-  if (t) h.Authorization = 'Bearer ' + t; else if (!NUBE.key.startsWith('sb_')) h.Authorization = 'Bearer ' + NUBE.key;   // las llaves nuevas (sb_publishable_…) van solo en apikey
+  if (t) h.Authorization = 'Bearer ' + t; else if (!NUBE.key.startsWith('sb_')) h.Authorization = 'Bearer ' + NUBE.key;
   if (o.prefer) h.Prefer = o.prefer;
   const r = await fetch(NUBE.url + path, {method:o.method || 'GET', headers:h, body:o.body === undefined ? undefined : JSON.stringify(o.body)});
   let j = null; try{ j = await r.json(); }catch(e){}
@@ -454,10 +460,10 @@ async function cargarAccesos(){
 }
 async function sincronizarAdmin(){
   const [cl, cat] = await Promise.all([sb('/rest/v1/clientes?select=id,data'), sb('/rest/v1/catalogo?select=data&id=eq.1')]);
-  if (!cl.length && !cat.length){                 // la nube está vacía: sube lo que hay en este equipo
+  if (!cl.length && !cat.length){
     snap = {}; catSnap = '';
     await subirCambios();
-  } else {                                       // la nube manda; se guarda copia de lo que había aquí
+  } else {
     try{ if (db.clientes.length) localStorage.setItem(KEY + '-respaldo', JSON.stringify(db)); }catch(e){}
     db = {clientes:cl.map(r => r.data), cat:(cat[0] && cat[0].data) || CAT0()};
     snap = {}; db.clientes.forEach(c => snap[c.id] = JSON.stringify(c)); catSnap = JSON.stringify(db.cat);
@@ -542,7 +548,7 @@ async function cerrarSesion(){
       try{ await subirCambios(); }
       catch(e){ if (!confirm('Hay cambios que aún no se subieron a la nube y se perderían al salir. ¿Salir de todos modos?')) return; }
     }
-    try{ localStorage.removeItem(KEY); }catch(e){}        // en un equipo ajeno no se deja nada guardado
+    try{ localStorage.removeItem(KEY); }catch(e){}
     ses = null; guardarSes(); snap = {}; catSnap = ''; accesos = {}; consents = {}; db = {clientes:[], cat:CAT0()};
   }
   history.replaceState(null, '', location.pathname + location.search);
@@ -591,7 +597,7 @@ const respaldoTxt = () => (hayNube() && esAdmin())
   ? 'Tus datos se guardan en la nube y una copia queda en este equipo. Aun así, exporta un respaldo de vez en cuando.'
   : 'Tus datos se guardan solo en este dispositivo. Exporta un respaldo de vez en cuando.';
 
-/* ---------- acceso de clientes (lo maneja el administrador) ---------- */
+/* ---------- acceso de clientes ---------- */
 const codigosNuevos = {};
 function generarCodigo(){
   const abc = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', b = new Uint8Array(8); crypto.getRandomValues(b);
@@ -602,7 +608,7 @@ async function darAcceso(id){
   if (!String(c.usuario || '').trim() && !String(c.telefono || '').trim()){ alert('Primero agrega un usuario o número de WhatsApp al cliente (botón Editar).'); return; }
   if (accesos[id] && !confirm('Se creará un código nuevo y el anterior dejará de servir. ¿Seguir?')) return;
   try{
-    await subirCambios();                                   // el cliente tiene que existir en la nube
+    await subirCambios();
     const cod = generarCodigo();
     const j = await rpc('admin_dar_acceso', {p_cliente:id, p_codigo:cod});
     if (!j || !j.ok) throw new Error('No se pudo crear el acceso.');
@@ -643,7 +649,7 @@ async function arrancar(){
     }
     return route();
   }
-  route();                                           // administrador: se ve al instante lo guardado en este equipo
+  route();
   try{ await sincronizarAdmin(); estadoNube = 'ok'; }
   catch(e){
     if (e.sesion){ ses = null; guardarSes(); return route(); }
@@ -668,6 +674,143 @@ const sum = (arr, k) => arr.reduce((s,x) => s + Number(x[k] || 0), 0);
 const ini = n => (n || '?').trim().split(/\s+/).slice(0,2).map(x => x[0]).join('').toUpperCase();
 const optHTML = (list, sel, lab = x => x.nombre) => list.map(x => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(lab(x))}</option>`).join('');
 const obj2opts = (o, sel) => Object.entries(o).map(([k,v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(typeof v === 'string' ? v : v.n)}</option>`).join('');
+
+/* ================= tarjeta de constancia (4 semanas = 10% OFF) ================= */
+function asegurarConstancia(c){
+  if (!c.constancia || typeof c.constancia !== 'object'){
+    c.constancia = {
+      semanas: 0,
+      meta: 4,
+      premioActivo: false,
+      asistencias: [],
+      logs: []
+    };
+  } else {
+    c.constancia.meta = Number(c.constancia.meta) || 4;
+    c.constancia.semanas = Math.max(0, Number(c.constancia.semanas) || 0);
+    c.constancia.premioActivo = !!c.constancia.premioActivo;
+    if (!Array.isArray(c.constancia.asistencias)) c.constancia.asistencias = [];
+    if (!Array.isArray(c.constancia.logs)) c.constancia.logs = [];
+  }
+  return c.constancia;
+}
+
+function tcSumarSemanaCliente(id){
+  const c = find(id); if (!c) return;
+  const t = asegurarConstancia(c);
+  if (t.premioActivo) return alert('Este cliente ya tiene el 10% activo. Canjéalo en su próximo pago para iniciar un nuevo ciclo.');
+  t.semanas += 1;
+  t.asistencias.unshift({id:uid(), fecha:hoy(), tipo:'semana'});
+  t.logs.unshift(`${fdate(hoy())} · Semana ${t.semanas} cumplida`);
+  if (t.semanas >= t.meta){
+    t.premioActivo = true;
+    t.logs.unshift(`${fdate(hoy())} · ¡4 semanas logradas! 10% OFF activado para su próximo pago`);
+  }
+  guardarDB(); conservarScroll(route);
+}
+
+function tcRegistrarFaltaCliente(id){
+  const c = find(id); if (!c) return;
+  const t = asegurarConstancia(c);
+  if (!confirm('¿Registrar falta/inasistencia y reiniciar la racha de este cliente a 0/4?')) return;
+  t.semanas = 0;
+  t.premioActivo = false;
+  t.logs.unshift(`${fdate(hoy())} · Inasistencia registrada · Racha reiniciada a 0/4`);
+  guardarDB(); conservarScroll(route);
+}
+
+function tcCanjearCliente(id){
+  const c = find(id); if (!c) return;
+  const t = asegurarConstancia(c);
+  if (!t.premioActivo) return alert('Aún no completa las 4 semanas para activar el 10%.');
+  t.semanas = 0;
+  t.premioActivo = false;
+  t.logs.unshift(`${fdate(hoy())} · 10% de descuento aplicado · Nuevo ciclo iniciado (0/4)`);
+  guardarDB(); conservarScroll(route);
+}
+
+function pintarQRsConstancia(){
+  document.querySelectorAll('canvas[data-qr]').forEach(canvas => {
+    const texto = canvas.getAttribute('data-qr') || '';
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    const size = canvas.width;
+    ctx.clearRect(0, 0, size, size);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, size, size);
+
+    let hash = 2166136261;
+    for (let i = 0; i < texto.length; i++){
+      hash ^= texto.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+
+    const cells = 11, pad = 7;
+    const cellSize = Math.floor((size - pad * 2) / cells);
+    ctx.fillStyle = '#0a0a0b';
+    for (let r = 0; r < cells; r++){
+      for (let col = 0; col < cells; col++){
+        const esquina = (r < 3 && col < 3) || (r < 3 && col >= cells - 3) || (r >= cells - 3 && col < 3);
+        const bit = ((hash >>> ((r * cells + col) % 31)) ^ (r * 7 + col * 13)) & 1;
+        if (esquina || bit === 1){
+          ctx.fillRect(pad + col * cellSize, pad + r * cellSize, cellSize - 1, cellSize - 1);
+        }
+      }
+    }
+  });
+}
+
+function constanciaCard(c, esAdminVista){
+  const t = asegurarConstancia(c);
+  const faltan = Math.max(0, t.meta - t.semanas);
+  const pct = Math.min(100, (t.semanas / t.meta) * 100);
+  const pillClass = t.premioActivo ? 'ok' : (t.semanas === 0 ? 'bad' : 'warn');
+  const pillTxt = t.premioActivo ? '10% LISTO' : (t.semanas === 0 ? '0/4 SEMANAS' : `${t.semanas}/${t.meta} SEMANAS`);
+  const msgReporte = `Hola ${T.nombre}, soy ${c.nombre}. Reporto mi asistencia de entrenamiento 💪`;
+
+  let mensajeEstado = `Faltan <b>${faltan} ${faltan === 1 ? 'semana' : 'semanas'}</b> cumpliendo asistencia para activar tu <b>10% de descuento</b> en tu próximo pago.`;
+  if (t.premioActivo){
+    mensajeEstado = `🎉 <b>¡Meta completada!</b> Tienes <b>10% de descuento</b> disponible en tu próximo pago. Al aplicarlo, el ciclo vuelve a 0/4.`;
+  } else if (t.semanas === 0){
+    mensajeEstado = `Racha en <b>0/4 semanas</b>. Cumple 4 semanas seguidas para ganar <b>10% OFF</b> en tu próximo pago (si dejas de venir, se reinicia).`;
+  }
+
+  return `<div class="card">
+    <div class="sec">${ic('target')}Tarjeta de Constancia<span class="pill ${pillClass}" style="margin-left:auto;">${pillTxt}</span></div>
+    <div class="tc-box">
+      <div class="tc-top">
+        <div>
+          <span class="muted" style="font-size:11px;text-transform:uppercase;letter-spacing:.05em;">Premio por constancia</span>
+          <div style="font-size:16px;font-weight:800;margin-top:2px;">4 semanas = 10% OFF en tu próximo pago</div>
+          <div class="muted" style="margin-top:4px;">Código: <b style="color:var(--y)">${esc(String(c.id).slice(0, 8).toUpperCase())}</b></div>
+        </div>
+        <canvas class="tc-qr" width="68" height="68" data-qr="${esc(c.id + '|' + t.semanas + '|' + (t.premioActivo ? '10OFF' : 'ACT'))}" aria-label="Código QR del cliente"></canvas>
+      </div>
+
+      <div class="tc-semanas">
+        ${[1,2,3,4].map(n => {
+          const ok = n <= t.semanas;
+          return `<div class="tc-sello ${ok ? 'on' : ''}"><div>${ok ? '✓' : '·'}</div><div style="margin-top:2px;">Sem ${n}</div></div>`;
+        }).join('')}
+      </div>
+      <div class="bar"><i style="width:${pct}%"></i></div>
+
+      <div class="banner" style="margin-top:12px;margin-bottom:0;${t.premioActivo ? 'border-color:var(--ok);color:var(--ok);' : (t.semanas === 0 ? 'border-color:var(--bad);color:var(--bad);' : '')}">
+        <span style="display:block;line-height:1.4;">${mensajeEstado}</span>
+      </div>
+
+      ${t.logs.length ? `<ul class="tc-logs">${t.logs.slice(0, 4).map(l => `<li>• ${esc(l)}</li>`).join('')}</ul>` : ''}
+    </div>
+
+    ${esAdminVista ? `
+      <div class="actions" style="margin-top:12px;">
+        <button type="button" class="btn sm" onclick="tcSumarSemanaCliente('${c.id}')">+1 Semana cumplida</button>
+        <button type="button" class="btn sm danger" onclick="tcRegistrarFaltaCliente('${c.id}')">Falta / Reiniciar (0/4)</button>
+        <button type="button" class="btn sm ghost" onclick="tcCanjearCliente('${c.id}')">Canjear 10%</button>
+      </div>` : `
+      <a class="btn block" style="margin-top:12px;" ${WA_T} href="${waUrl(WA_HECTOR, msgReporte)}">${ic('msg','sm')}Reportar asistencia por WhatsApp</a>`}
+  </div>`;
+}
 
 /* ================= cuentas ================= */
 function periodos(c){
@@ -706,736 +849,4 @@ function estado(c){
   if (!pl.auto && c.plan === 'nada') return {t:'Sin plan', k:'off'};
   return {t:'Al día', k:'ok'};
 }
-function semana(c){ return c.inicio ? Math.floor(dd(hoy(), c.inicio) / 7) + 1 : 0; }
-// En Android el enlace pide expresamente el WhatsApp normal (com.whatsapp); si no está instalado, abre wa.me.
-const ES_ANDROID = /Android/i.test(navigator.userAgent);
-const WA_T = ES_ANDROID ? '' : 'target="_blank" rel="noopener"';
-function waUrl(num, text){
-  const web = `https://wa.me/${num}${text ? '?text=' + encodeURIComponent(text) : ''}`;
-  if (!ES_ANDROID) return web;
-  return `intent://send/?phone=${num}${text ? '&text=' + encodeURIComponent(text) : ''}#Intent;scheme=whatsapp;package=com.whatsapp;S.browser_fallback_url=${encodeURIComponent(web)};end`;
-}
-function waLink(c, text){
-  let d = String(c.telefono || '').replace(/\D/g,'');
-  if (d.length === 10) d = '1' + d;
-  return waUrl(d, text);
-}
-function cuotaOpts(planId, cuota){
-  const pl = db.cat.planes.find(p => p.id === planId) || {precio:0, min:0};
-  const set = [];
-  if (pl.precio) set.push([pl.precio, 'Precio completo']);
-  const ref = Math.max(Math.round(pl.precio * .8), pl.min);
-  if (pl.precio && ref < pl.precio) set.push([ref, 'Con 1 referido (−20%)']);
-  if (pl.precio && pl.min < ref) set.push([pl.min, 'Mínimo con referidos']);
-  const vals = set.map(s => s[0]);
-  const otro = cuota !== '' && cuota != null && !vals.includes(Number(cuota));
-  return set.map(([v,l]) => `<option value="${v}" ${Number(cuota) === v ? 'selected' : ''}>${money(v)} · ${l}</option>`).join('')
-    + `<option value="otro" ${otro ? 'selected' : ''}>Otro monto…</option>`;
-}
-
-/* ================= tema / editar app ================= */
-const TKEY = 'hector-gym-tema';
-const ACENTOS = {
-  oro:{n:'Dorado', h:43, s:58}, ambar:{n:'Ámbar', h:30, s:68}, mostaza:{n:'Mostaza', h:52, s:48},
-  esmeralda:{n:'Esmeralda', h:152, s:45}, rojo:{n:'Rojo', h:2, s:60}, azul:{n:'Azul', h:212, s:60},
-  turquesa:{n:'Turquesa', h:178, s:50}, morado:{n:'Morado', h:268, s:45}, rosa:{n:'Rosa', h:330, s:50}
-};
-const FONDOS = {
-  negro:{n:'Negro', bg:'#0a0a0b', card:'#16161a', card2:'#1c1c21', line:'#26262c', tab:'rgba(18,18,21,.92)'},
-  gris:{n:'Gris oscuro', bg:'#17181b', card:'#202227', card2:'#282b31', line:'#34373e', tab:'rgba(32,34,39,.94)'}
-};
-const LETRAS = {m:{n:'Normal', z:1}, g:{n:'Grande', z:1.12}, xg:{n:'Muy grande', z:1.25}};
-const SEMANA = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];   // 0 = domingo, como en JavaScript
-const COLOR_DIA = {0:'turquesa', 1:'oro', 2:'azul', 3:'esmeralda', 4:'morado', 5:'ambar', 6:'rosa'};
-const T0 = {acento:'oro', brillo:48, fondo:'negro', letra:'m', negocio:'Héctor Tu Entrenador Personal', nombre:'Héctor',
-  porDia:true, colorDia:COLOR_DIA, colorCliente:'dia'};
-let T = (() => {
-  let saved = {};
-  try { saved = JSON.parse(localStorage.getItem(TKEY)) || {}; } catch(e) {}
-  return {...T0, ideas:[], ...saved};
-})();
-function guardarTema(){ try{ localStorage.setItem(TKEY, JSON.stringify(T)); }catch(e){} }
-function hsl2rgb(h, s, l){
-  s /= 100; l /= 100;
-  const k = n => (n + h / 30) % 12;
-  const a = s * Math.min(l, 1 - l);
-  const f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
-  return [0, 8, 4].map(n => Math.round(f(n) * 255));
-}
-const colorDeDia = d => { const k = (T.colorDia || {})[d]; return ACENTOS[k] ? k : COLOR_DIA[d]; };
-function colorActivo(){
-  const portal = document.body.classList.contains('portal');
-  if (portal && ACENTOS[T.colorCliente]) return T.colorCliente;
-  if ((portal || T.porDia !== false)) return colorDeDia(new Date().getDay());
-  return ACENTOS[T.acento] ? T.acento : 'oro';
-}
-const rgbA = k => `rgb(${hsl2rgb(ACENTOS[k].h, ACENTOS[k].s, Number(T.brillo) || 48)})`;
-const conicDia = () => 'conic-gradient(' + [1,2,3,4,5,6,0].map((d, i) => `${rgbA(colorDeDia(d))} ${(i * 100 / 7).toFixed(2)}% ${((i + 1) * 100 / 7).toFixed(2)}%`).join(',') + ')';
-function pintarMuestras(){
-  document.querySelectorAll('[data-k]').forEach(el => {
-    const i = el.tagName === 'I' ? el : el.querySelector('i'); if (!i) return;
-    const k = el.dataset.k;
-    i.style.background = k === 'dia' ? conicDia() : (ACENTOS[k] ? rgbA(k) : '');
-  });
-}
-// texto claro u oscuro sobre el color, según cuál se lea mejor
-const lumi = ([r,g,b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
-const sobreColor = rgb => { const L = lumi(rgb); return (L + .05) / .0565 >= 1.05 / (L + .05) ? '#17130a' : '#ffffff'; };
-function aplicarTema(){
-  const a = ACENTOS[colorActivo()], f = FONDOS[T.fondo] || FONDOS.negro, L = Number(T.brillo) || 48;
-  const c1 = hsl2rgb(a.h, a.s, L), c2 = hsl2rgb(a.h, a.s, Math.max(L - 9, 20));
-  const r = document.documentElement.style;
-  r.setProperty('--y', `rgb(${c1})`); r.setProperty('--y2', `rgb(${c2})`); r.setProperty('--yr', c1.join(','));
-  r.setProperty('--on', sobreColor(c1));
-  r.setProperty('--bg', f.bg); r.setProperty('--card', f.card); r.setProperty('--card2', f.card2);
-  r.setProperty('--line', f.line); r.setProperty('--tabbg', f.tab);
-  const z = (LETRAS[T.letra] || LETRAS.m).z;
-  $('#app').style.zoom = z === 1 ? '' : z;
-  const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', f.bg);
-}
-const conservarScroll = fn => { const y = window.scrollY; fn(); window.scrollTo(0, y); };
-function setTema(k, v){ T[k] = v; guardarTema(); aplicarTema(); conservarScroll(route); }
-function setDia(d, k){ T.colorDia = {...T.colorDia, [d]: k}; guardarTema(); aplicarTema(); conservarScroll(route); }
-function setBrillo(v){
-  T.brillo = Number(v); guardarTema(); aplicarTema();
-  const e = $('#brv'); if (e) e.textContent = v + '%';
-  pintarMuestras();
-}
-function setTexto(k, v){ T[k] = v; guardarTema(); }
-function resetTema(){
-  if (!confirm('¿Volver al color, fondo y tamaño de letra originales?')) return;
-  const ideas = T.ideas; T = {...T0, ideas}; guardarTema(); aplicarTema(); conservarScroll(route);
-}
-function addIdea(e){
-  e.preventDefault(); const t = $('#idea_t').value.trim(); if (!t) return;
-  T.ideas.push({id:uid(), t, fecha:hoy()}); guardarTema(); conservarScroll(route);
-}
-function delIdea(id){ T.ideas = T.ideas.filter(x => x.id !== id); guardarTema(); conservarScroll(route); }
-function copiarIdeas(btn){
-  const txt = T.ideas.map((x, i) => (i + 1) + '. ' + x.t).join('\n');
-  const listo = () => { btn.textContent = 'Lista copiada'; };
-  const alt = () => {
-    const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select();
-    try { document.execCommand('copy'); listo(); } catch(e) { alert(txt); }
-    t.remove();
-  };
-  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(listo, alt); else alt();
-}
-function vistaPersonalizar(){
-  const sw = Object.entries(ACENTOS).map(([k, a]) =>
-    `<button type="button" class="sw ${T.acento === k ? 'on' : ''}" data-k="${k}" onclick="setTema('acento','${k}')"><i style="background:rgb(${hsl2rgb(a.h, a.s, Number(T.brillo))})"></i>${a.n}</button>`).join('');
-  const seg = (key, obj) => `<div class="seg">${Object.entries(obj).map(([k, o]) =>
-    `<button type="button" class="${T[key] === k ? 'on' : ''}" onclick="setTema('${key}','${k}')">${o.n}</button>`).join('')}</div>`;
-  return topbar('Editar app', '#/') + `
-  <div class="card"><div class="sec">${ic('palette')}Color</div>
-    <div class="seg" style="margin-bottom:14px">
-      <button type="button" class="${T.porDia === false ? 'on' : ''}" onclick="setTema('porDia', false)">Un solo color</button>
-      <button type="button" class="${T.porDia === false ? '' : 'on'}" onclick="setTema('porDia', true)">Cambia cada día</button></div>
-    ${T.porDia === false ? `<div class="sws">${sw}</div>` : `
-    <p class="muted" style="margin-bottom:4px">Hoy es <b style="color:var(--text)">${SEMANA[new Date().getDay()].toLowerCase()}</b>: la app se ve en <b style="color:var(--y)">${ACENTOS[colorDeDia(new Date().getDay())].n.toLowerCase()}</b>. Elige el color de cada día:</p>
-    ${[1,2,3,4,5,6,0].map(d => `<div class="dayrow ${d === new Date().getDay() ? 'hoy' : ''}"><i class="dd" data-k="${colorDeDia(d)}" style="background:${rgbA(colorDeDia(d))}"></i><span>${SEMANA[d]}</span>
-      <select aria-label="Color del ${SEMANA[d].toLowerCase()}" onchange="setDia(${d}, this.value)">${Object.entries(ACENTOS).map(([k, a]) => `<option value="${k}" ${colorDeDia(d) === k ? 'selected' : ''}>${a.n}</option>`).join('')}</select></div>`).join('')}`}
-    <label style="margin-top:16px">Brillo del color <span id="brv" style="float:right;color:var(--text)">${T.brillo}%</span>
-      <input type="range" min="34" max="62" value="${T.brillo}" oninput="setBrillo(this.value)"></label>
-    <div class="between"><span>Más suave</span><span>Más brillante</span></div></div>
-  <div class="card"><div class="sec">${ic('sliders')}Fondo</div>${seg('fondo', FONDOS)}</div>
-  <div class="card"><div class="sec">${ic('note')}Tamaño de letra</div>${seg('letra', LETRAS)}</div>
-  <div class="card"><div class="sec">${ic('edit')}Nombres</div>
-    <label>Nombre del negocio<input value="${esc(T.negocio)}" oninput="setTexto('negocio', this.value)"></label>
-    <label>Tu nombre (para el saludo)<input value="${esc(T.nombre)}" oninput="setTexto('nombre', this.value)"></label></div>
-  <div class="card"><div class="sec">${ic('note')}Ideas para mejorar la app</div>
-    <p class="muted" style="margin-bottom:12px">Anota aquí lo que quieras cambiar mientras la usas. Luego copias la lista y me la pasas.</p>
-    <form onsubmit="addIdea(event)"><label>Nueva idea<textarea id="idea_t" placeholder="Ej: que el botón de pago sea más grande"></textarea></label>
-      <button class="btn block ghost">${ic('plus','sm')}Guardar idea</button></form>
-    <div style="margin-top:10px">${T.ideas.map(x => `<div class="mov"><div class="grow"><b style="font-weight:600">${esc(x.t)}</b><small>${fdate(x.fecha)}</small></div><button class="x" aria-label="Borrar" onclick="delIdea('${x.id}')">${ic('x','sm')}</button></div>`).join('') || '<div class="muted">Aún no hay ideas guardadas.</div>'}</div>
-    ${T.ideas.length ? `<button class="btn block" style="margin-top:12px" onclick="copiarIdeas(this)">Copiar lista</button>` : ''}</div>
-  <button class="btn block danger" onclick="resetTema()">Volver a lo original</button>`;
-}
-
-/* ================= instalar como app (PWA) ================= */
-let instalarEvt = null;
-const esApp = () => (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); instalarEvt = e; const h = location.hash; if (h === '' || h === '#/' || h.startsWith('#/ajustes')) route(); });
-window.addEventListener('appinstalled', () => { instalarEvt = null; route(); });
-function instalar(){
-  if (!instalarEvt) return;
-  instalarEvt.prompt();
-  instalarEvt.userChoice.finally(() => { instalarEvt = null; route(); });
-}
-const instalarCard = () => esApp()
-  ? `<div class="card"><div class="sec">${ic('check')}App instalada</div><p class="muted">Ya la tienes en la pantalla principal de este dispositivo.</p></div>`
-  : `<div class="card"><div class="sec">${ic('down')}Instalar en el celular o la computadora</div>
-      ${instalarEvt ? `<button class="btn block" onclick="instalar()">${ic('down','sm')}Instalar app</button>` : `
-      <p class="muted"><b>Android (Chrome):</b> menú ⋮ → “Instalar aplicación”.<br><b>iPhone (Safari):</b> Compartir → “Añadir a pantalla de inicio”.<br><b>Computadora (Chrome o Edge):</b> ícono de instalar al final de la barra de direcciones.</p>`}
-    </div>`;
-
-/* ================= rutas ================= */
-const TABS = [['','home','Inicio'],['clientes','users','Clientes'],['nuevo','plus','Nuevo'],['pagos','wallet','Pagos'],['horarios','cal','Horarios']];
-function route(){
-  if (hayNube()){
-    if (!ses) return vistaEntrar();
-    if (esCliente()){
-      if (!clienteInfo) return arrancar();
-      if (!clienteInfo.consentimiento) return vistaConsentimiento();
-    }
-  }
-  let parts = (location.hash || '#/').split('/');
-  if (hayNube() && esCliente() && !(parts[1] === 'portal' && parts[2] === clienteInfo.id)){   // el cliente solo ve su propia página
-    history.replaceState(null, '', '#/portal/' + clienteInfo.id); parts = ['#', 'portal', clienteInfo.id];
-  }
-  const a = parts[1] || '', b = parts[2];
-  const map = {'':vistaHome, clientes:vistaLista, nuevo:()=>vistaForm(), cliente:()=>vistaFicha(b), plan:()=>vistaPlan(b), editar:()=>vistaForm(find(b)),
-    avisos:vistaAvisos, aviso:()=>vistaAviso(b), pagos:vistaPagos, horarios:vistaHorarios, planes:vistaPlanes, ajustes:vistaAjustes, portal:()=>vistaPortal(b), personalizar:vistaPersonalizar};
-  document.body.classList.toggle('portal', a === 'portal');
-  aplicarTema();
-  $('#app').innerHTML = (map[a] || vistaHome)();
-  $('#tabbar').innerHTML = TABS.map(([r,i,l]) => `<a href="#/${r}" class="${r === a ? 'on' : ''}">${ic(i)}${l}</a>`).join('');
-  window.scrollTo(0,0);
-}
-window.addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) aplicarTema(); });   // si pasó la medianoche, cambia el color del día
-const topbar = (t, back, extra = '') => `<div class="top"><a class="back" href="${back}">${ic('back')}</a><h2>${t}</h2>${extra}</div>`;
-const vacio = (i, t) => `<div class="empty">${ic(i)}<div>${t}</div></div>`;
-
-/* ================= inicio ================= */
-function vistaHome(){
-  const ym = hoy().slice(0,7);
-  const act = db.clientes.filter(c => c.activo && planDe(c).auto).length;
-  let mes = 0; db.clientes.forEach(c => c.pagos.forEach(p => { if ((p.fecha || '').startsWith(ym)) mes += Number(p.monto); }));
-  const deben = db.clientes.map(c => ({c, k:cuenta(c)})).filter(x => x.k.saldo > 0).sort((a,b) => b.k.saldo - a.k.saldo);
-  const deuda = deben.reduce((s,x) => s + x.k.saldo, 0);
-  const codigo = ['D','L','M','X','J','V','S'][new Date().getDay()];
-  const hoyEntr = db.clientes.filter(c => c.activo && c.dias.includes(codigo)).sort((a,b) => (a.hora||'').localeCompare(b.hora||''));
-  const tiles = [['#/clientes','users','Clientes',0],['#/nuevo','plus','Nuevo cliente',1],['#/pagos','wallet','Pagos y deudas',0],
-    ['#/horarios','cal','Horarios',0],['#/planes','clip','Planes y dietas',0],['#/ajustes','sliders','Ajustes',0]];
-  return `
-  <div class="hero"><a class="edit-btn" href="#/personalizar">${ic('palette','sm')}Editar app</a><small>${esc(T.negocio)}</small><h1>Hola, ${esc(T.nombre)}</h1>
-    <div class="stats">
-      <div><b>${act}</b><span>Clientes con plan</span></div>
-      <div><b>${money(mes)}</b><span>Cobrado este mes</span></div>
-      <div><b>${money(deuda)}</b><span>Por cobrar</span></div>
-    </div></div>
-  ${nubeChip()}
-  ${instalarEvt && !esApp() ? `<div class="banner" style="justify-content:space-between">${ic('down','sm')}<span style="flex:1">Instala la app en tu dispositivo</span><button class="btn sm" onclick="instalar()">Instalar</button></div>` : ''}
-  <div class="grid">${tiles.map(t => `<a class="tile" href="${t[0]}"><span class="bubble" ${t[3] ? 'style="background:var(--y);color:var(--on)"' : ''}>${ic(t[1],'lg')}</span>${t[2]}</a>`).join('')}</div>
-
-  ${avisosFila()}
-
-  <div class="card"><div class="sec">${ic('clock')}Entrenan hoy<a class="more" href="#/horarios">Ver semana</a></div>
-    ${hoyEntr.map(c => `<a class="mov" href="#/cliente/${c.id}"><span class="dot in" style="background:rgba(var(--yr),.14);color:var(--y)">${ic('dumb','sm')}</span><div class="grow"><b>${esc(c.nombre)}</b><small>${esc(planDe(c).nombre)}</small></div><b>${esc(c.hora || '')}</b></a>`).join('') || vacio('cal','Nadie tiene entrenamiento hoy.')}
-  </div>
-  <div class="card"><div class="sec">${ic('wallet')}Por cobrar<a class="more" href="#/pagos">Ver todo</a></div>
-    ${deben.slice(0,4).map(({c,k}) => `<a class="mov" href="#/cliente/${c.id}"><span class="avatar" style="width:34px;height:34px;border-radius:12px;font-size:13px">${ini(c.nombre)}</span><div class="grow"><b>${esc(c.nombre)}</b></div><b style="color:var(--bad)">${money(k.saldo)}</b></a>`).join('') || vacio('check','Todos están al día.')}
-  </div>`;
-}
-
-/* ================= lista ================= */
-function itemsHTML(q){
-  const list = db.clientes.filter(c => c.nombre.toLowerCase().includes(q.toLowerCase())).sort((a,b) => a.nombre.localeCompare(b.nombre));
-  if (!list.length) return vacio('users', db.clientes.length ? 'Sin resultados.' : 'Aún no hay clientes. Toca “Nuevo” para agregar el primero.');
-  return list.map(c => { const e = estado(c); return `<a class="item" href="#/cliente/${c.id}">
-    <span class="avatar">${ini(c.nombre)}</span>
-    <div class="grow"><b>${esc(c.nombre)}</b><span class="muted">${esc(planDe(c).nombre)} · ${esc(dietaDe(c).nombre)}</span></div>
-    <span class="pill ${e.k}">${esc(e.t)}</span></a>`; }).join('');
-}
-function vistaLista(){
-  return topbar('Clientes', '#/') +
-  `<div style="position:relative;margin-bottom:14px"><input placeholder="Buscar cliente" oninput="$('#lista').innerHTML=itemsHTML(this.value)" style="padding-left:44px;margin:0"><span style="position:absolute;left:14px;top:13px;color:var(--muted)">${ic('search')}</span></div>
-  <div id="lista">${itemsHTML('')}</div>`;
-}
-
-/* ================= formulario ================= */
-function vistaForm(c){
-  const v = c || {nombre:'', usuario:'', telefono:'', inicio:hoy(), meta:'grasa', plan:'p3', cuota:500, frecuencia:'semanal', dieta:'nada', dias:[], hora:'06:30', notaDieta:'', notaPlan:''};
-  return topbar(c ? 'Editar cliente' : 'Nuevo cliente', c ? '#/cliente/' + c.id : '#/clientes') + `
-  <form class="card" onsubmit="guardar(event,'${c ? c.id : ''}')">
-    <div class="fsec">Datos</div>
-    <label>Nombre<input id="f_nombre" required value="${esc(v.nombre)}" autocomplete="off"></label>
-    <div class="grid2">
-      <label>Teléfono (WhatsApp)<input id="f_tel" inputmode="tel" value="${esc(v.telefono)}" oninput="if(!$('#f_user').dataset.t)$('#f_user').value=this.value"></label>
-      <label>Usuario de acceso<input id="f_user" value="${esc(v.usuario)}" oninput="this.dataset.t=1" placeholder="Usuario"></label>
-    </div>
-    <label>Fecha de inicio<input type="date" id="f_inicio" value="${v.inicio}"></label>
-    <label>Meta del cliente<select id="f_meta">${obj2opts(META, v.meta)}</select></label>
-    <div class="fsec">Plan y pago</div>
-    <label>Tipo de plan<select id="f_plan" onchange="cambiarPlan()">${optHTML(db.cat.planes, v.plan)}</select></label>
-    <label>Lo que paga (por semana)<select id="f_cuota" onchange="cambiarCuota()">${cuotaOpts(v.plan, v.cuota)}</select>
-      <input id="f_cuota_otro" type="number" min="0" inputmode="numeric" class="${cuotaOpts(v.plan, v.cuota).includes('value="otro" selected') ? '' : 'hidden'}" value="${esc(v.cuota)}" placeholder="Monto semanal"></label>
-    <label>Frecuencia de pago<select id="f_frec">${obj2opts(FREC, v.frecuencia)}</select></label>
-    <div class="fsec">Dieta</div>
-    <label>Tipo de dieta<select id="f_dieta">${optHTML(db.cat.dietas, v.dieta)}</select></label>
-    <label>Notas de la dieta (las verá el cliente)<textarea id="f_nd" placeholder="Ej: sin brócoli ni coliflor, desayuno a las 7:00">${esc(v.notaDieta)}</textarea></label>
-    <div class="fsec">Entrenamiento</div>
-    <div class="muted" style="margin-bottom:2px">Días que entrena</div>
-    <div class="dias">${DIAS.map(([k]) => `<label class="dia"><input type="checkbox" name="dia" value="${k}" ${v.dias.includes(k) ? 'checked' : ''}><span>${k}</span></label>`).join('')}</div>
-    <label>Hora<input type="time" id="f_hora" value="${v.hora}"></label>
-    <label>Notas del plan (las verá el cliente)<textarea id="f_np" placeholder="Rutina, recomendaciones, lesiones...">${esc(v.notaPlan)}</textarea></label>
-    <button class="btn block">${ic('check')}Guardar cliente</button>
-  </form>`;
-}
-function cambiarPlan(){
-  const pl = db.cat.planes.find(p => p.id === $('#f_plan').value);
-  $('#f_cuota').innerHTML = cuotaOpts(pl.id, pl.precio);
-  $('#f_cuota_otro').classList.add('hidden'); $('#f_cuota_otro').value = pl.precio;
-}
-function cambiarCuota(){
-  const o = $('#f_cuota').value === 'otro';
-  $('#f_cuota_otro').classList.toggle('hidden', !o);
-  if (!o) $('#f_cuota_otro').value = $('#f_cuota').value;
-}
-function guardar(e, id){
-  e.preventDefault();
-  const cuota = Number($('#f_cuota').value === 'otro' ? $('#f_cuota_otro').value : $('#f_cuota').value) || 0;
-  const d = {nombre:$('#f_nombre').value.trim(), telefono:$('#f_tel').value.trim(), usuario:$('#f_user').value.trim() || $('#f_tel').value.trim(),
-    inicio:$('#f_inicio').value, meta:$('#f_meta').value, plan:$('#f_plan').value, cuota, frecuencia:$('#f_frec').value, dieta:$('#f_dieta').value,
-    dias:[...document.querySelectorAll('input[name=dia]:checked')].map(x => x.value), hora:$('#f_hora').value,
-    notaDieta:$('#f_nd').value.trim(), notaPlan:$('#f_np').value.trim()};
-  let dest = id;
-  if (id) Object.assign(find(id), d);
-  else { dest = uid(); db.clientes.push({id:dest, registro:d.inicio, ...d, activo:true, cargos:[], pagos:[], medidas:[]}); }
-  guardarDB(); location.hash = '#/cliente/' + dest; route();
-}
-
-/* ================= grafica ================= */
-function grafica(ms){
-  const pts = ms.filter(m => m.peso !== '' && m.peso != null).sort((a,b) => a.fecha.localeCompare(b.fecha));
-  if (pts.length < 2) return `<div class="muted">Registra al menos 2 pesos para ver la gráfica.</div>`;
-  const v = pts.map(p => Number(p.peso)); const mn = Math.min(...v) - 2, mx = Math.max(...v) + 2;
-  const W = 320, H = 130;
-  const xy = pts.map((p,i) => [10 + i * (W - 20) / (pts.length - 1), H - 12 - (Number(p.peso) - mn) / (mx - mn) * (H - 24)]);
-  const line = xy.map(p => p[0].toFixed(1) + ',' + p[1].toFixed(1)).join(' ');
-  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Evolución del peso">
-    <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--y)" stop-opacity=".30"/><stop offset="1" style="stop-color:var(--y)" stop-opacity="0"/></linearGradient></defs>
-    <polygon fill="url(#g)" points="${xy[0][0]},${H} ${line} ${xy[xy.length-1][0]},${H}"/>
-    <polyline fill="none" style="stroke:var(--y)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" points="${line}"/>
-    ${xy.map(p => `<circle cx="${p[0]}" cy="${p[1]}" r="4.5" style="fill:var(--bg);stroke:var(--y)" stroke-width="2.5"/>`).join('')}
-  </svg>`;
-}
-function cambioPeso(ms){
-  const pts = ms.filter(m => m.peso !== '' && m.peso != null).sort((a,b) => a.fecha.localeCompare(b.fecha));
-  if (pts.length < 2) return '';
-  const dif = Number(pts[pts.length-1].peso) - Number(pts[0].peso);
-  return `<div class="muted" style="margin-top:6px">${pts[0].peso} → ${pts[pts.length-1].peso} lb · <span class="delta ${dif <= 0 ? 'ok' : 'bad'}">${dif > 0 ? '+' : ''}${dif.toFixed(1)} lb</span> desde el inicio</div>`;
-}
-function medidasPortal(c){
-  const ord = [...(c.medidas || [])].sort((a, b) => a.fecha.localeCompare(b.fecha));
-  if (!ord.length) return '';
-  const ult = ord[ord.length - 1];
-  const cambio = k => {
-    if (k === 'peso' || k === 'estatura' || ord.length < 2) return '';
-    const antes = ord.slice(0, -1).map(m => medVal(m, k)).find(v => v !== '' && !isNaN(Number(v)));
-    const ahora = medVal(ult, k); if (antes === undefined || ahora === '' || isNaN(Number(ahora))) return '';
-    const d = Math.round((Number(ahora) - Number(antes)) * 10) / 10;
-    return d === 0 ? '<i>igual</i>' : `<i>${d > 0 ? '+' : '−'}${Math.abs(d)} desde el inicio</i>`;
-  };
-  const celdas = MED.filter(([k]) => medVal(ult, k) !== '');
-  if (!celdas.length) return '';
-  return `<div class="muted" style="margin:14px 0 2px">Última medición: ${fdate(ult.fecha)}</div><div class="medgrid">${celdas.map(([k, l]) => `<div><small>${l}</small><b>${esc(medVal(ult, k))}</b>${cambio(k)}</div>`).join('')}</div>`;
-}
-function movs(c, borrar){
-  const k = cuenta(c);
-  const all = [...k.cargos.map(x => ({...x, t:'cargo'})), ...c.pagos.map(x => ({...x, t:'pago', concepto:x.nota || 'Pago'}))].sort((a,b) => b.fecha.localeCompare(a.fecha));
-  if (!all.length) return vacio('wallet','Sin movimientos todavía.');
-  return all.slice(0,60).map(m => `<div class="mov">
-    <span class="dot ${m.t === 'pago' ? 'in' : 'out'}">${ic(m.t === 'pago' ? 'arrowin' : 'arrowout','sm')}</span>
-    <div class="grow"><b>${esc(m.concepto || (m.t === 'pago' ? 'Pago' : 'Cobro'))}</b><small>${fdate(m.fecha)}${m.auto ? ' · automático' : ''}</small></div>
-    <b style="color:${m.t === 'pago' ? 'var(--ok)' : 'var(--text)'}">${m.t === 'pago' ? '+' : ''}${money(m.monto)}</b>
-    ${borrar && !m.auto ? `<button class="x" aria-label="Borrar" onclick="${m.t === 'pago' ? `delPago('${c.id}','${m.id}')` : `delCargo('${c.id}','${m.id}')`}">${ic('x','sm')}</button>` : ''}</div>`).join('');
-}
-
-/* ================= ficha ================= */
-function vistaFicha(id){
-  const c = find(id); if (!c) return topbar('Cliente','#/clientes') + vacio('users','Cliente no encontrado.');
-  const e = estado(c), k = cuenta(c), pl = planDe(c), pc = proximoCobro(c);
-  const sem = semana(c);
-  const ms = [...c.medidas].sort((a,b) => b.fecha.localeCompare(a.fecha));
-  return topbar(esc(c.nombre), '#/clientes', `<span class="pill ${e.k}">${esc(e.t)}</span>`) + `
-  <div class="card">
-    <div class="saldo"><div><div class="muted">${k.saldo > 0 ? 'Debe' : k.saldo < 0 ? 'Saldo a favor' : 'Cuenta al día'}</div>
-      <div class="big ${k.saldo > 0 ? 'bad' : 'ok'}">${money(Math.abs(k.saldo))}</div></div>
-      <a class="btn sm ghost" href="${waLink(c, k.saldo > 0 ? `Hola ${c.nombre}, te recuerdo tu saldo pendiente de ${money(k.saldo)}. ¡Vamos con todo! — Héctor` : `Hola ${c.nombre}, `)}" ${WA_T}>${ic('msg','sm')}WhatsApp</a></div>
-    <div class="kv"><div><b>${money(k.totalCargos)}</b><span>Cobrado al cliente</span></div><div><b>${money(k.pagado)}</b><span>Pagado</span></div><div><b>${pc ? fdate(pc) : '—'}</b><span>Próximo cobro</span></div></div>
-    ${pl.auto ? `<div class="muted" style="margin-top:14px">Semana ${Math.min(sem,12)} de 12 del compromiso${sem > 12 ? ' · completado' : ''}</div><div class="bar"><i style="width:${Math.min(100, sem / 12 * 100)}%"></i></div>` : ''}
-  </div>
-
-  <div class="card"><div class="sec">${ic('dumb')}Plan</div>
-    <div class="info">${ic('target')}<div><small>Meta</small><b>${META[c.meta] || '—'}</b></div></div>
-    <div class="info">${ic('clip')}<div><small>Plan</small><b>${esc(pl.nombre)}${pl.auto ? ` · ${money(c.cuota)} por semana (${FREC[c.frecuencia].n.toLowerCase()})` : ''}</b></div></div>
-    <div class="info">${ic('leaf')}<div><small>Dieta</small><b>${esc(dietaDe(c).nombre)}</b>${c.notaDieta ? `<div class="muted">${esc(c.notaDieta)}</div>` : ''}</div></div>
-    <div class="info">${ic('cal')}<div><small>Días y hora</small><div class="chips" style="margin-top:4px">${c.dias.length ? c.dias.map(d => `<span class="chip y">${d}</span>`).join('') + `<span class="chip">${esc(c.hora || '—')}</span>` : '<span class="muted">Sin días asignados</span>'}</div></div></div>
-    <div class="info">${ic('user')}<div><small>Usuario de acceso</small><b>${esc(c.usuario || '—')}</b><div class="muted">Inicio ${fdate(c.inicio)} · tel. ${esc(c.telefono || '—')}</div></div></div>
-    <div class="actions">
-      <a class="btn sm" href="#/editar/${c.id}">${ic('edit','sm')}Editar</a>
-      <a class="btn sm ghost" href="#/portal/${c.id}">${ic('eye','sm')}Vista del cliente</a>
-      <button class="btn sm ghost" onclick="toggleActivo('${c.id}')">${c.activo ? 'Pausar' : 'Reactivar'}</button>
-      <button class="btn sm danger" onclick="eliminar('${c.id}')">${ic('trash','sm')}Eliminar</button>
-    </div></div>
-
-  ${planCardAdmin(c)}
-  ${accesoCard(c)}
-  <div class="card"><div class="sec">${ic('wallet')}Registrar pago</div>
-    <form onsubmit="addPago(event,'${c.id}')">
-      <div class="grid2"><label>Fecha<input type="date" id="p_fecha" value="${hoy()}"></label><label>Monto (RD$)<input type="number" id="p_monto" min="1" inputmode="numeric" required></label></div>
-      <label>Nota<input id="p_nota" placeholder="Abono, semana, licras..."></label>
-      <button class="btn block">${ic('down','sm')}Guardar pago</button></form></div>
-
-  <div class="card"><div class="sec">${ic('bag')}Cobro especial</div>
-    <p class="muted" style="margin-bottom:10px">Para ventas o deudas que no son del plan: licras, un saldo anterior, un masaje…</p>
-    <form onsubmit="addCargo(event,'${c.id}')">
-      <div class="grid2"><label>Concepto<input id="c_conc" required placeholder="Licras"></label><label>Total (RD$)<input type="number" id="c_monto" min="1" inputmode="numeric" required></label></div>
-      <button class="btn block ghost">${ic('plus','sm')}Agregar cobro</button></form></div>
-
-  <div class="card"><div class="sec">${ic('note')}Movimientos</div>${movs(c, true)}</div>
-
-  <div class="card"><div class="sec">${ic('chart')}Progreso y medidas</div>
-    <form onsubmit="addMedida(event,'${c.id}')">
-      <label>Fecha<input type="date" id="m_fecha" value="${hoy()}"></label>
-      <div class="grid2">${MED.map(([kk,l]) => `<label>${l}<input id="m_${kk}" type="number" step="0.1" min="0" inputmode="decimal"></label>`).join('')}</div>
-      <p class="muted" style="margin:-2px 0 12px;font-size:12.5px">Peso en libras. Llena solo lo que midas ese día.</p>
-      <button class="btn block">${ic('check','sm')}Guardar medidas</button></form>
-    <div style="margin:16px 0 4px">${grafica(c.medidas)}${cambioPeso(c.medidas)}</div>
-    ${ms.map(m => `<div class="medrec"><div class="between2"><b>${fdate(m.fecha)}</b><button class="x" aria-label="Borrar medidas del ${fdate(m.fecha)}" onclick="delMedida('${c.id}','${m.id}')">${ic('x','sm')}</button></div>
-      <div class="medgrid">${MED.filter(([kk]) => medVal(m, kk) !== '').map(([kk,l]) => `<div><small>${l}</small><b>${esc(medVal(m, kk))}</b></div>`).join('') || '<span class="muted">Sin valores.</span>'}</div>
-      ${medViejas(m) ? `<div class="muted" style="margin-top:8px;font-size:12.5px">También: ${medViejas(m)}</div>` : ''}</div>`).join('') || vacio('chart','Todavía no hay medidas.')}
-  </div>`;
-}
-function addPago(e,id){ e.preventDefault(); find(id).pagos.push({id:uid(), fecha:$('#p_fecha').value, monto:Number($('#p_monto').value), nota:$('#p_nota').value.trim()}); guardarDB(); route(); }
-function delPago(cid,pid){ if(!confirm('¿Borrar este pago?'))return; const c=find(cid); c.pagos=c.pagos.filter(p=>p.id!==pid); guardarDB(); route(); }
-function addCargo(e,id){ e.preventDefault(); find(id).cargos.push({id:uid(), fecha:hoy(), concepto:$('#c_conc').value.trim(), monto:Number($('#c_monto').value)}); guardarDB(); route(); }
-function delCargo(cid,xid){ if(!confirm('¿Borrar este cobro?'))return; const c=find(cid); c.cargos=c.cargos.filter(p=>p.id!==xid); guardarDB(); route(); }
-function addMedida(e,id){ e.preventDefault(); const m={id:uid(), fecha:$('#m_fecha').value || hoy()}; MED.forEach(([k])=>m[k]=$('#m_'+k).value); if (!MED.some(([k]) => m[k] !== '')) return alert('Escribe al menos una medida.'); find(id).medidas.push(m); guardarDB(); route(); }
-function delMedida(cid,mid){ if(!confirm('¿Borrar esta medida?'))return; const c=find(cid); c.medidas=c.medidas.filter(m=>m.id!==mid); guardarDB(); route(); }
-function toggleActivo(id){
-  const c = find(id);
-  if (c.activo){
-    if (!confirm('Se pausa al cliente: se guardan sus cobros hasta hoy y dejan de generarse nuevos. ¿Continuar?')) return;
-    periodos(c).forEach(p => c.cargos.push({id:uid(), fecha:p.fecha, concepto:p.concepto, monto:p.monto}));
-    c.activo = false;
-  } else {
-    if (!confirm('Se reactiva con un nuevo ciclo que empieza hoy. ¿Continuar?')) return;
-    c.activo = true; c.inicio = hoy();
-  }
-  guardarDB(); route();
-}
-function eliminar(id){ if(!confirm('¿Eliminar este cliente y todo su historial?'))return; db.clientes=db.clientes.filter(c=>c.id!==id); guardarDB(); location.hash='#/clientes'; }
-
-/* ================= portal del cliente ================= */
-const colorCard = () => `<div class="card"><div class="sec">${ic('palette')}Color de tu app</div>
-  <div class="sws">
-    <button type="button" class="sw wide ${T.colorCliente === 'dia' ? 'on' : ''}" data-k="dia" onclick="setTema('colorCliente','dia')"><i style="background:${conicDia()}"></i>Cambia cada día</button>
-    ${Object.entries(ACENTOS).map(([k, a]) => `<button type="button" class="sw ${T.colorCliente === k ? 'on' : ''}" data-k="${k}" onclick="setTema('colorCliente','${k}')"><i style="background:${rgbA(k)}"></i>${a.n}</button>`).join('')}
-  </div>
-  <p class="muted" style="margin-top:10px">Elige el que más te guste. Se guarda en este dispositivo.</p></div>`;
-function vistaPortal(id){
-  const c = find(id); if (!c) return topbar('Cliente','#/clientes') + vacio('users','Cliente no encontrado.');
-  const k = cuenta(c), pl = planDe(c), sem = semana(c), pc = proximoCobro(c);
-  return `${esCliente() ? '' : `<div class="banner">${ic('eye','sm')}<span>Así lo verá ${esc(c.nombre.split(' ')[0])}. <a href="#/cliente/${c.id}" style="text-decoration:underline">Volver a la ficha</a></span></div>`}
-  <div class="hero"><small>${esc(T.negocio)}</small><h1>Hola, ${esc(c.nombre.split(' ')[0])}</h1>
-    <div style="position:relative;z-index:1;font-weight:700">${ic('target','sm')} ${META[c.meta] || ''}</div>
-    ${pl.auto ? `<div style="position:relative;z-index:1;margin-top:12px;font-size:13px;font-weight:700">Semana ${Math.min(sem,12)} de 12</div><div class="bar" style="background:rgba(0,0,0,.18)"><i style="width:${Math.min(100,sem/12*100)}%;background:var(--on)"></i></div>` : ''}</div>
-
-  <div class="card"><div class="saldo"><div><div class="muted">${k.saldo > 0 ? 'Saldo pendiente' : 'Tu cuenta'}</div>
-    <div class="big ${k.saldo > 0 ? 'bad' : 'ok'}">${k.saldo > 0 ? money(k.saldo) : 'Al día'}</div></div>
-    <div style="text-align:right"><div class="muted">Próximo cobro</div><b>${pc ? fdate(pc) : '—'}</b></div></div></div>
-
-  ${avisosPortal(c, k, pc)}
-
-  ${diaPortalCard(c)}
-
-  <div class="card"><div class="sec">${ic('dumb')}Tu plan</div>
-    <div class="info">${ic('clip')}<div><small>Plan</small><b>${esc(pl.nombre)}</b></div></div>
-    <div class="info">${ic('cal')}<div><small>Días y hora</small><div class="chips" style="margin-top:4px">${c.dias.map(d => `<span class="chip y">${(DIAS.find(x => x[0] === d) || [d,d])[1]}</span>`).join('') || '—'}${c.hora ? `<span class="chip">${esc(c.hora)}</span>` : ''}</div></div></div>
-    ${c.notaPlan ? `<div class="info">${ic('note')}<div><small>Notas de tu entrenador</small>${esc(c.notaPlan)}</div></div>` : ''}</div>
-
-  <div class="card"><div class="sec">${ic('leaf')}Tu dieta</div>
-    <b>${esc(dietaDe(c).nombre)}</b>${c.notaDieta ? `<p class="muted" style="margin-top:6px">${esc(c.notaDieta)}</p>` : ''}</div>
-
-  <div class="card"><div class="sec">${ic('chart')}Tu progreso</div>${grafica(c.medidas)}${cambioPeso(c.medidas)}${medidasPortal(c)}</div>
-  <div class="card"><div class="sec">${ic('wallet')}Tus pagos</div>${movs(c, false)}</div>
-  ${colorCard()}
-  ${esCliente() ? cuentaCliente() : ''}`;
-}
-
-/* ================= rutina y alimentación por día ================= */
-const COMIDAS = [['desayuno','Desayuno'],['almuerzo','Almuerzo'],['merienda','Merienda'],['cena','Cena']];
-const codigoHoy = () => ['D','L','M','X','J','V','S'][new Date().getDay()];
-const nombreDia = d => (DIAS.find(x => x[0] === d) || [d, d])[1];
-const urlOk = u => /^https?:\/\//i.test(String(u || '').trim());
-let diaEd = null, diaPort = null;
-const selDias = (act, fn, c) => `<div class="dsel">${DIAS.map(([d, n]) => `<button type="button" class="${d === act ? 'on' : ''} ${d === codigoHoy() ? 'hoy' : ''}" aria-label="${n}" onclick="${fn}('${d}')">${d}</button>`).join('')}</div>`;
-const tieneRutina = (c, d) => ((c.rutina || {})[d] || []).some(e => e.n);
-const tieneComida = (c, d) => COMIDAS.some(([k]) => ((c.comidas || {})[d] || {})[k]);
-
-function vistaPlan(id){
-  const c = find(id); if (!c) return topbar('Cliente', '#/clientes') + vacio('users', 'Cliente no encontrado.');
-  if (!diaEd) diaEd = c.dias.includes(codigoHoy()) ? codigoHoy() : (c.dias[0] || codigoHoy());
-  const ex = (c.rutina || {})[diaEd] || [], cm = (c.comidas || {})[diaEd] || {};
-  const otros = DIAS.filter(([d]) => d !== diaEd && tieneRutina(c, d));
-  return topbar('Rutina y comidas', '#/cliente/' + id, '') + `
-  <p class="muted" style="margin:-6px 0 12px">${esc(c.nombre)} lo ve en su página, día por día. Los cambios se guardan solos.</p>
-  ${selDias(diaEd, 'setDiaEd')}
-  <div class="card"><div class="sec">${ic('dumb')}Rutina del ${nombreDia(diaEd).toLowerCase()}</div>
-    ${ex.map(e => `<div class="ej">
-      <label>Ejercicio<input value="${esc(e.n)}" placeholder="Sentadilla con barra" onchange="edEj('${id}','${e.id}','n',this.value)"></label>
-      <div class="grid2"><label>Series y repeticiones<input value="${esc(e.s)}" placeholder="4 x 12" onchange="edEj('${id}','${e.id}','s',this.value)"></label>
-        <label>Nota<input value="${esc(e.x)}" placeholder="Pausa abajo" onchange="edEj('${id}','${e.id}','x',this.value)"></label></div>
-      <label>Link de video (opcional)<input type="url" inputmode="url" value="${esc(e.v)}" placeholder="https://youtube.com/..." onchange="edEj('${id}','${e.id}','v',this.value)"></label>
-      <button type="button" class="btn sm danger" onclick="delEj('${id}','${e.id}')">${ic('trash','sm')}Quitar</button></div>`).join('') || '<p class="muted" style="margin-bottom:10px">Sin ejercicios: el cliente verá este día como descanso.</p>'}
-    <button type="button" class="btn block ghost" onclick="addEj('${id}')">${ic('plus','sm')}Agregar ejercicio</button>
-    ${otros.length ? `<label style="margin-top:14px">Copiar la rutina de otro día<select onchange="copiarRutina('${id}',this.value)"><option value="">Elegir día…</option>${otros.map(([d, n]) => `<option value="${d}">${n}</option>`).join('')}</select></label>` : ''}</div>
-  <div class="card"><div class="sec">${ic('leaf')}Alimentación del ${nombreDia(diaEd).toLowerCase()}</div>
-    ${COMIDAS.map(([k, n]) => `<label>${n}<textarea class="ta" placeholder="Ej: 2 huevos revueltos, 1 tajada de aguacate, café sin azúcar" onchange="edComida('${id}','${k}',this.value)">${esc(cm[k] || '')}</textarea></label>`).join('')}
-    <label>Nota del día (agua, ayuno, suplementos…)<textarea class="ta" onchange="edComida('${id}','nota',this.value)">${esc(cm.nota || '')}</textarea></label>
-    <button type="button" class="btn block ghost" onclick="copiarComidas('${id}')">Copiar esta alimentación a los demás días</button></div>
-  <a class="btn block" href="#/portal/${id}">${ic('eye','sm')}Ver como lo ve el cliente</a>`;
-}
-function setDiaEd(d){ diaEd = d; conservarScroll(route); }
-function asegurarPlan(c){ c.rutina = c.rutina || {}; c.comidas = c.comidas || {}; }
-function addEj(id){ const c = find(id); asegurarPlan(c); (c.rutina[diaEd] = c.rutina[diaEd] || []).push({id:uid(), n:'', s:'', v:'', x:''}); guardarDB(); conservarScroll(route); }
-function edEj(id, eid, campo, val){ const c = find(id); asegurarPlan(c); const e = (c.rutina[diaEd] || []).find(x => x.id === eid); if (e){ e[campo] = val.trim(); guardarDB(); } }
-function delEj(id, eid){ const c = find(id); asegurarPlan(c); c.rutina[diaEd] = (c.rutina[diaEd] || []).filter(x => x.id !== eid); guardarDB(); conservarScroll(route); }
-function copiarRutina(id, desde){ if (!desde) return; const c = find(id); asegurarPlan(c); c.rutina[diaEd] = (c.rutina[desde] || []).map(e => ({...e, id:uid()})); guardarDB(); conservarScroll(route); }
-function edComida(id, k, val){ const c = find(id); asegurarPlan(c); c.comidas[diaEd] = {...(c.comidas[diaEd] || {}), [k]:val.trim()}; guardarDB(); }
-function copiarComidas(id){
-  const c = find(id); asegurarPlan(c);
-  if (!tieneComida(c, diaEd)) return alert('Este día todavía no tiene alimentación escrita. Escríbela primero y luego la copias a los demás días.');
-  if (!confirm('Se copiará la alimentación de este día a todos los demás días y reemplaza lo que haya. ¿Seguir?')) return;
-  DIAS.forEach(([d]) => { if (d !== diaEd) c.comidas[d] = {...(c.comidas[diaEd] || {})}; });
-  guardarDB(); conservarScroll(route);
-}
-function planCardAdmin(c){
-  const r = DIAS.filter(([d]) => tieneRutina(c, d)).length, m = DIAS.filter(([d]) => tieneComida(c, d)).length;
-  return `<div class="card"><div class="sec">${ic('dumb')}Rutina y alimentación por día</div>
-    <p class="muted" style="margin-bottom:12px">${r || m ? `${r} día${r === 1 ? '' : 's'} con rutina · ${m} con alimentación.` : 'Todavía no hay nada cargado. Aquí le armas su rutina y sus comidas de cada día.'}</p>
-    <a class="btn block" href="#/plan/${c.id}">${ic('edit','sm')}${r || m ? 'Editar rutina y comidas' : 'Armar rutina y comidas'}</a></div>`;
-}
-function setDiaPort(d){ diaPort = d; conservarScroll(route); }
-function diaPortalCard(c){
-  const d = diaPort || codigoHoy(), ex = ((c.rutina || {})[d] || []).filter(e => e.n), cm = (c.comidas || {})[d] || {};
-  const comidas = COMIDAS.filter(([k]) => cm[k]);
-  return `<div class="card"><div class="sec">${ic('cal')}${d === codigoHoy() ? 'Tu día de hoy' : 'Tu plan del ' + nombreDia(d).toLowerCase()}</div>
-    ${selDias(d, 'setDiaPort')}
-    <div class="muted" style="margin:-4px 0 10px;font-weight:700">${nombreDia(d)}${d === codigoHoy() ? ' · hoy' : ''}</div>
-    <div class="sec" style="font-size:14px">${ic('dumb','sm')}Rutina</div>
-    ${ex.map(e => `<div class="ej"><div class="fila"><b>${esc(e.n)}</b>${e.s ? `<span class="chip y">${esc(e.s)}</span>` : ''}</div>${e.x ? `<div class="muted" style="margin-top:4px">${esc(e.x)}</div>` : ''}${urlOk(e.v) ? `<a class="video" href="${esc(e.v)}" target="_blank" rel="noopener noreferrer">${ic('eye','sm')}Ver video</a>` : ''}</div>`).join('') || `<p class="muted">${tieneRutina(c, d) || !Object.keys(c.rutina || {}).length ? 'Tu entrenador aún no ha cargado tu rutina.' : 'Día de descanso. Aprovecha para recuperar.'}</p>`}
-    <div class="sec" style="font-size:14px;margin-top:16px">${ic('leaf','sm')}Alimentación</div>
-    ${comidas.length || cm.nota ? comidas.map(([k, n]) => `<div class="comida"><small>${n}</small><div>${esc(cm[k])}</div></div>`).join('') + (cm.nota ? `<div class="comida"><small>Nota del día</small><div>${esc(cm.nota)}</div></div>` : '') : '<p class="muted">Tu entrenador aún no ha cargado tu alimentación de este día.</p>'}</div>`;
-}
-
-/* ================= avisos para clientes ================= */
-const WA_NUM = '18292665369';
-const lineas = t => String(t || '').split(/\n+/).map(x => x.trim()).filter(Boolean);
-const avFind = id => ((db.cat && db.cat.avisos) || []).find(a => a.id === id);
-let avAbiertos = {};
-const avAb = (id, ab) => { avAbiertos[id] = ab; };
-const rellenar = (t, v) => String(t || '').replace(/\{(nombre|saldo|cobro)\}/g, (_, k) => (v && v[k] != null) ? v[k] : '');
-const pasosTxt = a => (a.pasos || []).map(p => p.x ? `${p.t} | ${p.x}` : p.t).join('\n');
-const seccTxt = a => (a.secciones || []).map(x => x.t + (x.x ? '\n' + x.x : '')).join('\n\n');
-const parsePasos = t => lineas(t).slice(0, 6).map(l => { const i = l.indexOf('|'); return i < 0 ? {t:l, x:''} : {t:l.slice(0, i).trim(), x:l.slice(i + 1).trim()}; });
-const parseSecc = t => String(t || '').split(/\n\s*\n/).map(lineas).filter(l => l.length).slice(0, 6).map(l => ({t:l[0], x:l.slice(1).join(' ')}));
-
-function avBoton(a, vals){
-  const txt = a.btnTexto || 'Escribir a Héctor';
-  if (a.btn === 'whatsapp') return `<a class="btn block" ${WA_T} href="${esc(waUrl(WA_NUM, rellenar(a.btnMsg, vals)))}">${ic('msg','sm')}${esc(txt)}</a>`;
-  if (a.btn === 'enlace' && urlOk(a.btnUrl)) return `<a class="btn block" href="${esc(a.btnUrl.trim())}" target="_blank" rel="noopener noreferrer">${esc(txt)}</a>`;
-  return '';
-}
-function filasRef(a){
-  const pct = Math.min(90, Math.max(1, Number(a.pct) || 20));
-  return db.cat.planes.filter(p => p.auto && p.precio > 0 && p.min > 0 && p.min < p.precio).sort((x, y) => y.precio - x.precio)
-    .map(p => ({p, n:'Plan ' + p.nombre.replace(/\s*por semana/i, ''), r1:Math.max(p.min, Math.round(p.precio * (1 - pct / 100))), r2:p.min}));
-}
-const quinc = n => money(n * 2) + ' quinc.';
-function tablaCuotas(a, c){
-  const f = filasRef(a); if (!f.length) return '';
-  return `<div class="rt"><div class="rt-h"><span>Tu plan</span><span>Normal</span><span>1 referido</span><span>2 referidos<small>cuota mínima</small></span></div>
-    ${f.map(x => { const mio = c && c.plan === x.p.id; return `<div class="rt-r ${mio ? 'mine' : ''}"><b>${esc(x.n)}${mio ? '<small>Tu plan</small>' : ''}</b><span>${money(x.p.precio)}<small>${quinc(x.p.precio)}</small></span><span class="y">${money(x.r1)}<small>${quinc(x.r1)}</small></span><span class="min">${money(x.r2)}<small>${quinc(x.r2)}</small></span></div>`; }).join('')}</div>`;
-}
-function tablaAhorro(a){
-  const f = filasRef(a); if (!f.length) return '';
-  return `<div class="blq"><b>Ahorro máximo en 12 semanas*</b>
-    <div class="ah h"><span></span><span>1 referido</span><span>2 referidos</span></div>
-    ${f.map(x => `<div class="ah"><span>${esc(x.n)}</span><span>${money((x.p.precio - x.r1) * 12)}</span><span>${money((x.p.precio - x.r2) * 12)}</span></div>`).join('')}
-    <div class="nota">*Si tus referidos se mantienen activos las 12 semanas.</div></div>`;
-}
-function avisoCard(a, c, vals){
-  const esRef = a.tipo === 'referidos', esPago = a.tipo === 'pago';
-  const cuerpo = esPago ? `<p>${esc(rellenar(a.texto, vals))}</p>` : lineas(a.texto).map(l => `<p>${esc(l)}</p>`).join('');
-  const pasos = (a.pasos || []).filter(p => p.t), secc = (a.secciones || []).filter(x => x.t), reglas = (a.reglas || []).filter(Boolean);
-  const hayDet = esRef && (pasos.length || secc.length || reglas.length || a.tabla);
-  return `<div class="av ${esPago ? 'pago' : ''} ${a.activo ? '' : 'off'}">
-    <div class="av-top"><span class="av-ic">${ic(esPago ? 'wallet' : 'mega')}</span><div><b>${esc(a.titulo)}</b>${a.subtitulo ? `<small>${esc(a.subtitulo)}</small>` : ''}</div></div>
-    ${a.grande ? `<div class="av-big"><b>${esc(a.grande)}</b><span>${esc(a.grandeTxt)}</span></div>` : ''}
-    ${esRef && a.tabla ? tablaCuotas(a, c) : ''}
-    ${cuerpo}
-    ${avBoton(a, vals)}
-    ${hayDet ? `<details ${avAbiertos[a.id] ? 'open' : ''} ontoggle="avAb('${esc(a.id)}', this.open)"><summary>Cómo funciona y reglas${ic('chev','sm')}</summary>
-      ${pasos.length ? `<h4>Cómo funciona</h4>${pasos.map((p, i) => `<div class="paso"><i>${i + 1}</i><div><b>${esc(p.t)}</b>${p.x ? `<span>${esc(p.x)}</span>` : ''}</div></div>`).join('')}` : ''}
-      ${secc.map(x => `<div class="blq"><b>${esc(x.t)}</b>${x.x ? `<p>${esc(x.x)}</p>` : ''}</div>`).join('')}
-      ${a.tabla ? tablaAhorro(a) : ''}
-      ${reglas.length ? `<h4>Reglas del plan</h4><ul class="reglas">${reglas.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : ''}</details>` : ''}</div>`;
-}
-function avisosPortal(c, k, pc){
-  const vals = {nombre:c.nombre.split(' ')[0], saldo:money(k.saldo), cobro:pc ? fdate(pc) : 'por confirmar'};
-  return ((db.cat && db.cat.avisos) || []).filter(a => a.activo && (a.tipo !== 'pago' || k.saldo > 0))
-    .sort((x, y) => (y.tipo === 'pago') - (x.tipo === 'pago')).map(a => avisoCard(a, c, vals)).join('');
-}
-function avisosFila(){
-  const av = (db.cat && db.cat.avisos) || [], on = av.filter(a => a.activo).length;
-  return `<div class="card" style="padding:4px 14px"><a class="mov" href="#/avisos"><span class="dot in" style="background:rgba(var(--yr),.14);color:var(--y)">${ic('mega','sm')}</span><div class="grow"><b>Avisos para clientes</b><small>${on} de ${av.length} visibles</small></div>${ic('chev','sm')}</a></div>`;
-}
-const avSwitch = (id, campo, on, etiqueta) => `<button type="button" class="tg ${on ? 'on' : ''}" role="switch" aria-checked="${on ? 'true' : 'false'}" aria-label="${esc(etiqueta)}" onclick="avToggle('${id}','${campo}')"><i></i></button>`;
-function vistaAvisos(){
-  const av = (db.cat && db.cat.avisos) || [];
-  const muestra = {nombre:'María', saldo:money(500), cobro:fdate(hoy())};
-  const tipo = a => a.tipo === 'pago' ? 'Solo a quien debe' : a.tipo === 'referidos' ? 'Referidos' : 'Aviso';
-  return topbar('Avisos para clientes', '#/') + `
-  <p class="muted" style="margin:-6px 0 14px">Lo que dejes <b style="color:var(--text)">visible</b> aparece en la página de tus clientes. Apágalo cuando ya no aplique.</p>
-  ${av.map(a => `<div class="card">
-    <div class="between2"><div class="grow"><b>${esc(a.titulo)}</b><div class="chips" style="margin-top:6px"><span class="chip ${a.activo ? 'y' : ''}">${a.activo ? 'Visible para clientes' : 'Apagado'}</span><span class="chip">${tipo(a)}</span></div></div>${avSwitch(a.id, 'activo', a.activo, 'Mostrar ' + a.titulo + ' a los clientes')}</div>
-    <details style="margin-top:10px"><summary class="vp">${ic('eye','sm')}Ver cómo lo ven los clientes</summary><div style="margin-top:10px">${avisoCard({...a, activo:true}, null, muestra)}</div></details>
-    <div class="grid2" style="margin-top:6px"><a class="btn sm" href="#/aviso/${esc(a.id)}">${ic('edit','sm')}Editar</a>${a.tipo === 'libre' ? `<button type="button" class="btn sm danger" onclick="avBorrar('${esc(a.id)}')">${ic('trash','sm')}Borrar</button>` : '<span></span>'}</div></div>`).join('')}
-  <button type="button" class="btn block" onclick="avNuevo()">${ic('plus','sm')}Nuevo aviso</button>`;
-}
-function vistaAviso(id){
-  const a = avFind(id); if (!a) return topbar('Aviso', '#/avisos') + vacio('mega', 'Aviso no encontrado.');
-  const esRef = a.tipo === 'referidos', esPago = a.tipo === 'pago', q = esc(a.id);
-  const inp = (k, lab, ph, max, tipo = 'text') => `<label>${lab}<input type="${tipo}" ${tipo === 'url' ? 'inputmode="url"' : ''} value="${esc(a[k])}" maxlength="${max}" placeholder="${esc(ph)}" onchange="avSet('${q}','${k}',this.value,${max})"></label>`;
-  const area = (lab, ph, max, val, fn) => `<label>${lab}<textarea class="ta ${max >= 900 ? 'lg' : ''}" maxlength="${max}" placeholder="${esc(ph)}" onchange="${fn}">${esc(val)}</textarea></label>`;
-  const hint = t => `<p class="muted" style="margin:-4px 0 12px;font-size:12.5px">${t}</p>`;
-  return topbar('Editar aviso', '#/avisos') + `
-  <div class="card"><div class="between2"><div><b>Visible para los clientes</b><div class="muted" style="font-size:12.5px">Apágalo y desaparece de su página.</div></div>${avSwitch(a.id, 'activo', a.activo, 'Mostrar este aviso a los clientes')}</div></div>
-  <div class="card"><div class="sec">${ic('edit')}Contenido</div>
-    ${inp('titulo', 'Título', 'Plan de Referidos', 80)}
-    ${esPago ? '' : inp('subtitulo', 'Subtítulo (opcional)', 'Trae a una persona nueva y obtén 20% de descuento…', 220)}
-    ${esPago ? area('Mensaje', 'Tienes un saldo pendiente de {saldo}.', 400, a.texto, `avSet('${q}','texto',this.value,400)`) + hint('Puedes escribir <b>{nombre}</b>, <b>{saldo}</b> y <b>{cobro}</b>: la app los cambia por los datos de cada cliente. Este aviso solo lo ve el cliente que tiene saldo pendiente.') : `
-    <div class="grid2">${inp('grande', 'Texto grande (opcional)', '20%', 12)}${inp('grandeTxt', 'Debajo del texto grande', 'de descuento…', 90)}</div>`}
-    ${(!esPago && !esRef) ? area('Mensaje', 'Escribe aquí lo que quieres decirle a tus clientes', 1200, a.texto, `avSet('${q}','texto',this.value,1200)`) : ''}
-    ${esRef ? `
-    <label>Porcentaje de descuento con 1 referido<input type="number" inputmode="numeric" min="1" max="90" value="${esc(a.pct)}" onchange="avNum('${q}',this.value)"></label>
-    ${hint('La tabla de cuotas se calcula sola con los precios y la cuota mínima de <b>Planes y dietas</b>. Los demás textos los escribes tú.')}
-    <div class="between2" style="margin-bottom:14px"><div><b>Mostrar tabla de cuotas</b><div class="muted" style="font-size:12.5px">Normal, 1 referido y 2 referidos</div></div>${avSwitch(a.id, 'tabla', a.tabla, 'Mostrar tabla de cuotas')}</div>
-    ${area('Cómo funciona (un paso por línea)', 'Trae a alguien nuevo | Una persona que aún no sea cliente', 900, pasosTxt(a), `avLista('${q}','pasos',this.value)`)}
-    ${hint('Escribe el título, una barra <b>|</b> y la explicación.')}
-    ${area('Secciones con título', '¿Cuánto dura tu descuento?\nDura mientras tu referido siga activo…', 2000, seccTxt(a), `avLista('${q}','secciones',this.value)`)}
-    ${hint('La primera línea es el título y lo que sigue es el texto. Deja una línea en blanco para separar secciones.')}
-    ${area('Reglas (una por línea)', 'Máximo 2 referidos…', 1500, (a.reglas || []).join('\n'), `avLista('${q}','reglas',this.value)`)}` : ''}
-  </div>
-  <div class="card"><div class="sec">${ic('msg')}Botón</div>
-    <label>¿Qué hace el botón?<select onchange="avBtn('${q}',this.value)">
-      <option value="ninguno" ${a.btn === 'ninguno' || !a.btn ? 'selected' : ''}>Sin botón</option>
-      <option value="whatsapp" ${a.btn === 'whatsapp' ? 'selected' : ''}>Abre tu WhatsApp con un mensaje</option>
-      <option value="enlace" ${a.btn === 'enlace' ? 'selected' : ''}>Abre un enlace</option></select></label>
-    ${a.btn === 'whatsapp' || a.btn === 'enlace' ? inp('btnTexto', 'Texto del botón', 'Quiero traer a un referido', 40) : ''}
-    ${a.btn === 'whatsapp' ? area('Mensaje que aparece escrito', 'Hola Héctor, soy {nombre}…', 300, a.btnMsg, `avSet('${q}','btnMsg',this.value,300)`) + hint('El cliente toca el botón y se abre tu WhatsApp con este mensaje listo. Puedes usar <b>{nombre}</b>' + (esPago ? ' y <b>{saldo}</b>' : '') + '.') : ''}
-    ${a.btn === 'enlace' ? inp('btnUrl', 'Enlace (empieza con https://)', 'https://…', 300, 'url') : ''}</div>
-  <a class="btn block" href="#/avisos">${ic('check','sm')}Listo</a>`;
-}
-function avSet(id, k, v, max){ const a = avFind(id); if (!a) return; a[k] = String(v).trim().slice(0, max || 500); guardarDB(); }
-function avNum(id, v){ const a = avFind(id); if (!a) return; a.pct = Math.min(90, Math.max(1, Math.round(Number(v) || 20))); guardarDB(); }
-function avLista(id, k, v){
-  const a = avFind(id); if (!a) return;
-  a[k] = k === 'pasos' ? parsePasos(v) : k === 'secciones' ? parseSecc(v) : lineas(v).slice(0, 12).map(l => l.slice(0, 300));
-  guardarDB();
-}
-function avToggle(id, campo){ const a = avFind(id); if (!a) return; a[campo || 'activo'] = !a[campo || 'activo']; guardarDB(); conservarScroll(route); }
-function avBtn(id, v){ const a = avFind(id); if (!a) return; a.btn = v; if (v !== 'ninguno' && !a.btnTexto) a.btnTexto = v === 'whatsapp' ? 'Escribir a Héctor' : 'Ver más'; guardarDB(); conservarScroll(route); }
-function avNuevo(){
-  const a = {id:'a' + uid(), tipo:'libre', activo:false, titulo:'Nuevo aviso', subtitulo:'', grande:'', grandeTxt:'', texto:'', btn:'ninguno', btnTexto:'', btnMsg:'', btnUrl:''};
-  (db.cat.avisos = db.cat.avisos || []).push(a); guardarDB(); location.hash = '#/aviso/' + a.id;
-}
-function avBorrar(id){ if (!confirm('¿Borrar este aviso? No se puede deshacer.')) return; db.cat.avisos = (db.cat.avisos || []).filter(a => a.id !== id); guardarDB(); conservarScroll(route); }
-
-/* ================= pagos ================= */
-function vistaPagos(){
-  const ym = hoy().slice(0,7);
-  const todos = []; db.clientes.forEach(c => c.pagos.forEach(p => todos.push({...p, cli:c.nombre, cid:c.id})));
-  todos.sort((a,b) => b.fecha.localeCompare(a.fecha));
-  const mes = todos.filter(p => p.fecha.startsWith(ym)).reduce((s,p) => s + Number(p.monto), 0);
-  const deben = db.clientes.map(c => ({c, k:cuenta(c)})).filter(x => x.k.saldo > 0).sort((a,b) => b.k.saldo - a.k.saldo);
-  const deuda = deben.reduce((s,x) => s + x.k.saldo, 0);
-  return topbar('Pagos y deudas', '#/') + `
-  <div class="grid2" style="margin-bottom:14px"><div class="card" style="margin:0"><div class="muted">Cobrado este mes</div><div style="font-size:22px;font-weight:800;color:var(--ok)">${money(mes)}</div></div>
-    <div class="card" style="margin:0"><div class="muted">Por cobrar</div><div style="font-size:22px;font-weight:800;color:var(--bad)">${money(deuda)}</div></div></div>
-  <div class="card"><div class="sec">${ic('clock')}Deudas</div>
-    ${deben.map(({c,k}) => `<div class="mov"><a href="#/cliente/${c.id}" class="avatar" style="width:36px;height:36px;border-radius:12px;font-size:13px">${ini(c.nombre)}</a><a href="#/cliente/${c.id}" class="grow"><b>${esc(c.nombre)}</b><small>${esc(planDe(c).nombre)}</small></a><b style="color:var(--bad)">${money(k.saldo)}</b>
-      <a class="btn sm ghost" style="padding:8px" aria-label="Recordar por WhatsApp" ${WA_T} href="${waLink(c, `Hola ${c.nombre}, te recuerdo tu saldo pendiente de ${money(k.saldo)}. ¡Vamos con todo! — Héctor`)}">${ic('msg','sm')}</a></div>`).join('') || vacio('check','Nadie debe nada.')}</div>
-  <div class="card"><div class="sec">${ic('note')}Historial de pagos</div>
-    ${todos.slice(0,80).map(p => `<a class="mov" href="#/cliente/${p.cid}"><span class="dot in">${ic('arrowin','sm')}</span><div class="grow"><b>${esc(p.cli)}</b><small>${fdate(p.fecha)}${p.nota ? ' · ' + esc(p.nota) : ''}</small></div><b style="color:var(--ok)">+${money(p.monto)}</b></a>`).join('') || vacio('wallet','Sin pagos registrados.')}</div>`;
-}
-
-/* ================= horarios ================= */
-function vistaHorarios(){
-  return topbar('Horarios', '#/') + DIAS.map(([d,n]) => {
-    const l = db.clientes.filter(c => c.activo && c.dias.includes(d)).sort((a,b) => (a.hora||'').localeCompare(b.hora||''));
-    return `<div class="card"><div class="sec">${ic('cal')}${n}<span class="more" style="color:var(--muted)">${l.length}</span></div>
-      ${l.map(c => `<a class="mov" href="#/cliente/${c.id}"><b style="color:var(--y);width:54px">${esc(c.hora || '--:--')}</b><div class="grow"><b>${esc(c.nombre)}</b></div><span class="muted">${esc(planDe(c).nombre)}</span></a>`).join('') || `<div class="muted">Sin entrenamientos.</div>`}</div>`;
-  }).join('');
-}
-
-/* ================= planes y dietas ================= */
-function vistaPlanes(){
-  return topbar('Planes y dietas', '#/') + `
-  <div class="card"><div class="sec">${ic('clip')}Planes y precios</div>
-    <div class="hd"><span>Plan</span><span>Precio</span><span>Mín. ref.</span><span></span></div>
-    ${db.cat.planes.map(p => `<div class="price-row"><div class="nm">${esc(p.nombre)}</div>
-      <input type="number" inputmode="numeric" min="0" value="${p.precio}" onchange="setPlan('${p.id}','precio',this.value)" aria-label="Precio">
-      <input type="number" inputmode="numeric" min="0" value="${p.min}" onchange="setPlan('${p.id}','min',this.value)" aria-label="Mínimo con referidos">
-      ${['nada','dia'].includes(p.id) ? '<span></span>' : `<button class="x" aria-label="Borrar" onclick="delPlan('${p.id}')">${ic('trash','sm')}</button>`}</div>`).join('')}
-    <p class="muted" style="margin:6px 0 12px">Cambiar un precio no modifica lo que ya paga cada cliente.</p>
-    <form onsubmit="addPlan(event)"><div class="grid2"><label>Nuevo plan<input id="np_n" required placeholder="Ej: 4 días por semana"></label><label>Precio semanal<input id="np_p" type="number" min="0" inputmode="numeric" required></label></div>
-      <button class="btn block ghost">${ic('plus','sm')}Agregar plan</button></form></div>
-  <div class="card"><div class="sec">${ic('leaf')}Dietas</div>
-    ${db.cat.dietas.map(d => `<div class="mov"><span class="dot in" style="background:rgba(var(--yr),.14);color:var(--y)">${ic('leaf','sm')}</span><div class="grow"><b>${esc(d.nombre)}</b></div>${d.id === 'nada' ? '' : `<button class="x" aria-label="Borrar" onclick="delDieta('${d.id}')">${ic('trash','sm')}</button>`}</div>`).join('')}
-    <form onsubmit="addDieta(event)" style="margin-top:12px"><label>Nueva dieta<input id="nd_n" required placeholder="Ej: Dieta de definición"></label>
-      <button class="btn block ghost">${ic('plus','sm')}Agregar dieta</button></form></div>
-  <div class="card"><div class="sec">${ic('bag')}Otros precios</div>
-    <p class="muted">Entrada al gym RD$50 · Zumba RD$50 adicionales · Compromiso mínimo: 12 semanas</p></div>`;
-}
-function setPlan(id,k,v){ db.cat.planes.find(p=>p.id===id)[k]=Number(v)||0; guardarDB(); }
-function addPlan(e){ e.preventDefault(); const p=Number($('#np_p').value); db.cat.planes.splice(db.cat.planes.length-2,0,{id:'p'+uid(), nombre:$('#np_n').value.trim(), precio:p, min:Math.round(p*.7), auto:true}); guardarDB(); route(); }
-function delPlan(id){ if(db.clientes.some(c=>c.plan===id)){alert('Hay clientes con este plan. Cámbialos de plan primero.');return;} if(!confirm('¿Borrar este plan?'))return; db.cat.planes=db.cat.planes.filter(p=>p.id!==id); guardarDB(); route(); }
-function addDieta(e){ e.preventDefault(); db.cat.dietas.splice(db.cat.dietas.length-1,0,{id:'d'+uid(), nombre:$('#nd_n').value.trim(), meta:''}); guardarDB(); route(); }
-function delDieta(id){ if(db.clientes.some(c=>c.dieta===id)){alert('Hay clientes con esta dieta. Cámbialos primero.');return;} if(!confirm('¿Borrar esta dieta?'))return; db.cat.dietas=db.cat.dietas.filter(d=>d.id!==id); guardarDB(); route(); }
-
-/* ================= ajustes ================= */
-function vistaAjustes(){
-  const demo = db.clientes.some(c => String(c.id).startsWith('demo'));
-  return topbar('Ajustes', '#/') + `
-  ${cuentaAdminCard()}
-  ${instalarCard()}
-  <a class="btn block" href="#/personalizar" style="margin-bottom:14px">${ic('palette','sm')}Editar app: color, brillo y letra</a>
-  <div class="card"><div class="sec">${ic('down')}Respaldo</div><p class="muted" style="margin-bottom:12px">${respaldoTxt()}</p>
-    <button class="btn block" onclick="exportar()">${ic('down','sm')}Exportar respaldo</button>
-    <label style="margin-top:14px">Importar respaldo<input type="file" accept="application/json" onchange="importar(this)"></label></div>
-  <div class="card"><div class="sec">${ic('users')}Ejemplos</div><p class="muted" style="margin-bottom:12px">Carga clientes de prueba para revisar cómo se ve la app, y quítalos cuando quieras.</p>
-    ${demo ? `<button class="btn block ghost" onclick="quitarDemo()">Quitar ejemplos</button>` : `<button class="btn block ghost" onclick="cargarDemo()">Cargar clientes de ejemplo</button>`}</div>
-  <div class="card"><div class="sec" style="color:var(--bad)">${ic('trash')}Zona de peligro</div>
-    <button class="btn block danger" onclick="borrarTodo()">Borrar todos los datos</button></div>`;
-}
-function exportar(){ const b=new Blob([JSON.stringify({...db, tema:T},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='respaldo-gym-'+hoy()+'.json'; a.click(); }
-function importar(el){ const f=el.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.clientes||!d.cat) throw 0; const tm=d.tema; delete d.tema; db=d; guardarDB(); if(tm){ T={...T0, ideas:[], ...tm}; guardarTema(); aplicarTema(); } route(); }catch(e){ alert('Archivo no válido'); } }; r.readAsText(f); }
-function borrarTodo(){ if(!confirm('¿Borrar TODOS los clientes y pagos? No se puede deshacer.'))return; db={clientes:[],cat:CAT0()}; guardarDB(); route(); }
-function quitarDemo(){ db.clientes=db.clientes.filter(c=>!String(c.id).startsWith('demo')); guardarDB(); route(); }
-function cargarDemo(){
-  const ago = n => { const d = new Date(); d.setDate(d.getDate() - n); return iso(d); };
-  db.clientes.push(
-    {id:'demo1', nombre:'Ana Ejemplo', usuario:'8095550101', telefono:'8095550101', registro:ago(35), inicio:ago(35), meta:'grasa', plan:'p5', cuota:600, frecuencia:'semanal', dieta:'keto', dias:['L','M','X','J','V'], hora:'06:30', notaDieta:'Ayuno 16/8, ventana de 12:00 a 20:00', notaPlan:'Cuidar las rodillas en cardio', activo:true, cargos:[],
-      pagos:[0,1,2,3,4].map(i => ({id:'dp1'+i, fecha:ago(35 - i*7), monto:600, nota:'Semana'})),
-      medidas:[{id:'dm1', fecha:ago(35), peso:'237', abdomen:'42'},{id:'dm2', fecha:ago(21), peso:'231', abdomen:'41'},{id:'dm3', fecha:ago(7), peso:'226', abdomen:'39.5'}]},
-    {id:'demo2', nombre:'Luis Ejemplo', usuario:'luis.ej', telefono:'8095550102', registro:ago(15), inicio:ago(15), meta:'masa', plan:'p3', cuota:500, frecuencia:'quincenal', dieta:'masa', dias:['L','X','V'], hora:'17:00', notaDieta:'Sin brócoli ni coliflor', notaPlan:'', activo:true, cargos:[],
-      pagos:[{id:'dp21', fecha:ago(15), monto:1000, nota:'Quincena'}], medidas:[{id:'dm4', fecha:ago(15), peso:'150', pecho:'36'},{id:'dm5', fecha:ago(1), peso:'152', pecho:'37'}]},
-    {id:'demo3', nombre:'Carmen Ejemplo', usuario:'8095550103', telefono:'8095550103', registro:ago(30), inicio:ago(30), meta:'tono', plan:'nada', cuota:0, frecuencia:'semanal', dieta:'nada', dias:[], hora:'', notaDieta:'', notaPlan:'', activo:true,
-      cargos:[{id:'dc1', fecha:ago(30), concepto:'Deuda anterior', monto:6000}], pagos:[{id:'dp31', fecha:ago(20), monto:3000, nota:'Abono'}], medidas:[]}
-  );
-  guardarDB(); route();
-}
-
-{ const f = $('#fab'); f.href = waUrl('18292665369'); if (ES_ANDROID) f.removeAttribute('target'); }
-arrancar();
-if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
-  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
-}
-</script>
-</body>
-</html>
+function semana(c){ return c.inicio
