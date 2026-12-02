@@ -162,6 +162,11 @@ body.portal .wa{bottom:calc(24px + env(safe-area-inset-bottom))}
 .logo-login{width:76px;height:76px;margin:0 auto;border-radius:24px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--y)}
 .logo-login .ic{width:38px;height:38px}
 .codigo{font-size:26px;font-weight:800;letter-spacing:.08em;text-align:center;background:var(--card2);border:1px dashed rgba(var(--yr),.5);border-radius:14px;padding:14px;margin:10px 0;color:var(--y);user-select:all}
+.medrec{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--card2)}
+.medgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;margin-top:8px}
+.medgrid small{display:block;color:var(--muted);font-size:11.5px}
+.medgrid b{font-size:17px}
+.medgrid i{display:block;font-style:normal;color:var(--muted);font-size:10.5px;margin-top:1px}
 .tg{width:52px;height:30px;border-radius:30px;border:1px solid var(--line);background:var(--card2);position:relative;cursor:pointer;flex:none;padding:0}
 .tg i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--muted);transition:left .18s}
 .tg.on{background:var(--y);border-color:transparent}
@@ -289,7 +294,12 @@ const WA_HECTOR = '18292665369';
 const META = {grasa:'Perder grasa', masa:'Ganar masa muscular', tono:'Tonificar'};
 const FREC = {semanal:{n:'Semanal', dias:7, sem:1}, quincenal:{n:'Quincenal', dias:14, sem:2}, mensual:{n:'Mensual', dias:28, sem:4}};
 const DIAS = [['L','Lunes'],['M','Martes'],['X','Miércoles'],['J','Jueves'],['V','Viernes'],['S','Sábado'],['D','Domingo']];
-const MED = [['peso','Peso (lb)'],['estatura','Estatura (cm)'],['pecho','Pecho'],['cintura','Cintura'],['cadera','Cadera'],['brazo','Brazo'],['pierna','Pierna'],['grasa','% grasa']];
+const MED = [['peso','Peso'],['estatura','Estatura'],['pantorrillas','Pantorrillas'],['piernas','Piernas'],['gluteos','Glúteos'],['abdomen','Abdomen'],['pecho','Pecho'],['espalda','Espalda'],['brazos','Brazos']];
+// medidas guardadas antes de este cambio: brazo y pierna pasan a Brazos y Piernas; lo demás se muestra aparte para no perder nada
+const MED_ANT = {brazos:'brazo', piernas:'pierna'};
+const MED_VIEJAS = [['cintura','Cintura'],['cadera','Cadera'],['grasa','% grasa']];
+const medVal = (m, k) => (m[k] !== undefined && m[k] !== null && m[k] !== '') ? m[k] : ((MED_ANT[k] && m[MED_ANT[k]] !== undefined && m[MED_ANT[k]] !== null) ? m[MED_ANT[k]] : '');
+const medViejas = m => MED_VIEJAS.filter(([k]) => m[k] !== undefined && m[k] !== null && m[k] !== '').map(([k, l]) => `${l} ${esc(m[k])}`).join(' · ');
 
 const CAT0 = () => ({
   planes:[
@@ -1007,6 +1017,21 @@ function cambioPeso(ms){
   const dif = Number(pts[pts.length-1].peso) - Number(pts[0].peso);
   return `<div class="muted" style="margin-top:6px">${pts[0].peso} → ${pts[pts.length-1].peso} lb · <span class="delta ${dif <= 0 ? 'ok' : 'bad'}">${dif > 0 ? '+' : ''}${dif.toFixed(1)} lb</span> desde el inicio</div>`;
 }
+function medidasPortal(c){
+  const ord = [...(c.medidas || [])].sort((a, b) => a.fecha.localeCompare(b.fecha));
+  if (!ord.length) return '';
+  const ult = ord[ord.length - 1];
+  const cambio = k => {
+    if (k === 'peso' || k === 'estatura' || ord.length < 2) return '';
+    const antes = ord.slice(0, -1).map(m => medVal(m, k)).find(v => v !== '' && !isNaN(Number(v)));
+    const ahora = medVal(ult, k); if (antes === undefined || ahora === '' || isNaN(Number(ahora))) return '';
+    const d = Math.round((Number(ahora) - Number(antes)) * 10) / 10;
+    return d === 0 ? '<i>igual</i>' : `<i>${d > 0 ? '+' : '−'}${Math.abs(d)} desde el inicio</i>`;
+  };
+  const celdas = MED.filter(([k]) => medVal(ult, k) !== '');
+  if (!celdas.length) return '';
+  return `<div class="muted" style="margin:14px 0 2px">Última medición: ${fdate(ult.fecha)}</div><div class="medgrid">${celdas.map(([k, l]) => `<div><small>${l}</small><b>${esc(medVal(ult, k))}</b>${cambio(k)}</div>`).join('')}</div>`;
+}
 function movs(c, borrar){
   const k = cuenta(c);
   const all = [...k.cargos.map(x => ({...x, t:'cargo'})), ...c.pagos.map(x => ({...x, t:'pago', concepto:x.nota || 'Pago'}))].sort((a,b) => b.fecha.localeCompare(a.fecha));
@@ -1066,17 +1091,19 @@ function vistaFicha(id){
     <form onsubmit="addMedida(event,'${c.id}')">
       <label>Fecha<input type="date" id="m_fecha" value="${hoy()}"></label>
       <div class="grid2">${MED.map(([kk,l]) => `<label>${l}<input id="m_${kk}" type="number" step="0.1" min="0" inputmode="decimal"></label>`).join('')}</div>
+      <p class="muted" style="margin:-2px 0 12px;font-size:12.5px">Peso en libras. Llena solo lo que midas ese día.</p>
       <button class="btn block">${ic('check','sm')}Guardar medidas</button></form>
     <div style="margin:16px 0 4px">${grafica(c.medidas)}${cambioPeso(c.medidas)}</div>
-    <div style="overflow-x:auto;margin-top:10px"><table><tr><th>Fecha</th>${MED.map(([,l]) => `<th>${l.split(' ')[0]}</th>`).join('')}<th></th></tr>
-      ${ms.map(m => `<tr><td>${fdate(m.fecha)}</td>${MED.map(([kk]) => `<td>${esc(m[kk])}</td>`).join('')}<td><button class="x" aria-label="Borrar" onclick="delMedida('${c.id}','${m.id}')">${ic('x','sm')}</button></td></tr>`).join('')}</table></div>
+    ${ms.map(m => `<div class="medrec"><div class="between2"><b>${fdate(m.fecha)}</b><button class="x" aria-label="Borrar medidas del ${fdate(m.fecha)}" onclick="delMedida('${c.id}','${m.id}')">${ic('x','sm')}</button></div>
+      <div class="medgrid">${MED.filter(([kk]) => medVal(m, kk) !== '').map(([kk,l]) => `<div><small>${l}</small><b>${esc(medVal(m, kk))}</b></div>`).join('') || '<span class="muted">Sin valores.</span>'}</div>
+      ${medViejas(m) ? `<div class="muted" style="margin-top:8px;font-size:12.5px">También: ${medViejas(m)}</div>` : ''}</div>`).join('') || vacio('chart','Todavía no hay medidas.')}
   </div>`;
 }
 function addPago(e,id){ e.preventDefault(); find(id).pagos.push({id:uid(), fecha:$('#p_fecha').value, monto:Number($('#p_monto').value), nota:$('#p_nota').value.trim()}); guardarDB(); route(); }
 function delPago(cid,pid){ if(!confirm('¿Borrar este pago?'))return; const c=find(cid); c.pagos=c.pagos.filter(p=>p.id!==pid); guardarDB(); route(); }
 function addCargo(e,id){ e.preventDefault(); find(id).cargos.push({id:uid(), fecha:hoy(), concepto:$('#c_conc').value.trim(), monto:Number($('#c_monto').value)}); guardarDB(); route(); }
 function delCargo(cid,xid){ if(!confirm('¿Borrar este cobro?'))return; const c=find(cid); c.cargos=c.cargos.filter(p=>p.id!==xid); guardarDB(); route(); }
-function addMedida(e,id){ e.preventDefault(); const m={id:uid(), fecha:$('#m_fecha').value}; MED.forEach(([k])=>m[k]=$('#m_'+k).value); find(id).medidas.push(m); guardarDB(); route(); }
+function addMedida(e,id){ e.preventDefault(); const m={id:uid(), fecha:$('#m_fecha').value || hoy()}; MED.forEach(([k])=>m[k]=$('#m_'+k).value); if (!MED.some(([k]) => m[k] !== '')) return alert('Escribe al menos una medida.'); find(id).medidas.push(m); guardarDB(); route(); }
 function delMedida(cid,mid){ if(!confirm('¿Borrar esta medida?'))return; const c=find(cid); c.medidas=c.medidas.filter(m=>m.id!==mid); guardarDB(); route(); }
 function toggleActivo(id){
   const c = find(id);
@@ -1123,7 +1150,7 @@ function vistaPortal(id){
   <div class="card"><div class="sec">${ic('leaf')}Tu dieta</div>
     <b>${esc(dietaDe(c).nombre)}</b>${c.notaDieta ? `<p class="muted" style="margin-top:6px">${esc(c.notaDieta)}</p>` : ''}</div>
 
-  <div class="card"><div class="sec">${ic('chart')}Tu progreso</div>${grafica(c.medidas)}${cambioPeso(c.medidas)}</div>
+  <div class="card"><div class="sec">${ic('chart')}Tu progreso</div>${grafica(c.medidas)}${cambioPeso(c.medidas)}${medidasPortal(c)}</div>
   <div class="card"><div class="sec">${ic('wallet')}Tus pagos</div>${movs(c, false)}</div>
   ${colorCard()}
   ${esCliente() ? cuentaCliente() : ''}`;
@@ -1395,7 +1422,7 @@ function cargarDemo(){
   db.clientes.push(
     {id:'demo1', nombre:'Ana Ejemplo', usuario:'8095550101', telefono:'8095550101', registro:ago(35), inicio:ago(35), meta:'grasa', plan:'p5', cuota:600, frecuencia:'semanal', dieta:'keto', dias:['L','M','X','J','V'], hora:'06:30', notaDieta:'Ayuno 16/8, ventana de 12:00 a 20:00', notaPlan:'Cuidar las rodillas en cardio', activo:true, cargos:[],
       pagos:[0,1,2,3,4].map(i => ({id:'dp1'+i, fecha:ago(35 - i*7), monto:600, nota:'Semana'})),
-      medidas:[{id:'dm1', fecha:ago(35), peso:'237', cintura:'42'},{id:'dm2', fecha:ago(21), peso:'231', cintura:'41'},{id:'dm3', fecha:ago(7), peso:'226', cintura:'39.5'}]},
+      medidas:[{id:'dm1', fecha:ago(35), peso:'237', abdomen:'42'},{id:'dm2', fecha:ago(21), peso:'231', abdomen:'41'},{id:'dm3', fecha:ago(7), peso:'226', abdomen:'39.5'}]},
     {id:'demo2', nombre:'Luis Ejemplo', usuario:'luis.ej', telefono:'8095550102', registro:ago(15), inicio:ago(15), meta:'masa', plan:'p3', cuota:500, frecuencia:'quincenal', dieta:'masa', dias:['L','X','V'], hora:'17:00', notaDieta:'Sin brócoli ni coliflor', notaPlan:'', activo:true, cargos:[],
       pagos:[{id:'dp21', fecha:ago(15), monto:1000, nota:'Quincena'}], medidas:[{id:'dm4', fecha:ago(15), peso:'150', pecho:'36'},{id:'dm5', fecha:ago(1), peso:'152', pecho:'37'}]},
     {id:'demo3', nombre:'Carmen Ejemplo', usuario:'8095550103', telefono:'8095550103', registro:ago(30), inicio:ago(30), meta:'tono', plan:'nada', cuota:0, frecuencia:'semanal', dieta:'nada', dias:[], hora:'', notaDieta:'', notaPlan:'', activo:true,
