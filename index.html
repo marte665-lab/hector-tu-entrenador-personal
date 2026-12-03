@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ewlddjwdusbdbdqduqzu.supabase.co https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ewlddjwdusbdbdqduqzu.supabase.co https://script.google.com https://script.googleusercontent.com; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Gestión de clientes de entrenamiento personal">
 <link rel="manifest" href="manifest.webmanifest">
@@ -133,7 +133,7 @@ th{color:var(--y);font-weight:700}
 /* portal */
 .banner{display:flex;gap:10px;align-items:center;background:rgba(var(--yr),.1);border:1px dashed rgba(var(--yr),.5);color:var(--y);padding:10px 12px;border-radius:14px;font-size:12.5px;font-weight:600;margin-bottom:14px}
 
-/* asistencia y calendario */
+/* asistencia, calendario y qr */
 .asist-box{background:var(--card2);border:1px solid var(--line);border-radius:16px;padding:14px}
 .asist-box.ready{border-color:var(--warn);background:linear-gradient(145deg,var(--card2),rgba(255,176,32,.08))}
 .cal-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;margin-bottom:8px}
@@ -145,6 +145,14 @@ th{color:var(--y);font-weight:700}
 .cal-day.on{background:rgba(61,220,132,.18);border-color:var(--ok);color:var(--ok)}
 .cal-day.hoy{box-shadow:inset 0 0 0 2px var(--y);color:var(--text)}
 .cal-day.static{cursor:default}
+.qr-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;background:#ffffff;color:#111113;border-radius:16px;padding:16px;margin-top:12px}
+.qr-wrap canvas{width:196px;height:196px;image-rendering:pixelated}
+.qr-code-txt{font-size:11px;font-weight:700;letter-spacing:.04em;color:#444}
+.qr-actions{display:flex;gap:8px;width:100%;margin-top:4px}
+.qr-actions button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:11px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;border:1px solid #d4d4d8;background:#f4f4f5;color:#111113}
+.qr-actions button.primary{background:#111113;color:#ffffff;border-color:#111113}
+.cam-box{position:relative;border-radius:16px;overflow:hidden;background:#000;border:1px solid var(--line);margin-top:10px}
+.cam-box video{width:100%;max-height:260px;object-fit:cover;display:block}
 
 /* flotante y menú */
 .wa{position:fixed;right:16px;bottom:calc(96px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;background:var(--y);color:var(--on);display:grid;place-items:center;box-shadow:0 8px 22px rgba(0,0,0,.45),0 0 0 5px rgba(var(--yr),.14);z-index:20}
@@ -296,7 +304,9 @@ const P = {
   user:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.6-3.8 3.6-6 7.5-6s6.9 2.2 7.5 6"/>',
   note:'<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7.5h4M9 12h6M9 16h6"/>',
   mega:'<path d="M4 10.2v3.6a1 1 0 0 0 1 1h2.2l5.3 4V5.2l-5.3 4H5a1 1 0 0 0-1 1z"/><path d="M16 9.2a4 4 0 0 1 0 5.6M18.6 6.6a7.7 7.7 0 0 1 0 10.8"/>',
-  palette:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.5-1.2-2.7 0-.9.8-1.5 1.7-1.5H17a3.5 3.5 0 0 0 3.5-3.5C20.5 6.5 16.8 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.2" cy="7.6" r="1"/><circle cx="14.2" cy="7.6" r="1"/>'
+  palette:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.5-1.2-2.7 0-.9.8-1.5 1.7-1.5H17a3.5 3.5 0 0 0 3.5-3.5C20.5 6.5 16.8 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.2" cy="7.6" r="1"/><circle cx="14.2" cy="7.6" r="1"/>',
+  qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM17 17h3v3h-3zM14 20h3"/>',
+  print:'<path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="6" rx="1"/>'
 };
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24">${P[n] || ''}</svg>`;
 
@@ -684,10 +694,247 @@ const ini = n => (n || '?').trim().split(/\s+/).slice(0,2).map(x => x[0]).join('
 const optHTML = (list, sel, lab = x => x.nombre) => list.map(x => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(lab(x))}</option>`).join('');
 const obj2opts = (o, sel) => Object.entries(o).map(([k,v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(typeof v === 'string' ? v : v.n)}</option>`).join('');
 
-/* ================= control de asistencia, calendario y google sheets ================= */
+/* ================= generador QR local + descarga/impresión PNG + asistencia + calendario + google sheets ================= */
 const DIAS_META_ASIST = 28;
 const ASISTENCIAS_META_ASIST = 12;
-let mesCalVista = {}; // clienteId -> 'YYYY-MM'
+let mesCalVista = {};
+let camStream = null, camTimer = null;
+
+function payloadQRCliente(c){
+  return `ASIST|CLI|${String(c.id).toUpperCase()}`;
+}
+
+function construirMatrizQR(texto){
+  const raw = String(texto || 'ASIST|CLI|0').toUpperCase();
+  const bytes = [];
+  for (let i = 0; i < raw.length && i < 28; i++){
+    const code = raw.charCodeAt(i);
+    bytes.push(code < 256 ? code : 63);
+  }
+
+  const exp = new Uint8Array(512), log = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++){
+    exp[i] = x; log[x] = i;
+    x <<= 1; if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
+  const gfMul = (a, b) => (a && b) ? exp[log[a] + log[b]] : 0;
+  const rsGen = ecLen => {
+    let poly = [1];
+    for (let i = 0; i < ecLen; i++){
+      const nxt = new Array(poly.length + 1).fill(0);
+      for (let j = 0; j < poly.length; j++){
+        nxt[j] ^= poly[j];
+        nxt[j + 1] ^= gfMul(poly[j], exp[i]);
+      }
+      poly = nxt;
+    }
+    return poly;
+  };
+  const rsEncode = (data, ecLen) => {
+    const gen = rsGen(ecLen), out = new Array(ecLen).fill(0);
+    for (let i = 0; i < data.length; i++){
+      const factor = data[i] ^ out[0];
+      out.shift(); out.push(0);
+      for (let j = 0; j < ecLen; j++) out[j] ^= gfMul(gen[j], factor);
+    }
+    return out;
+  };
+
+  const v3 = bytes.length > 18;
+  const size = v3 ? 29 : 25;
+  const dataCap = v3 ? 55 : 34;
+  const ecLen = v3 ? 15 : 10;
+
+  const bits = [];
+  const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
+  pushBits(0b0100, 4);
+  pushBits(bytes.length, 8);
+  bytes.forEach(b => pushBits(b, 8));
+  while (bits.length < dataCap * 8 && bits.length < (bytes.length * 8 + 16)) bits.push(0);
+  while (bits.length % 8 !== 0) bits.push(0);
+
+  const dataWords = [];
+  for (let i = 0; i < bits.length && dataWords.length < dataCap; i += 8){
+    let w = 0;
+    for (let j = 0; j < 8; j++) w = (w << 1) | (bits[i + j] || 0);
+    dataWords.push(w);
+  }
+  const pads = [0xEC, 0x11];
+  let pi = 0;
+  while (dataWords.length < dataCap){ dataWords.push(pads[pi++ % 2]); }
+
+  const codewords = dataWords.concat(rsEncode(dataWords, ecLen));
+  const stream = [];
+  codewords.forEach(cw => { for (let i = 7; i >= 0; i--) stream.push((cw >> i) & 1); });
+
+  const mat = Array.from({length:size}, () => new Int8Array(size));
+  const isFunc = Array.from({length:size}, () => new Uint8Array(size));
+
+  const putFinder = (r0, c0) => {
+    for (let r = -1; r <= 7; r++){
+      for (let c = -1; c <= 7; c++){
+        const rr = r0 + r, cc = c0 + c;
+        if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+        const on = (r >= 0 && r <= 6 && (c === 0 || c === 6)) ||
+                   (c >= 0 && c <= 6 && (r === 0 || r === 6)) ||
+                   (r >= 2 && r <= 4 && c >= 2 && c <= 4);
+        mat[rr][cc] = on ? 1 : 0;
+        isFunc[rr][cc] = 1;
+      }
+    }
+  };
+  putFinder(0, 0);
+  putFinder(0, size - 7);
+  putFinder(size - 7, 0);
+
+  for (let i = 8; i < size - 8; i++){
+    const v = (i % 2 === 0) ? 1 : 0;
+    mat[6][i] = v; isFunc[6][i] = 1;
+    mat[i][6] = v; isFunc[i][6] = 1;
+  }
+  mat[size - 8][8] = 1; isFunc[size - 8][8] = 1;
+
+  for (let i = 0; i < 9; i++){
+    if (!isFunc[8][i]){ mat[8][i] = 0; isFunc[8][i] = 1; }
+    if (!isFunc[i][8]){ mat[i][8] = 0; isFunc[i][8] = 1; }
+  }
+  for (let i = 0; i < 8; i++){
+    if (!isFunc[8][size - 1 - i]){ mat[8][size - 1 - i] = 0; isFunc[8][size - 1 - i] = 1; }
+    if (!isFunc[size - 1 - i][8]){ mat[size - 1 - i][8] = 0; isFunc[size - 1 - i][8] = 1; }
+  }
+
+  let idx = 0, dir = -1;
+  for (let col = size - 1; col >= 1; col -= 2){
+    if (col === 6) col = 5;
+    for (let k = 0; k < size; k++){
+      const r = dir === -1 ? (size - 1 - k) : k;
+      for (let dc = 0; dc < 2; dc++){
+        const c = col - dc;
+        if (isFunc[r][c]) continue;
+        let bit = stream[idx++] || 0;
+        if ((r + c) % 2 === 0) bit ^= 1;
+        mat[r][c] = bit ? 1 : 0;
+      }
+    }
+    dir = -dir;
+  }
+
+  const fmtBits = [1,1,1,0,1,1,0,0,0,0,0,0,1,0,1];
+  const p1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
+  const p2 = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
+  for (let i = 0; i < 15; i++){
+    const b = fmtBits[i];
+    const [r1, c1] = p1[i]; mat[r1][c1] = b;
+    const [r2, c2] = p2[i]; mat[r2][c2] = b;
+  }
+  return mat;
+}
+
+function dibujarQRCanvas(canvasId, texto){
+  const cv = document.getElementById(canvasId);
+  if (!cv) return;
+  const mat = construirMatrizQR(texto);
+  const n = mat.length;
+  const quiet = 3;
+  const scale = 8;
+  const px = (n + quiet * 2) * scale;
+  cv.width = px; cv.height = px;
+  const ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, px, px);
+  ctx.fillStyle = '#111113';
+  for (let r = 0; r < n; r++){
+    for (let c = 0; c < n; c++){
+      if (mat[r][c] === 1){
+        ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+      }
+    }
+  }
+}
+
+function generarTarjetaQRPNG(c){
+  const payload = payloadQRCliente(c);
+  const mat = construirMatrizQR(payload);
+  const n = mat.length;
+  const quiet = 4;
+  const scale = 12;
+  const qrSize = (n + quiet * 2) * scale;
+  const padX = 48, topH = 92, botH = 68;
+  const W = qrSize + padX * 2;
+  const H = topH + qrSize + botH;
+
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const ctx = cv.getContext('2d');
+
+  // Fondo blanco y borde sutil
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#e4e4e7';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(8, 8, W - 16, H - 16);
+
+  // Encabezado
+  ctx.fillStyle = '#71717a';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(String(T.negocio || 'CONTROL DE ASISTENCIA').toUpperCase(), W / 2, 42);
+
+  ctx.fillStyle = '#111113';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText(String(c.nombre || 'Cliente'), W / 2, 74);
+
+  // Matriz QR
+  const ox = padX, oy = topH;
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(ox, oy, qrSize, qrSize);
+  ctx.fillStyle = '#111113';
+  for (let r = 0; r < n; r++){
+    for (let col = 0; col < n; col++){
+      if (mat[r][col] === 1){
+        ctx.fillRect(ox + (col + quiet) * scale, oy + (r + quiet) * scale, scale, scale);
+      }
+    }
+  }
+
+  // Pie con código legible
+  ctx.fillStyle = '#3f3f46';
+  ctx.font = 'bold 18px monospace';
+  ctx.fillText(payload, W / 2, oy + qrSize + 34);
+
+  return cv.toDataURL('image/png');
+}
+
+function descargarQRCliente(id){
+  const c = find(id); if (!c) return;
+  const dataUrl = generarTarjetaQRPNG(c);
+  const slug = String(c.nombre || 'cliente').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'cliente';
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = `qr-${slug}.png`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+function imprimirQRCliente(id){
+  const c = find(id); if (!c) return;
+  const dataUrl = generarTarjetaQRPNG(c);
+  const w = window.open('', '_blank');
+  if (!w){ alert('Permite las ventanas emergentes para imprimir el código QR.'); return; }
+  w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>QR - ${esc(c.nombre)}</title>
+    <style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#fff;font-family:sans-serif}img{max-width:340px;width:90%;height:auto}@media print{body{min-height:auto;padding-top:24px}}</style>
+    </head><body><img id="qrimg" src="${dataUrl}" alt="QR de ${esc(c.nombre)}"><script>document.getElementById('qrimg').onload=function(){window.focus();window.print();};<\/script></body></html>`);
+  w.document.close();
+}
+
+function renderizarTodosLosQR(){
+  document.querySelectorAll('canvas[data-qr]').forEach(cv => {
+    dibujarQRCanvas(cv.id, cv.getAttribute('data-qr'));
+  });
+}
 
 function asegurarAsistencia(c){
   if (!c.asistenciaControl || typeof c.asistenciaControl !== 'object'){
@@ -708,8 +955,7 @@ function asegurarAsistencia(c){
 }
 
 function diasTranscurridosCiclo(startStr){
-  const d = dd(hoy(), startStr || hoy());
-  return Math.max(0, d);
+  return Math.max(0, dd(hoy(), startStr || hoy()));
 }
 
 function estadoAsistenciaCliente(c){
@@ -722,12 +968,13 @@ function estadoAsistenciaCliente(c){
   return {ac, dias, count, listos, pct, ult};
 }
 
-async function enviarAGoogleSheets(c, accion, fechaDia){
+async function enviarAGoogleSheets(c, accion, fechaDia, viaQR){
   const url = ((db.cat && db.cat.sheetsUrl) || '').trim();
   if (!urlOk(url)) return;
   const st = estadoAsistenciaCliente(c);
   const payload = {
     evento: accion,
+    metodo: viaQR ? 'QR' : 'MANUAL',
     fecha_registro: hoy(),
     fecha_asistencia: fechaDia || hoy(),
     cliente_id: c.id,
@@ -757,20 +1004,33 @@ function toggleControlAsistencia(id){
   ac.activo = !ac.activo;
   if (ac.activo && !ac.cycleStartDate) ac.cycleStartDate = hoy();
   guardarDB();
-  enviarAGoogleSheets(c, ac.activo ? 'activar_control' : 'pausar_control', hoy());
+  enviarAGoogleSheets(c, ac.activo ? 'activar_control' : 'pausar_control', hoy(), false);
   conservarScroll(route);
 }
 
-function marcarAsistenciaFecha(id, fechaStr){
+function marcarAsistenciaFecha(id, fechaStr, viaQR){
   const c = find(id); if (!c) return;
   const ac = asegurarAsistencia(c);
-  if (!ac.activo){ alert('Activa primero el control de asistencia para este cliente.'); return; }
+  if (!ac.activo){ alert('Activa primero el control de asistencia para este cliente.'); return false; }
   const f = (fechaStr || hoy()).slice(0, 10);
-  if (!f) return;
+  if (!f) return false;
   const idx = ac.attendances.indexOf(f);
+  if (viaQR){
+    if (idx >= 0){
+      alert(`${c.nombre} ya tiene asistencia registrada el ${fdate(f)}.`);
+      return true;
+    }
+    ac.attendances.push(f);
+    ac.attendances.sort();
+    guardarDB();
+    enviarAGoogleSheets(c, 'asistencia_qr', f, true);
+    alert(`Asistencia registrada por QR para ${c.nombre} (${fdate(f)}).`);
+    conservarScroll(route);
+    return true;
+  }
   let accion = 'asistencia_marcada';
   if (idx >= 0){
-    if (!confirm(`¿Quitar la asistencia del ${fdate(f)} para ${c.nombre}?`)) return;
+    if (!confirm(`¿Quitar la asistencia del ${fdate(f)} para ${c.nombre}?`)) return false;
     ac.attendances.splice(idx, 1);
     accion = 'asistencia_quitada';
   } else {
@@ -778,8 +1038,82 @@ function marcarAsistenciaFecha(id, fechaStr){
     ac.attendances.sort();
   }
   guardarDB();
-  enviarAGoogleSheets(c, accion, f);
+  enviarAGoogleSheets(c, accion, f, false);
   conservarScroll(route);
+  return true;
+}
+
+function procesarCodigoQRLeido(rawText){
+  const limpio = String(rawText || '').trim().toUpperCase();
+  const partes = limpio.split('|');
+  let targetId = '';
+  if (partes.length >= 3 && partes[0] === 'ASIST' && partes[1] === 'CLI'){
+    targetId = partes[2].toLowerCase();
+  } else {
+    targetId = limpio.toLowerCase();
+  }
+  const c = db.clientes.find(x => String(x.id).toLowerCase() === targetId);
+  if (!c){
+    alert(`Código QR no reconocido: ${limpio}`);
+    return false;
+  }
+  const ac = asegurarAsistencia(c);
+  if (!ac.activo){
+    if (confirm(`${c.nombre} tiene el control de asistencia apagado. ¿Activar y registrar asistencia de hoy?`)){
+      ac.activo = true;
+    } else {
+      return false;
+    }
+  }
+  detenerCamaraQR();
+  return marcarAsistenciaFecha(c.id, hoy(), true);
+}
+
+async function iniciarCamaraQR(){
+  const box = $('#cam_box');
+  const vid = $('#cam_video');
+  const stEl = $('#cam_status');
+  if (!box || !vid) return;
+  detenerCamaraQR();
+  box.hidden = false;
+  if (stEl) stEl.textContent = 'Abriendo cámara…';
+
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    if (stEl) stEl.textContent = 'Este navegador no permite cámara directa; usa la lectura manual o selección rápida abajo.';
+    return;
+  }
+  try{
+    camStream = await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    vid.srcObject = camStream;
+    await vid.play();
+    if ('BarcodeDetector' in window){
+      const detector = new BarcodeDetector({formats:['qr_code']});
+      if (stEl) stEl.textContent = 'Apunta la cámara al QR del cliente…';
+      camTimer = setInterval(async () => {
+        if (!camStream || vid.readyState < 2) return;
+        try{
+          const codes = await detector.detect(vid);
+          if (codes && codes.length && codes[0].rawValue){
+            procesarCodigoQRLeido(codes[0].rawValue);
+          }
+        }catch(e){}
+      }, 450);
+    } else {
+      if (stEl) stEl.textContent = 'Cámara activa. Si tu dispositivo no lee QR automáticamente, ingresa o selecciona el cliente abajo.';
+    }
+  }catch(e){
+    if (stEl) stEl.textContent = 'No se pudo acceder a la cámara (revisa permisos o usa la selección rápida).';
+  }
+}
+
+function detenerCamaraQR(){
+  if (camTimer){ clearInterval(camTimer); camTimer = null; }
+  if (camStream){
+    camStream.getTracks().forEach(t => t.stop());
+    camStream = null;
+  }
+  const box = $('#cam_box');
+  if (box) box.hidden = true;
 }
 
 function canjearPremioAsistencia(id){
@@ -790,7 +1124,7 @@ function canjearPremioAsistencia(id){
   ac.attendances = [];
   ac.cycleStartDate = hoy();
   guardarDB();
-  enviarAGoogleSheets(c, 'canje_10_porciento', hoy());
+  enviarAGoogleSheets(c, 'canje_10_porciento', hoy(), false);
   conservarScroll(route);
 }
 
@@ -809,7 +1143,7 @@ function calendarioAsistenciaHTML(c, editable){
   const nombresMes = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
   const primerDia = new Date(y, m - 1, 1);
   const totalDias = new Date(y, m, 0).getDate();
-  const offset = (primerDia.getDay() + 6) % 7; // Lunes = 0
+  const offset = (primerDia.getDay() + 6) % 7;
   const setAsist = new Set(ac.attendances);
   const hStr = hoy();
 
@@ -820,7 +1154,7 @@ function calendarioAsistenciaHTML(c, editable){
     const on = setAsist.has(f);
     const esHoy = f === hStr;
     if (editable){
-      celdas += `<button type="button" class="cal-day ${on ? 'on' : ''} ${esHoy ? 'hoy' : ''}" title="${on ? 'Asistió el ' + fdate(f) + ' (toca para quitar)' : 'Marcar asistencia ' + fdate(f)}" onclick="marcarAsistenciaFecha('${c.id}','${f}')">${day}</button>`;
+      celdas += `<button type="button" class="cal-day ${on ? 'on' : ''} ${esHoy ? 'hoy' : ''}" title="${on ? 'Asistió el ' + fdate(f) + ' (toca para quitar)' : 'Marcar asistencia ' + fdate(f)}" onclick="marcarAsistenciaFecha('${c.id}','${f}',false)">${day}</button>`;
     } else {
       celdas += `<span class="cal-day static ${on ? 'on' : ''} ${esHoy ? 'hoy' : ''}">${day}</span>`;
     }
@@ -839,9 +1173,40 @@ function calendarioAsistenciaHTML(c, editable){
     </div>`;
 }
 
+function escanerQRCard(){
+  const activos = db.clientes.filter(c => asegurarAsistencia(c).activo);
+  return `<div class="card">
+    <div class="sec">${ic('qr')}Escáner QR de Asistencia</div>
+    <p class="muted" style="margin-bottom:10px">Escanea el código QR del cliente para registrar su asistencia de hoy al instante.</p>
+    <div class="actions" style="margin-top:0">
+      <button type="button" class="btn sm" onclick="iniciarCamaraQR()">${ic('qr','sm')}Abrir cámara QR</button>
+      <button type="button" class="btn sm ghost" onclick="detenerCamaraQR()">Detener</button>
+    </div>
+    <div id="cam_box" class="cam-box" hidden>
+      <video id="cam_video" playsinline muted></video>
+      <div id="cam_status" class="muted" style="padding:8px 10px;font-size:12px"></div>
+    </div>
+    <div class="grid2" style="margin-top:12px;align-items:end">
+      <label style="margin-bottom:0">Código QR manual
+        <input id="qr_manual_in" placeholder="ASIST|CLI|..." autocapitalize="characters">
+      </label>
+      <button type="button" class="btn sm ghost" onclick="procesarCodigoQRLeido(document.getElementById('qr_manual_in').value)">Registrar QR</button>
+    </div>
+    ${activos.length ? `
+      <div class="grid2" style="margin-top:10px;align-items:end">
+        <label style="margin-bottom:0">Registro rápido por QR
+          <select id="qr_cli_sel">${activos.map(c => `<option value="${esc(payloadQRCliente(c))}">${esc(c.nombre)}</option>`).join('')}</select>
+        </label>
+        <button type="button" class="btn sm" onclick="procesarCodigoQRLeido(document.getElementById('qr_cli_sel').value)">${ic('check','sm')}Marcar QR</button>
+      </div>` : ''}
+  </div>`;
+}
+
 function asistenciaCard(c, esAdminVista){
   const st = estadoAsistenciaCliente(c);
   if (!st.ac.activo && !esAdminVista) return '';
+  const qrPayload = payloadQRCliente(c);
+  const qrId = `qr_cv_${c.id}`;
 
   return `<div class="card">
     <div class="sec">${ic('cal')}Asistencia y Recompensa (4 semanas)
@@ -871,16 +1236,28 @@ function asistenciaCard(c, esAdminVista){
 
       <div class="bar" style="margin-top:10px"><i style="width:${st.listos ? 100 : st.pct}%"></i></div>
 
+      ${st.ac.activo ? `
+        <div class="qr-wrap">
+          <b style="font-size:14px">Código QR de ${esc(c.nombre)}</b>
+          <canvas id="${qrId}" data-qr="${esc(qrPayload)}" aria-label="Código QR de asistencia"></canvas>
+          <span class="qr-code-txt">${esc(qrPayload)}</span>
+          <div class="qr-actions">
+            <button type="button" class="primary" onclick="descargarQRCliente('${c.id}')">${ic('down','sm')}Descargar PNG</button>
+            <button type="button" onclick="imprimirQRCliente('${c.id}')">${ic('print','sm')}Imprimir</button>
+          </div>
+        </div>` : ''}
+
       ${esAdminVista && st.ac.activo ? `
         <div class="actions" style="margin-top:12px">
-          <button type="button" class="btn sm" onclick="marcarAsistenciaFecha('${c.id}','${hoy()}')">${ic('check','sm')}Asistió hoy</button>
+          <button type="button" class="btn sm" onclick="marcarAsistenciaFecha('${c.id}','${hoy()}',false)">${ic('check','sm')}Asistió hoy</button>
+          <button type="button" class="btn sm ghost" onclick="procesarCodigoQRLeido('${esc(qrPayload)}')">${ic('qr','sm')}Registrar por QR</button>
           ${st.listos ? `<button type="button" class="btn sm" style="background:var(--warn);color:#000" onclick="canjearPremioAsistencia('${c.id}')">🎁 Canjear 10% y Reiniciar</button>` : ''}
         </div>
         <div class="grid2" style="margin-top:10px;align-items:end">
           <label style="margin-bottom:0">Asistencia manual por fecha
             <input type="date" id="asist_fecha_${c.id}" value="${hoy()}">
           </label>
-          <button type="button" class="btn sm ghost" onclick="marcarAsistenciaFecha('${c.id}', document.getElementById('asist_fecha_${c.id}').value)">Marcar / Quitar fecha</button>
+          <button type="button" class="btn sm ghost" onclick="marcarAsistenciaFecha('${c.id}', document.getElementById('asist_fecha_${c.id}').value, false)">Marcar / Quitar fecha</button>
         </div>` : ''}
 
       ${calendarioAsistenciaHTML(c, esAdminVista && st.ac.activo)}
@@ -1089,6 +1466,7 @@ const instalarCard = () => esApp()
 /* ================= rutas ================= */
 const TABS = [['','home','Inicio'],['clientes','users','Clientes'],['nuevo','plus','Nuevo'],['pagos','wallet','Pagos'],['horarios','cal','Horarios']];
 function route(){
+  detenerCamaraQR();
   if (hayNube()){
     if (!ses) return vistaEntrar();
     if (esCliente()){
@@ -1107,6 +1485,7 @@ function route(){
   aplicarTema();
   $('#app').innerHTML = (map[a] || vistaHome)();
   $('#tabbar').innerHTML = TABS.map(([r,i,l]) => `<a href="#/${r}" class="${r === a ? 'on' : ''}">${ic(i)}${l}</a>`).join('');
+  renderizarTodosLosQR();
   window.scrollTo(0,0);
 }
 window.addEventListener('hashchange', route);
@@ -1135,6 +1514,8 @@ function vistaHome(){
   ${nubeChip()}
   ${instalarEvt && !esApp() ? `<div class="banner" style="justify-content:space-between">${ic('down','sm')}<span style="flex:1">Instala la app en tu dispositivo</span><button class="btn sm" onclick="instalar()">Instalar</button></div>` : ''}
   <div class="grid">${tiles.map(t => `<a class="tile" href="${t[0]}"><span class="bubble" ${t[3] ? 'style="background:var(--y);color:var(--on)"' : ''}>${ic(t[1],'lg')}</span>${t[2]}</a>`).join('')}</div>
+
+  ${escanerQRCard()}
 
   ${avisosFila()}
 
