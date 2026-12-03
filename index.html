@@ -171,6 +171,34 @@ body.portal .wa{bottom:calc(24px + env(safe-area-inset-bottom))}
 .logo-login{width:76px;height:76px;margin:0 auto;border-radius:24px;display:grid;place-items:center;background:var(--card);border:1px solid var(--line);color:var(--y)}
 .logo-login .ic{width:38px;height:38px}
 .codigo{font-size:26px;font-weight:800;letter-spacing:.08em;text-align:center;background:var(--card2);border:1px dashed rgba(var(--yr),.5);border-radius:14px;padding:14px;margin:10px 0;color:var(--y);user-select:all}
+.cc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:16px;margin-bottom:16px}
+.cc-head{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.cc-av{width:44px;height:44px;border-radius:50%;background:var(--y);color:var(--on);display:grid;place-items:center;font-weight:900;font-size:18px;flex:none}
+.cc-head b{display:block;font-size:17px;line-height:1.2}
+.cc-head small{color:var(--muted)}
+.cc-id{margin-left:auto;font-weight:800;letter-spacing:.06em;border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:13px;background:var(--card2)}
+.cc-num{display:flex;align-items:baseline;gap:10px;margin-bottom:10px}
+.cc-num b{font-size:56px;line-height:1;font-weight:900;color:var(--y);letter-spacing:-.02em}
+.cc-num span{color:var(--muted);font-weight:600;line-height:1.3}
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.segs i{height:14px;border-radius:8px;background:var(--card2);border:1px solid var(--line)}
+.segs i.on{background:var(--y);border-color:transparent}
+.cc-txt{margin:0 0 12px;line-height:1.4}
+.premio{background:var(--y);color:var(--on);border-radius:16px;padding:14px;margin-bottom:12px}
+.premio b{display:block;font-size:18px;margin-bottom:2px}
+.premio span{font-size:13.5px;line-height:1.4;display:block}
+.cc-qr{display:flex;align-items:center;gap:14px;border-top:1px solid var(--line);padding-top:14px;margin-top:4px}
+.qrbox{background:#fff;border-radius:12px;padding:8px;line-height:0;flex:none}
+.qrbox svg{width:104px;height:104px;display:block}
+.cc-qr small{display:block;color:var(--muted);margin-bottom:2px}
+.cc-qr b{font-size:20px;letter-spacing:.06em}
+.cc-wa{display:grid;gap:8px;margin-top:14px}
+.simbar{border:1px dashed var(--line);border-radius:16px;padding:12px;margin-top:14px;background:var(--card2)}
+.simbar .t{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-bottom:10px}
+.simbtns{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.simbtns button{padding:11px 4px;font-size:13px}
+.simbtns button:disabled{opacity:.38;cursor:not-allowed}
+.cmsg{min-height:18px;margin-top:10px;font-size:13px;color:var(--text);line-height:1.35}
 .medrec{border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:var(--card2)}
 .medgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;margin-top:8px}
 .medgrid small{display:block;color:var(--muted);font-size:11.5px}
@@ -292,6 +320,7 @@ const P = {
   user:'<circle cx="12" cy="8.500" r="3.800"/><path d="M4.500 20c.6-3.800 3.600-6 7.500-6s6.900 2.200 7.500 6"/>',
   note:'<path d="M6 3.500h9l3.500 3.500v13.500H6z"/><path d="M14.500 3.500V7.500h4M9 12h6M9 16h6"/>',
   mega:'<path d="M4 10.200v3.600a1 1 0 0 0 1 1h2.200l5.300 4V5.200l-5.300 4H5a1 1 0 0 0-1 1z"/><path d="M16 9.200a4 4 0 0 1 0 5.600M18.600 6.600a7.700 7.700 0 0 1 0 10.800"/>',
+  medal:'<circle cx="12" cy="14.500" r="5.500"/><path d="M8.600 10L6 3h4l2 4 2-4h4l-2.600 7"/><path d="M12 12v5M9.800 14.500h4.400"/>',
   palette:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.5-1.2-2.7 0-.9.8-1.5 1.7-1.5H17a3.5 3.5 0 0 0 3.5-3.5C20.5 6.5 16.800 3.500 12 3.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.2" cy="7.6" r="1"/><circle cx="14.2" cy="7.6" r="1"/>'
 };
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24">${P[n] || ''}</svg>`;
@@ -1026,7 +1055,7 @@ function route(){
   }
   const a = parts[1] || '', b = parts[2];
   const map = {'':vistaHome, clientes:vistaLista, nuevo:()=>vistaForm(), cliente:()=>vistaFicha(b), plan:()=>vistaPlan(b), editar:()=>vistaForm(find(b)),
-    avisos:vistaAvisos, aviso:()=>vistaAviso(b), pagos:vistaPagos, horarios:vistaHorarios, planes:vistaPlanes, ajustes:vistaAjustes, portal:()=>vistaPortal(b), personalizar:vistaPersonalizar};
+    avisos:vistaAvisos, aviso:()=>vistaAviso(b), constancia:vistaConstancia, pagos:vistaPagos, horarios:vistaHorarios, planes:vistaPlanes, ajustes:vistaAjustes, portal:()=>vistaPortal(b), personalizar:vistaPersonalizar};
   document.body.classList.toggle('portal', a === 'portal');
   aplicarTema();
   $('#app').innerHTML = (map[a] || vistaHome)();
@@ -1062,6 +1091,7 @@ function vistaHome(){
   <div class="grid">${tiles.map(t => `<a class="tile" href="${t[0]}"><span class="bubble" ${t[3] ? 'style="background:var(--y);color:var(--on)"' : ''}>${ic(t[1],'lg')}</span>${t[2]}</a>`).join('')}</div>
 
   ${avisosFila()}
+  <div class="card" style="padding:4px 14px"><a class="mov" href="#/constancia"><span class="dot in" style="background:rgba(var(--yr),.14);color:var(--y)">${ic('medal','sm')}</span><div class="grow"><b>Tarjeta de constancia</b><small>Prueba · ${CONSTANCIA_META} semanas seguidas = ${CONSTANCIA_DESC}% de descuento</small></div>${ic('chev','sm')}</a></div>
 
   <div class="card"><div class="sec">${ic('clock')}Entrenan hoy<a class="more" href="#/horarios">Ver semana</a></div>
     ${hoyEntr.map(c => `<a class="mov" href="#/cliente/${c.id}"><span class="dot in" style="background:rgba(var(--yr),.14);color:var(--y)">${ic('dumb','sm')}</span><div class="grow"><b>${esc(c.nombre)}</b><small>${esc(planDe(c).nombre)}</small></div><b>${esc(c.hora || '')}</b></a>`).join('') || vacio('cal','Nadie tiene entrenamiento hoy.')}
@@ -1491,6 +1521,191 @@ function avNuevo(){
   (db.cat.avisos = db.cat.avisos || []).push(a); guardarDB(); location.hash = '#/aviso/' + a.id;
 }
 function avBorrar(id){ if (!confirm('¿Borrar este aviso? No se puede deshacer.')) return; db.cat.avisos = (db.cat.avisos || []).filter(a => a.id !== id); guardarDB(); conservarScroll(route); }
+
+/* ============================================================================
+   MÓDULO: TARJETA DE CONSTANCIA Y CONTROL DE ASISTENCIA  (fase 2 · vista de prueba)
+   Reglas: 4 semanas seguidas cumpliendo = 10% de descuento en el próximo pago.
+           Al canjearlo el ciclo vuelve a 0/4. Si incumple la semana, vuelve a 0/4.
+   Solo para clientes de entrenamiento personal. Por ahora usa 2 alumnos de EJEMPLO y
+   guarda su estado únicamente en este teléfono (no toca la nube ni los clientes reales).
+   ============================================================================ */
+
+/* ⬇⬇⬇  PON AQUÍ TU NÚMERO REAL DE WHATSAPP  ⬇⬇⬇
+   Con código de país y sin "+", espacios ni guiones. Ejemplo RD: 18292665369
+   (ahora tiene el número del botón flotante de la app).                           */
+const CONSTANCIA_WA = '18292665369';
+/* ⬆⬆⬆  PON AQUÍ TU NÚMERO REAL DE WHATSAPP  ⬆⬆⬆ */
+
+const CONSTANCIA_META = 4;          // semanas seguidas para ganar el descuento
+const CONSTANCIA_DESC = 10;         // % de descuento
+const CONSTANCIA_KEY = 'hector-gym-constancia-prueba';
+const CONSTANCIA_EJEMPLOS = [
+  {id:'HM-001', nombre:'María (ejemplo)', plan:'5 días por semana', sem:2, canjes:0},
+  {id:'HM-002', nombre:'Carlos (ejemplo)', plan:'3 días por semana', sem:3, canjes:1}
+];
+
+// Reglas puras (sin pantalla): reciben el estado de un alumno y devuelven el nuevo estado + un aviso.
+function constPaso(st, accion){
+  const e = {sem:st.sem, canjes:st.canjes, reinicios:st.reinicios || 0}, lista = e.sem >= CONSTANCIA_META;
+  if (accion === 'mas'){
+    if (lista) return {st:e, ok:false, msg:`Ya completó las ${CONSTANCIA_META} semanas. Canjea el ${CONSTANCIA_DESC}% para empezar un ciclo nuevo.`};
+    e.sem++;
+    return {st:e, ok:true, msg: e.sem >= CONSTANCIA_META ? `¡${CONSTANCIA_META}/${CONSTANCIA_META}! Se activó el ${CONSTANCIA_DESC}% de descuento en su próximo pago.` : `Suma 1 semana: va ${e.sem}/${CONSTANCIA_META}. Faltan ${CONSTANCIA_META - e.sem}.`};
+  }
+  if (accion === 'reiniciar'){
+    e.sem = 0; e.reinicios++;
+    return {st:e, ok:true, msg:`Racha reiniciada: vuelve a 0/${CONSTANCIA_META}.`};
+  }
+  if (accion === 'canjear'){
+    if (!lista) return {st:e, ok:false, msg:`Todavía no tiene el descuento: faltan ${CONSTANCIA_META - e.sem} semana${CONSTANCIA_META - e.sem === 1 ? '' : 's'}.`};
+    e.canjes++; e.sem = 0;
+    return {st:e, ok:true, msg:`${CONSTANCIA_DESC}% aplicado a su próximo pago. El ciclo vuelve a 0/${CONSTANCIA_META}.`};
+  }
+  return {st:e, ok:false, msg:''};
+}
+function constCargar(){
+  let g = {};
+  try { g = JSON.parse(localStorage.getItem(CONSTANCIA_KEY)) || {}; } catch (e) {}
+  const out = {};
+  CONSTANCIA_EJEMPLOS.forEach(x => {
+    const v = g[x.id], n = v && Number.isFinite(v.sem) ? Math.min(CONSTANCIA_META, Math.max(0, Math.round(v.sem))) : x.sem;
+    out[x.id] = {sem:n, canjes:v && Number.isFinite(v.canjes) ? Math.max(0, Math.round(v.canjes)) : x.canjes, reinicios:v && Number.isFinite(v.reinicios) ? v.reinicios : 0};
+  });
+  return out;
+}
+let constSt = constCargar(), constMsg = {};
+function constGuardar(){ try { localStorage.setItem(CONSTANCIA_KEY, JSON.stringify(constSt)); } catch (e) {} }
+function constAccion(id, accion){
+  const st = constSt[id]; if (!st) return;
+  if (accion === 'reiniciar' && st.sem >= CONSTANCIA_META && !confirm(`Este alumno ya ganó el ${CONSTANCIA_DESC}% y no lo ha canjeado. Si reinicias, lo pierde. ¿Reiniciar de todos modos?`)) return;
+  const r = constPaso(st, accion);
+  constSt[id] = r.st; constMsg[id] = r.msg; constGuardar(); conservarScroll(route);
+}
+function constRestablecer(){
+  if (!confirm('Se borran los cambios de prueba y los 2 alumnos de ejemplo vuelven a como empezaron. ¿Seguir?')) return;
+  try { localStorage.removeItem(CONSTANCIA_KEY); } catch (e) {}
+  constSt = constCargar(); constMsg = {}; conservarScroll(route);
+}
+
+/* ---------- código QR (se dibuja en el teléfono, sin internet) ----------
+   Codificador propio: modo bytes, corrección de errores M, versiones 1 a 6 (hasta 106 caracteres). */
+function qrMatriz(texto){
+  const datos = Array.from(new TextEncoder().encode(String(texto)));
+  const VER = [null, [16, 10, 1], [28, 16, 1], [44, 26, 1], [64, 18, 2], [86, 24, 2], [108, 16, 4]];   // [bytes de datos, bytes de corrección por bloque, bloques]
+  let v = 1; while (v <= 6 && datos.length > Math.floor((VER[v][0] * 8 - 12) / 8)) v++;
+  if (v > 6) throw new Error('Texto demasiado largo para el QR');
+  const [nDatos, nEc, nBloques] = VER[v], N = 17 + 4 * v;
+  // 1) bits de datos
+  const bits = []; const poner = (x, n) => { for (let i = n - 1; i >= 0; i--) bits.push((x >>> i) & 1); };
+  poner(4, 4); poner(datos.length, 8); datos.forEach(b => poner(b, 8));
+  poner(0, Math.min(4, nDatos * 8 - bits.length)); while (bits.length % 8) bits.push(0);
+  for (let r = 0xEC; bits.length < nDatos * 8; r ^= 0xEC ^ 0x11) poner(r, 8);
+  const cw = []; for (let i = 0; i < bits.length; i += 8) cw.push(parseInt(bits.slice(i, i + 8).join(''), 2));
+  // 2) Reed-Solomon
+  const mul = (x, y) => { let z = 0; for (let i = 7; i >= 0; i--){ z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((y >>> i) & 1) * x; } return z; };
+  const gen = Array(nEc).fill(0); gen[nEc - 1] = 1;
+  for (let i = 0, raiz = 1; i < nEc; i++){ for (let j = 0; j < nEc; j++){ gen[j] = mul(gen[j], raiz); if (j + 1 < nEc) gen[j] ^= gen[j + 1]; } raiz = mul(raiz, 2); }
+  const tam = nDatos / nBloques, bloques = [], ecs = [];
+  for (let b = 0; b < nBloques; b++){
+    const d = cw.slice(b * tam, (b + 1) * tam), ec = Array(nEc).fill(0);
+    d.forEach(x => { const f = x ^ ec.shift(); ec.push(0); gen.forEach((c, i) => { ec[i] ^= mul(c, f); }); });
+    bloques.push(d); ecs.push(ec);
+  }
+  const fin = []; for (let i = 0; i < tam; i++) bloques.forEach(b => fin.push(b[i])); for (let i = 0; i < nEc; i++) ecs.forEach(e => fin.push(e[i]));
+  // 3) matriz con sus patrones fijos
+  const m = Array.from({length:N}, () => Array(N).fill(false)), fn = Array.from({length:N}, () => Array(N).fill(false));
+  const fijo = (x, y, o) => { m[y][x] = o; fn[y][x] = true; };
+  for (let i = 0; i < N; i++){ fijo(6, i, i % 2 === 0); fijo(i, 6, i % 2 === 0); }
+  const buscador = (cx, cy) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++){ const x = cx + dx, y = cy + dy; if (x >= 0 && x < N && y >= 0 && y < N) fijo(x, y, Math.max(Math.abs(dx), Math.abs(dy)) !== 2 && Math.max(Math.abs(dx), Math.abs(dy)) !== 4); } };
+  buscador(3, 3); buscador(N - 4, 3); buscador(3, N - 4);
+  if (v >= 2){ const c = N - 7; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) fijo(c + dx, c + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1); }
+  const formato = mascara => {
+    const d = mascara; let r = d; for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const f = ((d << 10) | r) ^ 0x5412, bit = i => ((f >>> i) & 1) !== 0;
+    for (let i = 0; i <= 5; i++) fijo(8, i, bit(i)); fijo(8, 7, bit(6)); fijo(8, 8, bit(7)); fijo(7, 8, bit(8));
+    for (let i = 9; i < 15; i++) fijo(14 - i, 8, bit(i));
+    for (let i = 0; i < 8; i++) fijo(N - 1 - i, 8, bit(i));
+    for (let i = 8; i < 15; i++) fijo(8, N - 15 + i, bit(i));
+    fijo(8, N - 8, true);
+  };
+  formato(0);
+  // 4) colocar los datos en zigzag
+  let k = 0; const total = fin.length * 8;
+  for (let x = N - 1; x >= 1; x -= 2){
+    if (x === 6) x = 5;
+    for (let a = 0; a < N; a++) for (let j = 0; j < 2; j++){
+      const xx = x - j, arriba = ((x + 1) & 2) === 0, y = arriba ? N - 1 - a : a;
+      if (!fn[y][xx] && k < total){ m[y][xx] = ((fin[k >>> 3] >>> (7 - (k & 7))) & 1) !== 0; k++; }
+    }
+  }
+  // 5) elegir la máscara con menos penalización
+  const MASC = [(x, y) => (x + y) % 2 === 0, (x, y) => y % 2 === 0, (x, y) => x % 3 === 0, (x, y) => (x + y) % 3 === 0,
+    (x, y) => (Math.floor(x / 3) + Math.floor(y / 2)) % 2 === 0, (x, y) => (x * y) % 2 + (x * y) % 3 === 0,
+    (x, y) => ((x * y) % 2 + (x * y) % 3) % 2 === 0, (x, y) => ((x + y) % 2 + (x * y) % 3) % 2 === 0];
+  const aplicar = mk => { for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!fn[y][x] && MASC[mk](x, y)) m[y][x] = !m[y][x]; };
+  const penal = () => {
+    let p = 0;
+    const linea = get => { let corr = 0, bin = 0;
+      for (let i = 0; i < N; i++){
+        let run = 1; const sec = [];
+        for (let j = 0; j < N; j++){ const c = get(i, j); sec.push(c); if (j && c === get(i, j - 1)) run++; else { if (run >= 5) corr += run - 2; run = 1; } }
+        if (run >= 5) corr += run - 2;
+        const t = sec.map(c => c ? '1' : '0').join(''); const pat = /(?:00001011101|10111010000)/g; while (pat.exec(t)) { bin += 40; pat.lastIndex -= 10; }
+      } return corr + bin; };
+    p += linea((i, j) => m[i][j]) + linea((i, j) => m[j][i]);
+    for (let y = 0; y < N - 1; y++) for (let x = 0; x < N - 1; x++){ const c = m[y][x]; if (c === m[y][x + 1] && c === m[y + 1][x] && c === m[y + 1][x + 1]) p += 3; }
+    let osc = 0; m.forEach(f => f.forEach(c => { if (c) osc++; }));
+    p += Math.floor(Math.abs(osc * 20 - N * N * 10) / (N * N)) * 10;
+    return p;
+  };
+  let mejor = 0, mejorP = Infinity;
+  for (let mk = 0; mk < 8; mk++){ aplicar(mk); formato(mk); const p = penal(); if (p < mejorP){ mejorP = p; mejor = mk; } aplicar(mk); }
+  aplicar(mejor); formato(mejor);
+  return m;
+}
+function qrSvg(texto){
+  const m = qrMatriz(texto), n = m.length, q = 4; let d = '';
+  m.forEach((f, y) => f.forEach((c, x) => { if (c) d += `M${x + q} ${y + q}h1v1h-1z`; }));
+  return `<svg viewBox="0 0 ${n + 2 * q} ${n + 2 * q}" shape-rendering="crispEdges" role="img" aria-label="Código QR del alumno ${esc(texto)}"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+
+/* ---------- pantalla ---------- */
+function tarjetaConstancia(x, st){
+  const lista = st.sem >= CONSTANCIA_META, falta = CONSTANCIA_META - st.sem, ini = x.nombre.trim()[0].toUpperCase();
+  const msgBase = `Hola Héctor, soy ${x.nombre.replace(/\s*\(ejemplo\)/i, '')} (${x.id}). `;
+  return `<div class="cc">
+    <div class="cc-head"><span class="cc-av">${esc(ini)}</span><div><b>${esc(x.nombre)}</b><small>${esc(x.plan)}</small></div><span class="cc-id">${esc(x.id)}</span></div>
+    <div class="cc-num"><b>${st.sem}/${CONSTANCIA_META}</b><span>semanas seguidas<br>cumpliendo tu plan</span></div>
+    <div class="segs" role="img" aria-label="${st.sem} de ${CONSTANCIA_META} semanas">${Array.from({length:CONSTANCIA_META}, (_, i) => `<i class="${i < st.sem ? 'on' : ''}"></i>`).join('')}</div>
+    ${lista ? `<div class="premio"><b>${ic('medal','sm')} ¡${CONSTANCIA_DESC}% de descuento activo!</b><span>Se aplica en tu próximo pago o renovación. Díselo a Héctor cuando vayas a pagar.</span></div>`
+            : `<p class="cc-txt muted">${falta === 1 ? 'Te falta <b style="color:var(--text)">1 semana</b>' : `Te faltan <b style="color:var(--text)">${falta} semanas</b>`} para ganar el <b style="color:var(--y)">${CONSTANCIA_DESC}% de descuento</b>. Si fallas una semana, la racha vuelve a 0/${CONSTANCIA_META}.</p>`}
+    <div class="muted" style="font-size:13px;margin-bottom:4px">Descuentos canjeados: <b style="color:var(--text)">${st.canjes}</b></div>
+    <div class="cc-qr"><div class="qrbox">${qrSvg(x.id)}</div><div><small>Tu código de alumno</small><b>${esc(x.id)}</b></div></div>
+    <div class="cc-wa">
+      <a class="btn block" ${WA_T} href="${esc(waUrl(CONSTANCIA_WA, msgBase + 'Reporto mi asistencia de esta semana.'))}">${ic('msg','sm')}Reportar mi asistencia</a>
+      <a class="btn block ghost" ${WA_T} href="${esc(waUrl(CONSTANCIA_WA, msgBase))}">${ic('msg','sm')}Hablar con Héctor</a></div>
+    <div class="simbar"><div class="t">${ic('sliders','sm')}Simulación · solo para probar</div>
+      <div class="simbtns">
+        <button type="button" class="btn sm" onclick="constAccion('${x.id}','mas')">+1 Semana</button>
+        <button type="button" class="btn sm ghost" onclick="constAccion('${x.id}','reiniciar')">Reiniciar 0/${CONSTANCIA_META}</button>
+        <button type="button" class="btn sm ${lista ? '' : 'ghost'}" ${lista ? '' : 'disabled'} onclick="constAccion('${x.id}','canjear')">Canjear ${CONSTANCIA_DESC}%</button></div>
+      <div class="cmsg" role="status" aria-live="polite">${esc(constMsg[x.id] || '')}</div></div>
+  </div>`;
+}
+function vistaConstancia(){
+  const num = CONSTANCIA_WA.replace(/^1(\d{3})(\d{3})(\d{4})$/, '+1 ($1) $2-$3');
+  return topbar('Tarjeta de constancia', '#/') + `
+  <div class="chips" style="margin:-4px 0 12px"><span class="chip y">Vista de prueba</span><span class="chip">Alumnos de ejemplo</span></div>
+  <div class="card"><div class="sec">${ic('medal')}Cómo funciona</div>
+    <p class="cc-txt" style="margin-bottom:8px"><b>${CONSTANCIA_META} semanas seguidas</b> cumpliendo su plan de asistencia = <b style="color:var(--y)">${CONSTANCIA_DESC}% de descuento</b> en su próximo pago o renovación.</p>
+    <p class="cc-txt muted" style="margin-bottom:0">Al canjearlo, el ciclo vuelve a 0/${CONSTANCIA_META}. Si el alumno incumple la semana, la racha también vuelve a 0/${CONSTANCIA_META}. Abajo ves la tarjeta como la vería cada alumno y los botones para simular.</p></div>
+  ${CONSTANCIA_EJEMPLOS.map(x => tarjetaConstancia(x, constSt[x.id])).join('')}
+  <div class="card"><div class="sec">${ic('msg')}WhatsApp de la tarjeta</div>
+    <p class="muted" style="margin-bottom:6px">Los botones abren WhatsApp con <b style="color:var(--text)">${esc(num)}</b>.</p>
+    <p class="muted" style="font-size:12.5px;margin:0">Para cambiar el número: en <b>index.html</b> busca <b>«PON AQUÍ TU NÚMERO REAL DE WHATSAPP»</b> (constante <b>CONSTANCIA_WA</b>).</p></div>
+  <button type="button" class="btn block ghost" onclick="constRestablecer()">Restablecer datos de prueba</button>`;
+}
+/* ============================ FIN DEL MÓDULO DE CONSTANCIA ============================ */
 
 /* ================= pagos ================= */
 function vistaPagos(){
