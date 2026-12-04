@@ -1,5 +1,5 @@
 /* Héctor Tu Entrenador Personal · service worker: guarda la app para abrirla sin conexión */
-const CACHE = 'hector-entrenador-v9';
+const CACHE = 'hector-entrenador-v10';
 const SHELL = [
   './',
   './index.html',
@@ -25,6 +25,8 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET' || new URL(req.url).origin !== self.location.origin) return;
+  // La app de dominó vive en /domino/ y tiene su propio service worker: no la tocamos aquí.
+  if (new URL(req.url).pathname.includes('/domino/')) return;
 
   // Pantallas: primero la red (así llegan las actualizaciones); sin internet, la copia guardada.
   if (req.mode === 'navigate') {
