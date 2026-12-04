@@ -10,8 +10,8 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Héctor Dominó">
-    <link id="apple-touch-icon" rel="apple-touch-icon" href="">
-    <link id="pwa-manifest" rel="manifest" href="">
+    <link id="apple-touch-icon" rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+    <link id="pwa-manifest" rel="manifest" href="manifest.webmanifest">
     <!-- Favicon SVG de Ficha de Dominó Dominicano -->
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 100'%3E%3Crect x='4' y='4' width='56' height='92' rx='10' fill='%23ffffff' stroke='%231e293b' stroke-width='4'/%3E%3Cline x1='10' y1='50' x2='54' y2='50' stroke='%231e293b' stroke-width='3'/%3E%3Ccircle cx='32' cy='50' r='3.5' fill='%23d97706'/%3E%3Ccircle cx='18' cy='18' r='4.5' fill='%23ce1126'/%3E%3Ccircle cx='46' cy='18' r='4.5' fill='%23002d62'/%3E%3Ccircle cx='18' cy='28' r='4.5' fill='%23002d62'/%3E%3Ccircle cx='46' cy='28' r='4.5' fill='%23ce1126'/%3E%3Ccircle cx='18' cy='38' r='4.5' fill='%23ce1126'/%3E%3Ccircle cx='46' cy='38' r='4.5' fill='%23002d62'/%3E%3Ccircle cx='18' cy='62' r='4.5' fill='%23002d62'/%3E%3Ccircle cx='46' cy='62' r='4.5' fill='%23ce1126'/%3E%3Ccircle cx='18' cy='72' r='4.5' fill='%23ce1126'/%3E%3Ccircle cx='46' cy='72' r='4.5' fill='%23002d62'/%3E%3Ccircle cx='18' cy='82' r='4.5' fill='%23002d62'/%3E%3Ccircle cx='46' cy='82' r='4.5' fill='%23ce1126'/%3E%3C/svg%3E">
     <!-- Tailwind CSS -->
@@ -1541,56 +1541,8 @@
 
         function setupPWA() {
             try {
-                const icon192 = generateDominoIconDataURL(192);
-                const icon512 = generateDominoIconDataURL(512);
-
-                const appleLink = document.getElementById('apple-touch-icon');
-                if (appleLink) appleLink.href = icon192;
-
-                const startUrl = window.location.href.startsWith('http') ? window.location.href : '.';
-                const manifestObj = {
-                    name: 'Héctor Apunta Domino RD',
-                    short_name: 'Héctor Dominó',
-                    description: 'Pizarra oficial para anotar dominó dominicano de 2 y 4 jugadores con reglas callejeras.',
-                    start_url: startUrl,
-                    display: 'standalone',
-                    orientation: 'portrait',
-                    background_color: '#0f172a',
-                    theme_color: '#ce1126',
-                    icons: [
-                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
-                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
-                    ]
-                };
-
-                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
-                const manifestURL = URL.createObjectURL(manifestBlob);
-                const manifestEl = document.getElementById('pwa-manifest');
-                if (manifestEl) manifestEl.href = manifestURL;
-
                 if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
-                    const swCode = `
-                        const CACHE_NAME = 'hector-domino-rd-v1';
-                        self.addEventListener('install', (e) => {
-                            self.skipWaiting();
-                        });
-                        self.addEventListener('activate', (e) => {
-                            e.waitUntil(clients.claim());
-                        });
-                        self.addEventListener('fetch', (e) => {
-                            if (e.request.method !== 'GET') return;
-                            e.respondWith(
-                                fetch(e.request).then((res) => {
-                                    const clone = res.clone();
-                                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone)).catch(() => {});
-                                    return res;
-                                }).catch(() => caches.match(e.request))
-                            );
-                        });
-                    `;
-                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
-                    const swURL = URL.createObjectURL(swBlob);
-                    navigator.serviceWorker.register(swURL).catch(() => {});
+                    navigator.serviceWorker.register('sw.js').catch(() => {});
                 }
             } catch (err) {
                 console.warn('Aviso PWA:', err);
