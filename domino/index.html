@@ -1,0 +1,1792 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+    <title>Héctor Apunta Domino RD 🇩🇴 - Pizarra Oficial & PWA</title>
+    <meta name="description" content="Héctor Apunta Domino RD: Anotador oficial para dominó dominicano de 2 y 4 jugadores con reglas callejeras, historia y modo instalable.">
+    <meta name="theme-color" content="#ce1126">
+    <!-- Metadatos Apple iOS PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Héctor Dominó">
+    <link id="apple-touch-icon" rel="apple-touch-icon" href="">
+    <link id="pwa-manifest" rel="manifest" href="">
+    <!-- Favicon SVG de Ficha de Dominó Dominicano -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 100'%3E%3Crect x='4' y='4' width='56' height='92' rx='10' fill='%23ffffff' stroke='%231e293b' stroke-width='4'/%3E%3Cline x1='10' y1='50' x2='54' y2='50' stroke='%231e293b' stroke-width='3'/%3E%3Ccircle cx='32' cy='50' r='3.5' fill='%23d97706'/%3E%3Ccircle cx='18' cy='18' r='4.5' fill='%23ce1126'/%3E%3Ccircle cx='46' cy='18' r='4.5' fill='%23002d62'/%3E%3Ccircle cx='18' cy='28' r='4.5' fill='%23002d62'/%3E%3Ccircle cx='46' cy='28' r='4.5' fill='%23ce1126'/%3E%3Ccircle cx='18' cy='38' r='4.5' fill='%23ce1126'/%3E%3Ccircle cx='46' cy='38' r='4.5' fill='%23002d62'/%3E%3Ccircle cx='18' cy='62' r='4.5' fill='%23002d62'/%3E%3Ccircle cx='46' cy='62' r='4.5' fill='%23ce1126'/%3E%3Ccircle cx='18' cy='72' r='4.5' fill='%23ce1126'/%3E%3Ccircle cx='46' cy='72' r='4.5' fill='%23002d62'/%3E%3Ccircle cx='18' cy='82' r='4.5' fill='%23002d62'/%3E%3Ccircle cx='46' cy='82' r='4.5' fill='%23ce1126'/%3E%3C/svg%3E">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tone.js para efectos de sonido sintéticos (sin URLs externas) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+    <!-- QRCode.js para generación confiable de Código QR -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --font-scale: 1;
+            --accent-color: #f59e0b;
+            --text-primary: #ffffff;
+            --bg-overlay: rgba(15, 23, 42, 0.78);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            transition: background 0.3s ease, color 0.3s ease;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Escala dinámica de fuentes */
+        .dynamic-score {
+            font-size: calc(4.5rem * var(--font-scale));
+            line-height: 1;
+            color: var(--text-primary);
+            transition: font-size 0.2s ease, color 0.2s ease;
+        }
+
+        .dynamic-title {
+            font-size: calc(1.35rem * var(--font-scale));
+            color: var(--text-primary);
+            transition: font-size 0.2s ease, color 0.2s ease;
+        }
+
+        .dynamic-sub {
+            font-size: calc(0.95rem * var(--font-scale));
+            transition: font-size 0.2s ease;
+        }
+
+        /* Temas de Fondo Auténticos */
+        .theme-colmado {
+            background-color: #3e2211;
+            background-image: 
+                repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 2px, transparent 2px, transparent 14px),
+                radial-gradient(circle at top, #5c3317 0%, #261308 100%);
+        }
+
+        .theme-pano {
+            background-color: #064e3b;
+            background-image: 
+                radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 0),
+                radial-gradient(circle at center, #047857 0%, #022c22 100%);
+            background-size: 16px 16px, 100% 100%;
+        }
+
+        .theme-nocturno {
+            background: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+        }
+
+        .theme-patrio {
+            background: linear-gradient(135deg, #002d62 0%, #001a3a 45%, #3b0710 55%, #ce1126 100%);
+        }
+
+        /* Tarjetas Translúcidas */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.65);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+
+        /* Animación de golpe de ficha en mesa */
+        @keyframes slamDomino {
+            0% { transform: scale(1.18); }
+            50% { transform: scale(0.95); }
+            100% { transform: scale(1); }
+        }
+        .slam-effect {
+            animation: slamDomino 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Lluvia de confeti en celebración */
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-12vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(105vh) rotate(720deg);
+                opacity: 0.9;
+            }
+        }
+        .confetti-piece {
+            position: fixed;
+            top: -12vh;
+            border-radius: 3px;
+            pointer-events: none;
+            z-index: 48;
+            animation-name: confettiFall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+
+        /* Scrollbar estilizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body class="theme-colmado text-white selection:bg-amber-500 selection:text-slate-900">
+
+    <!-- Notificación Toast Flotante -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 pointer-events-none flex flex-col gap-2 w-11/12 max-w-md"></div>
+
+    <!-- Contenedor de Confeti de Victoria -->
+    <div id="confetti-layer" class="fixed inset-0 pointer-events-none z-40 hidden overflow-hidden"></div>
+
+    <!-- Contenedor Principal -->
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-4 flex flex-col min-h-screen justify-between">
+        
+        <!-- BARRA SUPERIOR / ENCABEZADO -->
+        <header class="glass-card rounded-2xl p-3 sm:p-4 mb-4 shadow-xl flex flex-wrap items-center justify-between gap-3">
+            <!-- Identidad y Logo Ficha Dominicana -->
+            <div class="flex items-center gap-3">
+                <div class="bg-white p-1.5 rounded-xl shadow-md border-2 border-slate-800 flex-shrink-0 transform -rotate-3 hover:rotate-0 transition-transform">
+                    <svg class="w-9 h-14" viewBox="0 0 64 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect x="2" y="2" width="60" height="96" rx="9" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+                        <line x1="8" y1="50" x2="56" y2="50" stroke="#1E293B" stroke-width="3" stroke-linecap="round"/>
+                        <circle cx="32" cy="50" r="3.5" fill="#D97706"/>
+                        <circle cx="18" cy="17" r="4.5" fill="#CE1126"/>
+                        <circle cx="46" cy="17" r="4.5" fill="#002D62"/>
+                        <circle cx="18" cy="28" r="4.5" fill="#002D62"/>
+                        <circle cx="46" cy="28" r="4.5" fill="#CE1126"/>
+                        <circle cx="18" cy="39" r="4.5" fill="#CE1126"/>
+                        <circle cx="46" cy="39" r="4.5" fill="#002D62"/>
+                        <circle cx="18" cy="61" r="4.5" fill="#002D62"/>
+                        <circle cx="46" cy="61" r="4.5" fill="#CE1126"/>
+                        <circle cx="18" cy="72" r="4.5" fill="#CE1126"/>
+                        <circle cx="46" cy="72" r="4.5" fill="#002D62"/>
+                        <circle cx="18" cy="83" r="4.5" fill="#002D62"/>
+                        <circle cx="46" cy="83" r="4.5" fill="#CE1126"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <h1 class="font-black text-lg sm:text-2xl tracking-tight leading-tight">
+                            Héctor Apunta <span class="text-amber-400">Domino RD</span>
+                        </h1>
+                        <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-blue-900/80 border border-red-500/60 text-white">🇩🇴 OFICIAL</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-300 mt-0.5">Pizarra Callejera & de Colmado • Guardado Local</p>
+                </div>
+            </div>
+
+            <!-- Controles Rápidos de Navegación (Botones Amplios) -->
+            <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto justify-end">
+                <button id="btn-install-pwa" onclick="triggerPWAInstall()" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg border border-amber-200 flex items-center justify-center gap-2 transition active:scale-95">
+                    <span>📲</span>
+                    <span>Instalar App</span>
+                </button>
+
+                <button onclick="openShareQRModal()" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-sm shadow-lg border border-indigo-300/30 flex items-center justify-center gap-2 transition active:scale-95">
+                    <span>📱</span>
+                    <span>QR / Compartir</span>
+                </button>
+
+                <button onclick="openModal('modal-cultura')" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-gradient-to-r from-blue-800 to-red-700 hover:from-blue-700 hover:to-red-600 font-extrabold text-sm shadow-lg border border-white/20 flex items-center justify-center gap-2 transition active:scale-95">
+                    <span>📖</span>
+                    <span>Reglas e Historia</span>
+                </button>
+
+                <button onclick="openModal('modal-estilo')" class="flex-1 sm:flex-initial px-4 py-3 rounded-xl bg-slate-800/90 hover:bg-slate-700 font-extrabold text-sm border border-white/15 flex items-center justify-center gap-2 transition active:scale-95">
+                    <span>🎨</span>
+                    <span>Apariencia</span>
+                </button>
+
+                <button id="btn-sound" onclick="toggleSound()" title="Activar/Desactivar sonido de ficha" class="px-3.5 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-white/10 text-amber-400 text-base font-bold transition active:scale-95">
+                    <span id="sound-icon">🔊</span>
+                </button>
+
+                <button onclick="downloadLocalApp()" title="Guardar archivo HTML para usar sin internet" class="px-3.5 py-3 rounded-xl bg-emerald-700/90 hover:bg-emerald-600 font-bold text-base border border-emerald-400/30 flex items-center justify-center transition active:scale-95">
+                    <span>💾</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- BARRA DE CONFIGURACIÓN DE PARTIDA (MODO, META, SALIDA Y PANTALLA) -->
+        <section class="glass-card rounded-2xl p-3.5 mb-4 flex flex-wrap items-center justify-between gap-3">
+            <!-- Selector de Modo (2 vs 4 Personas) -->
+            <div class="flex items-center bg-slate-900/80 p-1.5 rounded-xl border border-white/10 w-full sm:w-auto">
+                <button id="mode-4" onclick="setGameMode(4)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow">
+                    👥 Parejas (4)
+                </button>
+                <button id="mode-2" onclick="setGameMode(2)" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition text-slate-300 hover:text-white">
+                    👤 Mano a Mano (2)
+                </button>
+            </div>
+
+            <!-- Indicador de Quién Sale / Reparte -->
+            <div class="flex items-center justify-between sm:justify-start gap-2.5 bg-slate-900/60 px-3.5 py-2 rounded-xl border border-white/10 w-full sm:w-auto">
+                <span class="text-sm text-slate-300 font-semibold">🎲 Sale:</span>
+                <button onclick="cycleStarter()" id="starter-badge" class="text-sm font-black text-amber-400 hover:underline flex items-center gap-2 py-0.5">
+                    <span id="starter-name">Jugador 1</span>
+                    <span class="text-xs bg-white/15 px-2.5 py-1 rounded-lg text-white font-bold">Cambiar</span>
+                </button>
+            </div>
+
+            <!-- Selector de Meta de Puntos -->
+            <div class="flex items-center gap-2 w-full sm:w-auto justify-between sm:justify-end">
+                <span class="text-sm text-slate-300 font-bold">Meta:</span>
+                <div class="flex items-center gap-1.5">
+                    <button onclick="setTargetScore(100)" data-target="100" class="target-btn px-3.5 py-2 rounded-xl text-sm font-extrabold bg-slate-800 hover:bg-slate-700 border border-white/10 active:scale-95 transition">100</button>
+                    <button onclick="setTargetScore(150)" data-target="150" class="target-btn px-3.5 py-2 rounded-xl text-sm font-extrabold bg-slate-800 hover:bg-slate-700 border border-white/10 active:scale-95 transition">150</button>
+                    <button onclick="setTargetScore(200)" data-target="200" class="target-btn px-3.5 py-2 rounded-xl text-sm font-extrabold bg-amber-500 text-slate-950 active:scale-95 transition">200</button>
+                    <button onclick="promptCustomTarget()" class="px-3.5 py-2 rounded-xl text-sm font-extrabold bg-slate-800 hover:bg-slate-700 border border-white/10 active:scale-95 transition" title="Meta personalizada">✏️ Otra</button>
+                </div>
+            </div>
+
+            <!-- Botón Pantalla Siempre Encendida (Wake Lock) -->
+            <button id="btn-wakelock" onclick="toggleWakeLock()" title="Mantener la pantalla encendida mientras juegas" class="w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-extrabold border flex items-center justify-center gap-2 bg-slate-800/90 hover:bg-slate-700 text-slate-200 border-white/15 active:scale-95 transition">
+                <span id="wakelock-icon">💡</span>
+                <span id="wakelock-label">Pantalla: Auto</span>
+            </button>
+        </section>
+
+        <!-- MARCADOR PRINCIPAL (PIZARRA DE PUNTOS) -->
+        <main class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4 flex-grow">
+            
+            <!-- EQUIPO / JUGADOR A -->
+            <div id="card-team-a" class="glass-card rounded-3xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden border-2 border-blue-500/40 shadow-2xl">
+                <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-white to-blue-600"></div>
+                
+                <div>
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div class="w-full">
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-blue-600/40 text-blue-200 border border-blue-400/30" id="label-badge-a">Pareja 1</span>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/30" title="Partidas ganadas">🏆 Ganadas: <strong id="wins-a">0</strong></span>
+                                <span id="zapato-badge-a" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30" title="Partidas ganadas dejando al rival en 0">👞 Zapatos: <strong id="zapatos-a">0</strong></span>
+                            </div>
+                            <div id="names-container-a" class="flex flex-col sm:flex-row gap-2 mt-2">
+                                <input type="text" id="input-p1" onchange="updateNames()" placeholder="Jugador 1" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <input type="text" id="input-p2" onchange="updateNames()" placeholder="Jugador 2 (Pareja)" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="my-4 text-center py-5 rounded-2xl bg-black/30 border border-white/10 relative">
+                        <div id="score-a" class="dynamic-score font-black tracking-tighter select-none">0</div>
+                        <div class="text-xs sm:text-sm text-slate-300 mt-2 font-medium">
+                            Faltan <span id="rem-a" class="font-bold text-amber-400">200</span> pts para ganar
+                        </div>
+                        <div class="w-4/5 mx-auto h-2.5 bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+                            <div id="bar-a" class="h-full bg-gradient-to-r from-blue-500 to-cyan-400 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botonera: Solo +30 y Anotar Mano Exacta (Bien Grandes) -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <button onclick="addPoints('A', 30, 'Pase Corrido / Capicúa (+30)')" class="sm:col-span-5 py-4 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-lg sm:text-xl border border-amber-200 shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+                        <span>⚡</span>
+                        <span>+30</span>
+                    </button>
+                    <button onclick="openScorePad('A')" class="sm:col-span-7 py-4 px-4 rounded-2xl bg-blue-600 hover:bg-blue-500 font-black text-base sm:text-lg shadow-lg border border-blue-300/30 flex items-center justify-center gap-2 active:scale-95 transition">
+                        <span>➕</span>
+                        <span>Anotar Mano Exacta</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- EQUIPO / JUGADOR B -->
+            <div id="card-team-b" class="glass-card rounded-3xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden border-2 border-red-500/40 shadow-2xl">
+                <div class="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-red-600 via-white to-red-600"></div>
+                
+                <div>
+                    <div class="flex items-start justify-between gap-2 mb-3">
+                        <div class="w-full">
+                            <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                                <span class="text-xs font-extrabold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-red-600/40 text-red-200 border border-red-400/30" id="label-badge-b">Pareja 2</span>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-400/30" title="Partidas ganadas">🏆 Ganadas: <strong id="wins-b">0</strong></span>
+                                <span id="zapato-badge-b" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-amber-500/20 text-amber-300 border border-amber-400/30" title="Partidas ganadas dejando al rival en 0">👞 Zapatos: <strong id="zapatos-b">0</strong></span>
+                            </div>
+                            <div id="names-container-b" class="flex flex-col sm:flex-row gap-2 mt-2">
+                                <input type="text" id="input-p3" onchange="updateNames()" placeholder="Jugador 3" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <input type="text" id="input-p4" onchange="updateNames()" placeholder="Jugador 4 (Pareja)" class="dynamic-title font-extrabold bg-white/10 hover:bg-white/15 focus:bg-white/20 border border-white/15 rounded-xl px-3.5 py-2 w-full focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="my-4 text-center py-5 rounded-2xl bg-black/30 border border-white/10 relative">
+                        <div id="score-b" class="dynamic-score font-black tracking-tighter select-none">0</div>
+                        <div class="text-xs sm:text-sm text-slate-300 mt-2 font-medium">
+                            Faltan <span id="rem-b" class="font-bold text-amber-400">200</span> pts para ganar
+                        </div>
+                        <div class="w-4/5 mx-auto h-2.5 bg-slate-800 rounded-full mt-2.5 overflow-hidden">
+                            <div id="bar-b" class="h-full bg-gradient-to-r from-red-500 to-amber-400 transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botonera: Solo +30 y Anotar Mano Exacta (Bien Grandes) -->
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                    <button onclick="addPoints('B', 30, 'Pase Corrido / Capicúa (+30)')" class="sm:col-span-5 py-4 px-4 rounded-2xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-lg sm:text-xl border border-amber-200 shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+                        <span>⚡</span>
+                        <span>+30</span>
+                    </button>
+                    <button onclick="openScorePad('B')" class="sm:col-span-7 py-4 px-4 rounded-2xl bg-red-600 hover:bg-red-500 font-black text-base sm:text-lg shadow-lg border border-red-300/30 flex items-center justify-center gap-2 active:scale-95 transition">
+                        <span>➕</span>
+                        <span>Anotar Mano Exacta</span>
+                    </button>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- PANEL INFERIOR: HISTORIAL DE MANOS Y CONTROLES DE PARTIDA -->
+        <footer class="glass-card rounded-2xl p-4 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+                <h2 class="font-bold text-sm sm:text-base flex items-center gap-2">
+                    <span>📜</span>
+                    <span>Historial de Manos (<span id="hand-count">0</span>)</span>
+                </h2>
+                <div class="flex items-center gap-2.5 w-full sm:w-auto">
+                    <button onclick="undoLastMove()" id="btn-undo" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-40 text-sm font-extrabold border border-white/15 flex items-center justify-center gap-1.5 active:scale-95 transition">
+                        <span>↩️</span>
+                        <span>Deshacer Última</span>
+                    </button>
+                    <button onclick="requestNewGame()" class="flex-1 sm:flex-initial px-4 py-2.5 rounded-xl bg-rose-950/90 hover:bg-rose-800 text-rose-200 text-sm font-extrabold border border-rose-500/30 flex items-center justify-center gap-1.5 active:scale-95 transition">
+                        <span>🔄</span>
+                        <span>Nueva Partida</span>
+                    </button>
+                </div>
+            </div>
+
+            <div id="history-list" class="max-h-36 overflow-y-auto space-y-1.5 pr-1 text-xs sm:text-sm">
+                <div class="text-slate-400 text-center py-3 italic">Aún no hay manos anotadas. ¡Que suenen las fichas en la mesa!</div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: TECLADO NUMÉRICO PARA ANOTAR MANO EXACTA                     -->
+    <!-- ===================================================================== -->
+    <div id="modal-scorepad" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-white/20 rounded-3xl max-w-sm w-full p-5 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <span class="text-xs uppercase font-bold text-amber-400">Anotar Puntos a:</span>
+                    <h3 id="scorepad-team-name" class="text-lg font-black text-white">Equipo A</h3>
+                </div>
+                <button onclick="closeModal('modal-scorepad')" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center text-slate-300 font-bold text-base">✕</button>
+            </div>
+
+            <div class="bg-black/50 border border-white/15 rounded-2xl p-3 mb-3 text-right">
+                <div id="scorepad-note" class="text-xs text-amber-400 h-4 font-semibold">Mano regular</div>
+                <div id="scorepad-display" class="text-4xl font-black text-white tracking-wider">0</div>
+            </div>
+
+            <!-- Atajos rápidos +25 y +50 para trancue / manos cerradas -->
+            <div class="grid grid-cols-2 gap-2 mb-2">
+                <button onclick="padAddPreset(25, 'Tantos de Trancue (+25)')" class="py-2.5 px-3 rounded-xl bg-indigo-500/25 hover:bg-indigo-500/40 border border-indigo-400/40 text-indigo-200 text-xs font-black active:scale-95 transition">+25 Rápido</button>
+                <button onclick="padAddPreset(50, 'Mano Cerrada (+50)')" class="py-2.5 px-3 rounded-xl bg-purple-500/25 hover:bg-purple-500/40 border border-purple-400/40 text-purple-200 text-xs font-black active:scale-95 transition">+50 Rápido</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 mb-3">
+                <button onclick="setPadNote('Capicúa 🔥')" class="py-2.5 px-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-300 text-xs font-extrabold active:scale-95 transition">🔥 Capicúa</button>
+                <button onclick="setPadNote('Trancue Ganado 🔒')" class="py-2.5 px-2 rounded-xl bg-blue-500/20 hover:bg-blue-500/30 border border-blue-400/40 text-blue-300 text-xs font-extrabold active:scale-95 transition">🔒 Trancue</button>
+                <button onclick="setPadNote('Chuchazo 💥')" class="py-2.5 px-2 rounded-xl bg-red-500/20 hover:bg-red-500/30 border border-red-400/40 text-red-300 text-xs font-extrabold active:scale-95 transition">💥 Chuchazo</button>
+                <button onclick="setPadNote('Pase Corrido ⚡')" class="col-span-3 py-2.5 px-2 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-emerald-300 text-xs font-extrabold active:scale-95 transition">⚡ Pase Corrido (+30)</button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2">
+                <button onclick="padPress('1')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">1</button>
+                <button onclick="padPress('2')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">2</button>
+                <button onclick="padPress('3')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">3</button>
+                <button onclick="padPress('4')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">4</button>
+                <button onclick="padPress('5')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">5</button>
+                <button onclick="padPress('6')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">6</button>
+                <button onclick="padPress('7')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">7</button>
+                <button onclick="padPress('8')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">8</button>
+                <button onclick="padPress('9')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">9</button>
+                <button onclick="padClear()" class="py-4 rounded-xl bg-rose-900/70 hover:bg-rose-800 font-extrabold text-sm text-rose-200 active:scale-95">Borrar</button>
+                <button onclick="padPress('0')" class="py-4 rounded-xl bg-slate-800 hover:bg-slate-700 font-black text-2xl active:scale-95">0</button>
+                <button onclick="padSubmit()" class="py-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 font-black text-lg text-white shadow-lg active:scale-95">OK ✓</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: PERSONALIZACIÓN VISUAL (TAMAÑO LETRA, COLOR Y FONDO)         -->
+    <!-- ===================================================================== -->
+    <div id="modal-estilo" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-white/20 rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-black flex items-center gap-2">
+                    <span>🎨</span>
+                    <span>Personalizar Apariencia</span>
+                </h3>
+                <button onclick="closeModal('modal-estilo')" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <div class="mb-5">
+                <div class="flex items-center justify-between mb-2">
+                    <label class="text-sm font-bold text-slate-300">📏 Tamaño de Letras y Números</label>
+                    <span id="font-scale-label" class="text-xs font-extrabold text-amber-400 bg-amber-500/15 px-2.5 py-1 rounded-lg">100%</span>
+                </div>
+                <input type="range" id="font-scale-slider" min="0.8" max="1.5" step="0.05" value="1" oninput="setFontScale(parseFloat(this.value))" class="w-full accent-amber-500 cursor-pointer mb-3">
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="setFontScale(0.85)" data-scale="0.85" class="scale-btn py-3 rounded-xl bg-slate-800 border border-white/10 text-xs font-extrabold">Pequeño</button>
+                    <button onclick="setFontScale(1)" data-scale="1" class="scale-btn py-3 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold">Normal</button>
+                    <button onclick="setFontScale(1.2)" data-scale="1.2" class="scale-btn py-3 rounded-xl bg-slate-800 border border-white/10 text-xs font-extrabold">Grande</button>
+                    <button onclick="setFontScale(1.4)" data-scale="1.4" class="scale-btn py-3 rounded-xl bg-slate-800 border border-white/10 text-xs font-extrabold">Gigante</button>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <label class="block text-sm font-bold text-slate-300 mb-2">🖍️ Color de Números y Nombres</label>
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button onclick="setTextColor('#ffffff')" class="w-10 h-10 rounded-full bg-white border-2 border-slate-500 shadow" title="Blanco Puro"></button>
+                    <button onclick="setTextColor('#fbbf24')" class="w-10 h-10 rounded-full bg-amber-400 border-2 border-white/40 shadow" title="Amarillo Oro"></button>
+                    <button onclick="setTextColor('#38bdf8')" class="w-10 h-10 rounded-full bg-sky-400 border-2 border-white/40 shadow" title="Azul Cielo"></button>
+                    <button onclick="setTextColor('#4ade80')" class="w-10 h-10 rounded-full bg-green-400 border-2 border-white/40 shadow" title="Verde Neón"></button>
+                    <button onclick="setTextColor('#f87171')" class="w-10 h-10 rounded-full bg-red-400 border-2 border-white/40 shadow" title="Rojo Coral"></button>
+                    <label class="flex items-center gap-1.5 bg-slate-800 px-3.5 py-2 rounded-xl border border-white/15 cursor-pointer text-xs font-bold">
+                        <span>Libre:</span>
+                        <input type="color" id="custom-text-color" onchange="setTextColor(this.value)" value="#ffffff" class="w-6 h-6 rounded cursor-pointer bg-transparent border-0">
+                    </label>
+                </div>
+            </div>
+
+            <div class="mb-5">
+                <label class="block text-sm font-bold text-slate-300 mb-2">🖼️ Fondo de Mesa</label>
+                <div class="grid grid-cols-2 gap-2.5 mb-3">
+                    <button onclick="setBgTheme('theme-colmado')" class="p-3.5 rounded-xl bg-[#4a2810] border border-amber-500/40 text-left hover:brightness-110 transition">
+                        <div class="font-bold text-xs text-amber-200">🪵 Mesa de Colmado</div>
+                        <div class="text-[11px] text-amber-100/70">Madera clásica dominicana</div>
+                    </button>
+                    <button onclick="setBgTheme('theme-pano')" class="p-3.5 rounded-xl bg-[#064e3b] border border-emerald-400/40 text-left hover:brightness-110 transition">
+                        <div class="font-bold text-xs text-emerald-200">🟢 Paño Verde</div>
+                        <div class="text-[11px] text-emerald-100/70">Mesa profesional de club</div>
+                    </button>
+                    <button onclick="setBgTheme('theme-patrio')" class="p-3.5 rounded-xl bg-gradient-to-r from-[#002d62] to-[#ce1126] border border-white/30 text-left hover:brightness-110 transition">
+                        <div class="font-bold text-xs text-white">🇩🇴 Orgullo Patrio</div>
+                        <div class="text-[11px] text-slate-200">Azul ultramar y rojo bermellón</div>
+                    </button>
+                    <button onclick="setBgTheme('theme-nocturno')" class="p-3.5 rounded-xl bg-slate-950 border border-slate-600 text-left hover:brightness-110 transition">
+                        <div class="font-bold text-xs text-slate-200">🌙 Modo Nocturno</div>
+                        <div class="text-[11px] text-slate-400">Alto contraste oscuro</div>
+                    </button>
+                </div>
+                <label class="flex items-center justify-between bg-slate-800 px-3.5 py-3 rounded-xl border border-white/15 cursor-pointer text-xs font-bold">
+                    <span>🎨 Elegir color de fondo personalizado:</span>
+                    <input type="color" id="custom-bg-color" onchange="setCustomBgColor(this.value)" value="#3e2211" class="w-8 h-7 rounded cursor-pointer bg-transparent border-0">
+                </label>
+            </div>
+
+            <button onclick="resetAppearance()" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-slate-300 border border-white/10 active:scale-95 transition">Restaurar Apariencia Original</button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 3: HISTORIAS BREVES Y REGLAS CALLEJERAS DEL DOMINÓ DOMINICANO   -->
+    <!-- ===================================================================== -->
+    <div id="modal-cultura" class="fixed inset-0 bg-black/85 backdrop-blur-md z-40 hidden items-center justify-center p-3 sm:p-5">
+        <div class="bg-slate-900 border border-white/20 rounded-3xl max-w-3xl w-full p-5 sm:p-7 shadow-2xl max-h-[90vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-white/15">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">🇩🇴</span>
+                    <div>
+                        <h3 class="text-lg sm:text-2xl font-black text-white">Cultura y Reglas del Dominó RD</h3>
+                        <p class="text-xs text-amber-400 font-semibold">La ciencia y el folclore de las 28 fichas</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-cultura')" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <div class="flex gap-2 my-3">
+                <button id="tab-btn-reglas" onclick="switchCulturaTab('reglas')" class="flex-1 py-3 rounded-xl font-extrabold text-xs sm:text-sm bg-amber-500 text-slate-950 transition">📜 Reglas Callejeras (Colmado)</button>
+                <button id="tab-btn-historia" onclick="switchCulturaTab('historia')" class="flex-1 py-3 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:text-white transition">📚 Historias y Jerga RD</button>
+            </div>
+
+            <div class="overflow-y-auto pr-2 space-y-4 text-sm text-slate-200 leading-relaxed">
+                <div id="tab-content-reglas" class="space-y-3">
+                    <div class="bg-slate-800/70 p-4 rounded-2xl border border-white/10">
+                        <h4 class="font-black text-amber-400 text-base mb-1">1. La Meta a 200 Puntos y el "Zapato"</h4>
+                        <p>En República Dominicana la partida oficial callejera se juega a <strong>200 puntos</strong>. Si una pareja o jugador alcanza los 200 puntos mientras el contrario se quedó en <strong>0 puntos</strong>, se le da un <em>"Zapato"</em> (o blanqueada), lo cual vale doble orgullo y en muchos colmados cuenta como partida doble.</p>
+                    </div>
+
+                    <div class="bg-slate-800/70 p-4 rounded-2xl border border-white/10">
+                        <h4 class="font-black text-amber-400 text-base mb-1">2. El Pase Corrido (30 Puntos)</h4>
+                        <p>Si un jugador tira una ficha y los otros <strong>tres jugadores pasan sucesivamente</strong> (nadie tiene para jugar y la ficha vuelve al mismo jugador que la tiró), ese jugador o pareja se anota inmediatamente <strong>30 puntos</strong> de bonificación por "pase corrido" (en algunas mesas solo aplica en el primer pase de la mano o en cualquier momento según acuerdo previo).</p>
+                    </div>
+
+                    <div class="bg-slate-800/70 p-4 rounded-2xl border border-white/10">
+                        <h4 class="font-black text-amber-400 text-base mb-1">3. La Capicúa (Puntos Extra)</h4>
+                        <p>Ocurre cuando un jugador pega su última ficha y esta puede colocarse indistintamente por <strong>ambos extremos abiertos</strong> de la mesa. En el dominó callejero dominicano, hacer capicúa otorga una bonificación adicional de <strong>30 puntos</strong> (siempre que no se pegue con un doble, ya que los dobles no hacen capicúa).</p>
+                    </div>
+
+                    <div class="bg-slate-800/70 p-4 rounded-2xl border border-white/10">
+                        <h4 class="font-black text-amber-400 text-base mb-1">4. El Trancue ("Ficha Trancá")</h4>
+                        <p>Cuando ningún jugador puede poner ficha y aún quedan fichas en mano, el juego se <strong>tranca</strong>. Cada pareja suma los puntos de las fichas que le quedaron. Gana la pareja con <strong>menos puntos</strong> y se anota la suma de los puntos de ambos equipos (o solo los del contrario según modalidad). En caso de <strong>empate en el trancue</strong>, gana quien trancó o la mano queda nula y sale el mismo jugador.</p>
+                    </div>
+
+                    <div class="bg-slate-800/70 p-4 rounded-2xl border border-white/10">
+                        <h4 class="font-black text-amber-400 text-base mb-1">5. Código de Ética en la Mesa (¡Cero Señas / "Pasar Bola"!)</h4>
+                        <ul class="list-disc pl-5 space-y-1 text-slate-300">
+                            <li><strong>Prohibido "pasar bola" o hacer señas:</strong> No se permite insinuar qué fichas tienes ni hacer gestos con los ojos, dedos o golpes distintos al compañero.</li>
+                            <li><strong>Ficha tocada, ficha jugada:</strong> Si volteas o muestras una ficha por error, debes jugarla si es legal.</li>
+                            <li><strong>El golpe en la mesa:</strong> Estrellar la ficha con fuerza ("darle tabla a la mesa") es parte del espectáculo y la presión psicológica, siempre sin romper la mesa del colmadero.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="tab-content-historia" class="space-y-3 hidden">
+                    <div class="bg-gradient-to-br from-blue-950/80 to-slate-800/80 p-4 rounded-2xl border border-blue-400/20">
+                        <h4 class="font-black text-amber-400 text-base mb-1">🏛️ El Colmadón: La Universidad del Dominó</h4>
+                        <p>Más que un pasatiempo, en la República Dominicana el dominó es una institución social. Desde las esquinas de Villa Juana y San Carlos en Santo Domingo hasta los colmadones de Santiago y San Pedro, una mesa de cuatro sillas es el punto de encuentro donde se arregla el país, se debate de pelota invernal (Lidom) y se mide la astucia mental bajo el sonido de una bachata o merengue de fondo.</p>
+                    </div>
+
+                    <div class="bg-slate-800/70 p-4 rounded-2xl border border-white/10">
+                        <h4 class="font-black text-amber-400 text-base mb-1">📖 Historia Breve: "¿Por qué la Ficha Trancá?"</h4>
+                        <p>Cuentan los viejos jugadores de los parques dominicanos que el dominó llegó a la isla a finales del siglo XIX por los puertos comerciales. Rápidamente dejó de ser un juego silencioso de salón para convertirse en una batalla verbal y matemática. A diferencia del dominó internacional de torneo, el dominicano perfeccionó el <strong>"juego de trancue"</strong>: calcular mentalmente las 28 fichas para cerrar la mesa cuando el contrario está cargado de "gordas" (doble seis, seis-cinco, doble cinco).</p>
+                    </div>
+
+                    <div class="bg-slate-800/70 p-4 rounded-2xl border border-white/10">
+                        <h4 class="font-black text-amber-400 text-base mb-2">🗣️ Diccionario Rápido del Dominó Dominicano</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs sm:text-sm">
+                            <div class="bg-black/30 p-2.5 rounded-xl">
+                                <strong class="text-amber-300">Ahorcar un doble:</strong> Quedarse con un doble alto (ej. Doble Seis) sin poder jugarlo porque ya salieron todas las fichas de ese número.
+                            </div>
+                            <div class="bg-black/30 p-2.5 rounded-xl">
+                                <strong class="text-amber-300">Chuchazo:</strong> Una victoria aplastante o una jugada maestra que desarma por completo la estrategia del rival.
+                            </div>
+                            <div class="bg-black/30 p-2.5 rounded-xl">
+                                <strong class="text-amber-300">La Caja / El Muerto:</strong> En juegos de 2 o 3 personas, las fichas sobrantes que quedan boca abajo para "comer" (robar).
+                            </div>
+                            <div class="bg-black/30 p-2.5 rounded-xl">
+                                <strong class="text-amber-300">Pasar con ficha:</strong> Hacer creer al rival que no tienes de un número o quedar trancado teniendo fichas jugables (falta grave).
+                            </div>
+                            <div class="bg-black/30 p-2.5 rounded-xl">
+                                <strong class="text-amber-300">Dar un Zapato:</strong> Ganar la partida completa dejando al equipo contrario con 0 puntos en la pizarra.
+                            </div>
+                            <div class="bg-black/30 p-2.5 rounded-xl">
+                                <strong class="text-amber-300">Fallo:</strong> Cuando un jugador no tiene fichas de un número específico ("Estoy fallo al cinco").
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 4: CELEBRACIÓN DE VICTORIA DOMINICANA                         -->
+    <!-- ===================================================================== -->
+    <div id="modal-winner" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-gradient-to-b from-blue-950 via-slate-900 to-slate-950 border-2 border-amber-400 rounded-3xl max-w-md w-full p-6 text-center shadow-2xl relative z-10">
+            <div class="text-6xl mb-2 animate-bounce">🏆</div>
+            <div id="winner-zapato-tag" class="hidden inline-block px-3.5 py-1 rounded-full bg-amber-500 text-slate-950 font-black text-xs uppercase tracking-wider mb-2 shadow">
+                👞 ¡ZAPATO DOMINICANO! (BLANQUEADA)
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black text-white mb-1">¡PARTIDA GANADA!</h2>
+            <p id="winner-names" class="text-xl sm:text-2xl font-extrabold text-amber-400 mb-1.5">Pareja 1</p>
+            <p id="winner-phrase" class="text-xs sm:text-sm italic text-slate-200 bg-white/10 border border-white/10 rounded-2xl px-3.5 py-2 mb-4">
+                "¡Se acabó el juego! Eso fue cátedra en la mesa."
+            </p>
+            
+            <div class="bg-black/45 rounded-2xl p-4 border border-white/10 mb-3 flex justify-around items-center">
+                <div>
+                    <div class="text-xs text-slate-400">Ganadores</div>
+                    <div id="winner-final-score" class="text-3xl font-black text-emerald-400">205</div>
+                </div>
+                <div class="text-slate-600 font-black text-xl">VS</div>
+                <div>
+                    <div class="text-xs text-slate-400">Contrarios</div>
+                    <div id="loser-final-score" class="text-3xl font-black text-rose-400">140</div>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/70 rounded-2xl p-3 border border-white/10 mb-5 text-xs text-slate-300 space-y-1.5">
+                <div class="flex justify-between">
+                    <span>Manos jugadas:</span>
+                    <strong id="winner-hands-total" class="text-white">0</strong>
+                </div>
+                <div class="flex justify-between">
+                    <span>Golpe de cierre:</span>
+                    <strong id="winner-last-move" class="text-amber-300 truncate max-w-[210px]">—</strong>
+                </div>
+                <div class="flex justify-between pt-1 border-t border-white/10">
+                    <span>Total Ganadas / Zapatos:</span>
+                    <strong id="winner-series-stats" class="text-emerald-300">1 Ganada • 0 Zapatos</strong>
+                </div>
+            </div>
+
+            <div class="flex gap-3">
+                <button onclick="closeModal('modal-winner')" class="flex-1 py-3.5 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm border border-white/15 active:scale-95 transition">Ver Pizarra</button>
+                <button onclick="startRematch()" class="flex-1 py-3.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm shadow-lg active:scale-95 transition">🔄 Revancha</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 5: CONFIRMACIÓN DE REINICIO (SIN USAR window.confirm)           -->
+    <!-- ===================================================================== -->
+    <div id="modal-confirm-reset" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-white/20 rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl">
+            <div class="text-4xl mb-2">🔄</div>
+            <h3 class="text-xl font-black text-white mb-2">¿Empezar Nueva Partida?</h3>
+            <p class="text-sm text-slate-300 mb-5">Los marcadores volverán a 0 y se limpiará el historial de manos actual (los nombres, ganadas y zapatos acumulados se mantienen).</p>
+            <div class="flex gap-3">
+                <button onclick="closeModal('modal-confirm-reset')" class="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm active:scale-95 transition">Cancelar</button>
+                <button onclick="startNewGame(true)" class="flex-1 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 font-black text-sm active:scale-95 transition">Sí, Reiniciar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 6: INSTALAR PWA EN CELULAR (ANDROID & iOS)                      -->
+    <!-- ===================================================================== -->
+    <div id="modal-install-guide" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-amber-400/40 rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <span class="text-2xl">📲</span>
+                    <div>
+                        <h3 class="text-lg font-black text-white">Instalar en tu Celular</h3>
+                        <p class="text-xs text-amber-400 font-semibold">Héctor Apunta Domino RD (Modo App)</p>
+                    </div>
+                </div>
+                <button onclick="closeModal('modal-install-guide')" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <div id="native-install-banner" class="hidden mb-4 p-3.5 rounded-2xl bg-emerald-900/50 border border-emerald-400/40 text-center">
+                <p class="text-xs text-emerald-200 mb-2 font-semibold">¡Tu navegador permite instalación directa con un toque!</p>
+                <button onclick="executeDeferredPrompt()" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg">Instalar Ahora</button>
+            </div>
+
+            <div class="space-y-3 text-xs sm:text-sm text-slate-200">
+                <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-white/10">
+                    <h4 class="font-black text-emerald-400 mb-1.5 flex items-center gap-1.5">
+                        <span>🤖</span> Android (Google Chrome)
+                    </h4>
+                    <ol class="list-decimal pl-5 space-y-1 text-slate-300">
+                        <li>Toca el menú de <strong>tres puntos (⋮)</strong> en la esquina superior derecha de Chrome.</li>
+                        <li>Selecciona <strong>"Instalar aplicación"</strong> o <strong>"Agregar a la pantalla principal"</strong>.</li>
+                        <li>Confirma tocando <strong>Instalar</strong> y aparecerá con su ficha de dominó en tu inicio.</li>
+                    </ol>
+                </div>
+
+                <div class="bg-slate-800/80 p-3.5 rounded-2xl border border-white/10">
+                    <h4 class="font-black text-sky-400 mb-1.5 flex items-center gap-1.5">
+                        <span>🍎</span> iPhone / iPad (Safari)
+                    </h4>
+                    <ol class="list-decimal pl-5 space-y-1 text-slate-300">
+                        <li>Abre esta página en <strong>Safari</strong>.</li>
+                        <li>Toca el botón <strong>Compartir (□↑)</strong> en la barra inferior.</li>
+                        <li>Desliza hacia abajo y selecciona <strong>"Agregar a inicio"</strong>.</li>
+                        <li>Toca <strong>Agregar</strong> en la esquina superior derecha.</li>
+                    </ol>
+                </div>
+
+                <div id="local-file-warning" class="hidden bg-amber-500/15 border border-amber-400/40 p-3 rounded-xl text-xs text-amber-200">
+                    <strong>💡 Nota:</strong> Si estás viendo esto en una vista previa o archivo local, súbelo gratis a GitHub Pages, Netlify o Vercel (HTTPS) para que la instalación PWA y el QR funcionen desde cualquier celular.
+                </div>
+            </div>
+
+            <button onclick="closeModal('modal-install-guide')" class="mt-4 w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-700 font-bold text-sm border border-white/10">Entendido</button>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 7: COMPARTIR APP Y GENERADOR DE CÓDIGO QR                       -->
+    <!-- ===================================================================== -->
+    <div id="modal-share-qr" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 hidden items-center justify-center p-4">
+        <div class="bg-slate-900 border border-indigo-400/40 rounded-3xl max-w-md w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto text-center">
+            <div class="flex items-center justify-between mb-3">
+                <div class="text-left">
+                    <h3 class="text-lg sm:text-xl font-black text-white">Compartir App por QR</h3>
+                    <p class="text-xs text-indigo-300 font-semibold">Escanea con la cámara del celular</p>
+                </div>
+                <button onclick="closeModal('modal-share-qr')" class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 flex items-center justify-center font-bold">✕</button>
+            </div>
+
+            <div id="qr-card-capture" class="bg-white text-slate-900 rounded-2xl p-4 shadow-xl mx-auto max-w-[270px] border-4 border-amber-400 my-3">
+                <div class="flex items-center justify-center gap-2 mb-2">
+                    <span class="text-lg">🇩🇴</span>
+                    <span class="font-black text-sm tracking-tight text-slate-900">Héctor Apunta Domino RD</span>
+                </div>
+                <div id="qrcode-container" class="flex items-center justify-center bg-white p-2 rounded-xl min-h-[196px]"></div>
+                <p class="text-[11px] font-bold text-slate-600 mt-2">Escanea para anotar la partida</p>
+            </div>
+
+            <div class="text-left mb-3">
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">🔗 Enlace de la App (editable si la alojas en tu web):</label>
+                <div class="flex gap-1.5">
+                    <input type="url" id="qr-url-input" oninput="regenerateQRFromInput()" placeholder="https://tu-enlace.com" class="flex-1 bg-slate-800 border border-white/15 rounded-xl px-3 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-indigo-400">
+                    <button onclick="resetQRUrl()" title="Restaurar enlace actual" class="px-3 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-white/15 text-xs">🔄</button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2 mb-2">
+                <button onclick="downloadQRImage()" class="py-3 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs sm:text-sm shadow flex items-center justify-center gap-1.5 active:scale-95 transition">
+                    <span>🖼️</span>
+                    <span>Descargar QR</span>
+                </button>
+                <button onclick="copyShareLink()" class="py-3 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm border border-white/15 flex items-center justify-center gap-1.5 active:scale-95 transition">
+                    <span>📋</span>
+                    <span>Copiar Enlace</span>
+                </button>
+            </div>
+            <button onclick="nativeSystemShare()" class="w-full py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs sm:text-sm shadow-lg flex items-center justify-center gap-2 active:scale-95 transition">
+                <span>📤</span>
+                <span>Enviar por WhatsApp / Compartir</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'hector_apunta_domino_rd_v2';
+
+        const defaultState = {
+            mode: 4,
+            targetScore: 200,
+            scoreA: 0,
+            scoreB: 0,
+            winsA: 0,
+            winsB: 0,
+            zapatosA: 0,
+            zapatosB: 0,
+            starterIndex: 0,
+            soundEnabled: true,
+            keepScreenOn: false,
+            players: {
+                p1: 'Jugador 1',
+                p2: 'Jugador 2',
+                p3: 'Jugador 3',
+                p4: 'Jugador 4'
+            },
+            history: [],
+            appearance: {
+                fontScale: 1,
+                textColor: '#ffffff',
+                bgTheme: 'theme-colmado',
+                customBg: null
+            }
+        };
+
+        function loadState() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return structuredCloneSafe(defaultState);
+                const parsed = JSON.parse(raw);
+                return {
+                    ...defaultState,
+                    ...parsed,
+                    players: { ...defaultState.players, ...(parsed.players || {}) },
+                    appearance: { ...defaultState.appearance, ...(parsed.appearance || {}) },
+                    history: Array.isArray(parsed.history) ? parsed.history : []
+                };
+            } catch (e) {
+                return structuredCloneSafe(defaultState);
+            }
+        }
+
+        function structuredCloneSafe(obj) {
+            return JSON.parse(JSON.stringify(obj));
+        }
+
+        let state = loadState();
+        let activePadTeam = 'A';
+        let padCurrentValue = '0';
+        let padCurrentNote = 'Mano regular';
+        let wakeLockSentinel = null;
+
+        function saveState() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {}
+        }
+
+        // =====================================================================
+        // PANTALLA SIEMPRE ENCENDIDA (SCREEN WAKE LOCK API)
+        // =====================================================================
+        async function requestWakeLock() {
+            if (!('wakeLock' in navigator) || typeof navigator.wakeLock.request !== 'function') {
+                return false;
+            }
+            try {
+                wakeLockSentinel = await navigator.wakeLock.request('screen');
+                wakeLockSentinel.addEventListener('release', () => {
+                    wakeLockSentinel = null;
+                });
+                return true;
+            } catch (e) {
+                wakeLockSentinel = null;
+                return false;
+            }
+        }
+
+        async function releaseWakeLock() {
+            if (wakeLockSentinel) {
+                try {
+                    await wakeLockSentinel.release();
+                } catch (e) {}
+                wakeLockSentinel = null;
+            }
+        }
+
+        async function toggleWakeLock() {
+            if (!state.keepScreenOn) {
+                const ok = await requestWakeLock();
+                state.keepScreenOn = true;
+                saveState();
+                updateWakeLockUI();
+                if (ok) {
+                    showToast('💡 Pantalla encendida activada mientras juegas', 'success');
+                } else {
+                    showToast('💡 Activado (si tu navegador no soporta Wake Lock, ajústalo en tu celular)');
+                }
+            } else {
+                state.keepScreenOn = false;
+                await releaseWakeLock();
+                saveState();
+                updateWakeLockUI();
+                showToast('🌙 Pantalla en modo automático');
+            }
+        }
+
+        function updateWakeLockUI() {
+            const btn = document.getElementById('btn-wakelock');
+            const label = document.getElementById('wakelock-label');
+            if (!btn || !label) return;
+            if (state.keepScreenOn) {
+                btn.className = 'w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-extrabold border flex items-center justify-center gap-2 bg-amber-500/25 hover:bg-amber-500/35 text-amber-300 border-amber-400/50 active:scale-95 transition';
+                label.textContent = 'Pantalla: Siempre On';
+            } else {
+                btn.className = 'w-full sm:w-auto px-4 py-2.5 rounded-xl text-sm font-extrabold border flex items-center justify-center gap-2 bg-slate-800/90 hover:bg-slate-700 text-slate-200 border-white/15 active:scale-95 transition';
+                label.textContent = 'Pantalla: Auto';
+            }
+        }
+
+        document.addEventListener('visibilitychange', async () => {
+            if (document.visibilityState === 'visible' && state.keepScreenOn && !wakeLockSentinel) {
+                await requestWakeLock();
+            }
+        });
+
+        async function ensureAudioContext() {
+            if (!state.soundEnabled) return false;
+            try {
+                if (typeof Tone !== 'undefined') {
+                    if (Tone.context.state !== 'running') {
+                        await Tone.start();
+                    }
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        }
+
+        async function playDominoSlam() {
+            if (!await ensureAudioContext()) return;
+            try {
+                const membrane = new Tone.MembraneSynth({
+                    pitchDecay: 0.025,
+                    octaves: 3,
+                    oscillator: { type: 'sine' },
+                    envelope: { attack: 0.001, decay: 0.12, sustain: 0, release: 0.08 }
+                }).toDestination();
+                membrane.triggerAttackRelease('C2', '16n');
+                setTimeout(() => membrane.dispose(), 400);
+            } catch (e) {}
+        }
+
+        async function playWinFanfare() {
+            if (!await ensureAudioContext()) return;
+            try {
+                const synth = new Tone.Synth().toDestination();
+                const now = Tone.now();
+                synth.triggerAttackRelease('C5', '8n', now);
+                synth.triggerAttackRelease('E5', '8n', now + 0.12);
+                synth.triggerAttackRelease('G5', '8n', now + 0.24);
+                synth.triggerAttackRelease('C6', '8n', now + 0.36);
+                synth.triggerAttackRelease('G5', '8n', now + 0.48);
+                synth.triggerAttackRelease('C6', '4n', now + 0.60);
+                setTimeout(() => synth.dispose(), 1400);
+            } catch (e) {}
+        }
+
+        function toggleSound() {
+            state.soundEnabled = !state.soundEnabled;
+            saveState();
+            updateSoundUI();
+            if (state.soundEnabled) playDominoSlam();
+            showToast(state.soundEnabled ? '🔊 Sonido de mesa activado' : '🔇 Sonido silenciado');
+        }
+
+        function updateSoundUI() {
+            const el = document.getElementById('sound-icon');
+            if (el) el.textContent = state.soundEnabled ? '🔊' : '🔇';
+        }
+
+        function showToast(message, type = 'info') {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const colors = type === 'success' 
+                ? 'bg-emerald-600 border-emerald-300 text-white' 
+                : 'bg-slate-900/95 border-amber-400/50 text-white';
+            
+            toast.className = `${colors} border px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-bold text-center transition-all duration-300 transform translate-y-0 opacity-100`;
+            toast.textContent = message;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', '-translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2400);
+        }
+
+        // =====================================================================
+        // CONFETI DE CELEBRACIÓN
+        // =====================================================================
+        function launchConfetti() {
+            const layer = document.getElementById('confetti-layer');
+            if (!layer) return;
+            layer.innerHTML = '';
+            layer.classList.remove('hidden');
+
+            const colors = ['#002d62', '#ce1126', '#ffffff', '#fbbf24', '#38bdf8'];
+            for (let i = 0; i < 42; i++) {
+                const piece = document.createElement('div');
+                piece.className = 'confetti-piece';
+                const leftPct = Math.random() * 100;
+                const duration = 2.4 + Math.random() * 2.2;
+                const delay = Math.random() * 1.2;
+                const sizeW = 7 + Math.random() * 7;
+                const sizeH = 10 + Math.random() * 10;
+                piece.style.left = `${leftPct}%`;
+                piece.style.width = `${sizeW}px`;
+                piece.style.height = `${sizeH}px`;
+                piece.style.backgroundColor = colors[i % colors.length];
+                piece.style.animationDuration = `${duration}s`;
+                piece.style.animationDelay = `${delay}s`;
+                layer.appendChild(piece);
+            }
+        }
+
+        function stopConfetti() {
+            const layer = document.getElementById('confetti-layer');
+            if (layer) {
+                layer.classList.add('hidden');
+                layer.innerHTML = '';
+            }
+        }
+
+        function getCelebrationPhrase(winnerTeam, isZapato, lastMove) {
+            if (isZapato) {
+                const zapatoPhrases = [
+                    '¡Le pusieron los patines y el zapato! Ni el colmadero lo creyó.',
+                    '¡Blanqueada total en cero! Hoy no hubo piedad en esa mesa.'
+                ];
+                return zapatoPhrases[state.history.length % zapatoPhrases.length];
+            }
+            if (lastMove && lastMove.note && lastMove.note.toLowerCase().includes('capicúa')) {
+                return '¡Cerraron con capicúa de película! Eso fue cátedra pura.';
+            }
+            if (lastMove && lastMove.note && lastMove.note.toLowerCase().includes('trancue')) {
+                return '¡Trancaron la mesa con matemática y carácter! Se acabó el juego.';
+            }
+            const normalPhrases = [
+                '¡Se acabó el juego! Que suenen las fichas en el colmado.',
+                '¡Victoria firme en la mesa! A pedir la revancha.'
+            ];
+            return normalPhrases[state.history.length % normalPhrases.length];
+        }
+
+        function setGameMode(mode) {
+            state.mode = mode === 2 ? 2 : 4;
+            state.starterIndex = 0;
+            saveState();
+            renderAll();
+            showToast(state.mode === 4 ? '👥 Modo Parejas (4 Jugadores)' : '👤 Modo Mano a Mano (2 Jugadores)');
+        }
+
+        function updateNames() {
+            state.players.p1 = document.getElementById('input-p1').value.trim() || 'Jugador 1';
+            state.players.p2 = document.getElementById('input-p2').value.trim() || 'Jugador 2';
+            state.players.p3 = document.getElementById('input-p3').value.trim() || 'Jugador 3';
+            state.players.p4 = document.getElementById('input-p4').value.trim() || 'Jugador 4';
+            saveState();
+            renderStarter();
+        }
+
+        function getTeamDisplayName(team) {
+            if (state.mode === 4) {
+                return team === 'A' 
+                    ? `${state.players.p1} & ${state.players.p2}`
+                    : `${state.players.p3} & ${state.players.p4}`;
+            } else {
+                return team === 'A' ? state.players.p1 : state.players.p3;
+            }
+        }
+
+        function cycleStarter() {
+            const maxPlayers = state.mode === 4 ? 4 : 2;
+            state.starterIndex = (state.starterIndex + 1) % maxPlayers;
+            saveState();
+            renderStarter();
+        }
+
+        function renderStarter() {
+            const list = state.mode === 4 
+                ? [state.players.p1, state.players.p3, state.players.p2, state.players.p4]
+                : [state.players.p1, state.players.p3];
+            const idx = state.starterIndex % list.length;
+            const el = document.getElementById('starter-name');
+            if (el) el.textContent = list[idx];
+        }
+
+        function setTargetScore(target) {
+            const parsed = parseInt(target, 10);
+            if (!isNaN(parsed) && parsed > 0) {
+                state.targetScore = parsed;
+                saveState();
+                renderAll();
+                showToast(`🎯 Meta fijada en ${parsed} puntos`);
+            }
+        }
+
+        function promptCustomTarget() {
+            activePadTeam = 'TARGET';
+            padCurrentValue = String(state.targetScore);
+            padCurrentNote = 'Nueva meta de puntos';
+            document.getElementById('scorepad-team-name').textContent = 'Meta de Partida';
+            document.getElementById('scorepad-note').textContent = padCurrentNote;
+            document.getElementById('scorepad-display').textContent = padCurrentValue;
+            openModal('modal-scorepad');
+        }
+
+        function addPoints(team, points, note = 'Mano regular') {
+            const pts = parseInt(points, 10);
+            if (isNaN(pts) || pts <= 0) return;
+
+            if (team === 'A') {
+                state.scoreA += pts;
+                animateScoreCard('score-a');
+            } else {
+                state.scoreB += pts;
+                animateScoreCard('score-b');
+            }
+
+            const maxPlayers = state.mode === 4 ? 4 : 2;
+            state.starterIndex = (state.starterIndex + 1) % maxPlayers;
+
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            state.history.unshift({
+                id: Date.now(),
+                team,
+                teamName: getTeamDisplayName(team),
+                points: pts,
+                note,
+                time: timeStr
+            });
+
+            playDominoSlam();
+            saveState();
+            renderAll();
+            checkWinner();
+        }
+
+        function animateScoreCard(elementId) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            el.classList.remove('slam-effect');
+            void el.offsetWidth;
+            el.classList.add('slam-effect');
+        }
+
+        function undoLastMove() {
+            if (state.history.length === 0) return;
+            const last = state.history.shift();
+            if (last.team === 'A') {
+                state.scoreA = Math.max(0, state.scoreA - last.points);
+            } else {
+                state.scoreB = Math.max(0, state.scoreB - last.points);
+            }
+            const maxPlayers = state.mode === 4 ? 4 : 2;
+            state.starterIndex = (state.starterIndex - 1 + maxPlayers) % maxPlayers;
+            saveState();
+            renderAll();
+            showToast(`↩️ Se deshizo +${last.points} pts de ${last.teamName}`);
+        }
+
+        function checkWinner() {
+            if (state.scoreA >= state.targetScore || state.scoreB >= state.targetScore) {
+                const winnerTeam = state.scoreA >= state.targetScore ? 'A' : 'B';
+                const isZapato = (winnerTeam === 'A' && state.scoreB === 0) || (winnerTeam === 'B' && state.scoreA === 0);
+                const lastMove = state.history[0] || null;
+
+                if (winnerTeam === 'A') {
+                    state.winsA += 1;
+                    if (isZapato) state.zapatosA += 1;
+                } else {
+                    state.winsB += 1;
+                    if (isZapato) state.zapatosB += 1;
+                }
+                saveState();
+                renderAll();
+
+                const winsCount = winnerTeam === 'A' ? state.winsA : state.winsB;
+                const zapatosCount = winnerTeam === 'A' ? state.zapatosA : state.zapatosB;
+
+                document.getElementById('winner-names').textContent = getTeamDisplayName(winnerTeam);
+                document.getElementById('winner-phrase').textContent = `"${getCelebrationPhrase(winnerTeam, isZapato, lastMove)}"`;
+                document.getElementById('winner-final-score').textContent = winnerTeam === 'A' ? state.scoreA : state.scoreB;
+                document.getElementById('loser-final-score').textContent = winnerTeam === 'A' ? state.scoreB : state.scoreA;
+                document.getElementById('winner-hands-total').textContent = state.history.length;
+                document.getElementById('winner-last-move').textContent = lastMove ? `${lastMove.teamName}: +${lastMove.points} (${lastMove.note})` : '—';
+                document.getElementById('winner-series-stats').textContent = `${winsCount} ${winsCount === 1 ? 'Ganada' : 'Ganadas'} • ${zapatosCount} ${zapatosCount === 1 ? 'Zapato' : 'Zapatos'}`;
+
+                const zapatoTag = document.getElementById('winner-zapato-tag');
+                if (isZapato) zapatoTag.classList.remove('hidden');
+                else zapatoTag.classList.add('hidden');
+
+                launchConfetti();
+                playWinFanfare();
+                openModal('modal-winner');
+            }
+        }
+
+        function startRematch() {
+            stopConfetti();
+            const maxPlayers = state.mode === 4 ? 4 : 2;
+            state.starterIndex = (state.starterIndex + 1) % maxPlayers;
+            startNewGame(true);
+        }
+
+        function requestNewGame() {
+            if (state.scoreA === 0 && state.scoreB === 0 && state.history.length === 0) {
+                showToast('La pizarra ya está en cero');
+                return;
+            }
+            openModal('modal-confirm-reset');
+        }
+
+        function startNewGame(confirmed = false) {
+            if (!confirmed) return;
+            stopConfetti();
+            state.scoreA = 0;
+            state.scoreB = 0;
+            state.history = [];
+            saveState();
+            closeModal('modal-winner');
+            closeModal('modal-confirm-reset');
+            renderAll();
+            showToast('🎲 ¡Nueva partida lista! Suerte en la mesa');
+        }
+
+        function openScorePad(team) {
+            activePadTeam = team;
+            padCurrentValue = '0';
+            padCurrentNote = 'Mano regular';
+            document.getElementById('scorepad-team-name').textContent = getTeamDisplayName(team);
+            document.getElementById('scorepad-note').textContent = padCurrentNote;
+            document.getElementById('scorepad-display').textContent = '0';
+            openModal('modal-scorepad');
+        }
+
+        function padPress(digit) {
+            if (padCurrentValue === '0') {
+                padCurrentValue = digit;
+            } else if (padCurrentValue.length < 4) {
+                padCurrentValue += digit;
+            }
+            document.getElementById('scorepad-display').textContent = padCurrentValue;
+        }
+
+        function padAddPreset(amount, note) {
+            const current = parseInt(padCurrentValue, 10) || 0;
+            const nextVal = Math.min(9999, current + amount);
+            padCurrentValue = String(nextVal);
+            padCurrentNote = note;
+            document.getElementById('scorepad-display').textContent = padCurrentValue;
+            document.getElementById('scorepad-note').textContent = padCurrentNote;
+        }
+
+        function padClear() {
+            padCurrentValue = '0';
+            document.getElementById('scorepad-display').textContent = '0';
+        }
+
+        function setPadNote(note) {
+            padCurrentNote = note;
+            document.getElementById('scorepad-note').textContent = note;
+            if (note.includes('+30') && padCurrentValue === '0') {
+                padCurrentValue = '30';
+                document.getElementById('scorepad-display').textContent = '30';
+            }
+        }
+
+        function padSubmit() {
+            const val = parseInt(padCurrentValue, 10);
+            closeModal('modal-scorepad');
+            if (activePadTeam === 'TARGET') {
+                if (val > 0) setTargetScore(val);
+                return;
+            }
+            if (val > 0) {
+                addPoints(activePadTeam, val, padCurrentNote);
+            }
+        }
+
+        function setFontScale(scale) {
+            state.appearance.fontScale = scale;
+            applyAppearance();
+            saveState();
+        }
+
+        function setTextColor(color) {
+            state.appearance.textColor = color;
+            const picker = document.getElementById('custom-text-color');
+            if (picker) picker.value = color;
+            applyAppearance();
+            saveState();
+        }
+
+        function setBgTheme(themeClass) {
+            state.appearance.bgTheme = themeClass;
+            state.appearance.customBg = null;
+            applyAppearance();
+            saveState();
+        }
+
+        function setCustomBgColor(hexColor) {
+            state.appearance.customBg = hexColor;
+            applyAppearance();
+            saveState();
+        }
+
+        function resetAppearance() {
+            state.appearance = { ...defaultState.appearance };
+            const picker = document.getElementById('custom-text-color');
+            if (picker) picker.value = state.appearance.textColor;
+            applyAppearance();
+            saveState();
+            showToast('🎨 Apariencia restaurada');
+        }
+
+        function applyAppearance() {
+            const root = document.documentElement;
+            root.style.setProperty('--font-scale', state.appearance.fontScale);
+            root.style.setProperty('--text-primary', state.appearance.textColor);
+
+            const slider = document.getElementById('font-scale-slider');
+            const label = document.getElementById('font-scale-label');
+            if (slider) slider.value = state.appearance.fontScale;
+            if (label) label.textContent = `${Math.round(state.appearance.fontScale * 100)}%`;
+
+            document.querySelectorAll('.scale-btn').forEach(btn => {
+                const s = parseFloat(btn.getAttribute('data-scale'));
+                if (Math.abs(s - state.appearance.fontScale) < 0.01) {
+                    btn.className = 'scale-btn py-3 rounded-xl bg-amber-500 text-slate-950 text-xs font-extrabold';
+                } else {
+                    btn.className = 'scale-btn py-3 rounded-xl bg-slate-800 border border-white/10 text-xs font-extrabold text-white';
+                }
+            });
+
+            const body = document.body;
+            body.classList.remove('theme-colmado', 'theme-pano', 'theme-nocturno', 'theme-patrio');
+            if (state.appearance.customBg) {
+                body.style.background = state.appearance.customBg;
+            } else {
+                body.style.background = '';
+                body.classList.add(state.appearance.bgTheme || 'theme-colmado');
+            }
+        }
+
+        function renderAll() {
+            const btn4 = document.getElementById('mode-4');
+            const btn2 = document.getElementById('mode-2');
+            const p2Input = document.getElementById('input-p2');
+            const p4Input = document.getElementById('input-p4');
+
+            if (state.mode === 4) {
+                btn4.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow';
+                btn2.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition text-slate-300 hover:text-white';
+                p2Input.classList.remove('hidden');
+                p4Input.classList.remove('hidden');
+                document.getElementById('label-badge-a').textContent = 'Pareja 1';
+                document.getElementById('label-badge-b').textContent = 'Pareja 2';
+            } else {
+                btn2.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition bg-amber-500 text-slate-950 shadow';
+                btn4.className = 'flex-1 sm:flex-initial px-4 py-2.5 rounded-lg text-sm font-extrabold transition text-slate-300 hover:text-white';
+                p2Input.classList.add('hidden');
+                p4Input.classList.add('hidden');
+                document.getElementById('label-badge-a').textContent = 'Jugador 1';
+                document.getElementById('label-badge-b').textContent = 'Jugador 2';
+            }
+
+            document.getElementById('input-p1').value = state.players.p1;
+            document.getElementById('input-p2').value = state.players.p2;
+            document.getElementById('input-p3').value = state.players.p3;
+            document.getElementById('input-p4').value = state.players.p4;
+
+            document.getElementById('score-a').textContent = state.scoreA;
+            document.getElementById('score-b').textContent = state.scoreB;
+
+            const remA = Math.max(0, state.targetScore - state.scoreA);
+            const remB = Math.max(0, state.targetScore - state.scoreB);
+            document.getElementById('rem-a').textContent = remA;
+            document.getElementById('rem-b').textContent = remB;
+
+            const pctA = Math.min(100, (state.scoreA / state.targetScore) * 100);
+            const pctB = Math.min(100, (state.scoreB / state.targetScore) * 100);
+            document.getElementById('bar-a').style.width = `${pctA}%`;
+            document.getElementById('bar-b').style.width = `${pctB}%`;
+
+            document.getElementById('wins-a').textContent = state.winsA;
+            document.getElementById('wins-b').textContent = state.winsB;
+            document.getElementById('zapatos-a').textContent = state.zapatosA;
+            document.getElementById('zapatos-b').textContent = state.zapatosB;
+
+            document.querySelectorAll('.target-btn').forEach(btn => {
+                const t = parseInt(btn.getAttribute('data-target'), 10);
+                if (t === state.targetScore) {
+                    btn.className = 'target-btn px-3.5 py-2 rounded-xl text-sm font-extrabold bg-amber-500 text-slate-950 active:scale-95 transition';
+                } else {
+                    btn.className = 'target-btn px-3.5 py-2 rounded-xl text-sm font-extrabold bg-slate-800 hover:bg-slate-700 border border-white/10 text-white active:scale-95 transition';
+                }
+            });
+
+            renderStarter();
+            renderHistory();
+            updateSoundUI();
+            updateWakeLockUI();
+            applyAppearance();
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('history-list');
+            const countEl = document.getElementById('hand-count');
+            const undoBtn = document.getElementById('btn-undo');
+
+            countEl.textContent = state.history.length;
+            undoBtn.disabled = state.history.length === 0;
+
+            if (state.history.length === 0) {
+                listEl.innerHTML = `<div class="text-slate-400 text-center py-3 italic">Aún no hay manos anotadas. ¡Que suenen las fichas en la mesa!</div>`;
+                return;
+            }
+
+            listEl.innerHTML = state.history.map((item, index) => {
+                const handNumber = state.history.length - index;
+                const badgeColor = item.team === 'A' ? 'bg-blue-600/30 text-blue-200 border-blue-400/30' : 'bg-red-600/30 text-red-200 border-red-400/30';
+                return `
+                    <div class="flex items-center justify-between bg-black/30 px-3 py-2 rounded-xl border border-white/10">
+                        <div class="flex items-center gap-2 truncate">
+                            <span class="text-slate-400 font-mono text-xs">#${handNumber}</span>
+                            <span class="px-2 py-0.5 rounded text-xs font-bold border ${badgeColor} truncate max-w-[140px] sm:max-w-xs">${escapeHTML(item.teamName)}</span>
+                            <span class="text-slate-300 text-xs truncate">${escapeHTML(item.note)}</span>
+                        </div>
+                        <div class="flex items-center gap-2 flex-shrink-0">
+                            <span class="font-black text-amber-400">+${item.points}</span>
+                            <span class="text-[11px] text-slate-500">${item.time}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHTML(str) {
+            return String(str).replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        function openModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        }
+
+        function closeModal(id) {
+            const modal = document.getElementById(id);
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+            if (id === 'modal-winner') {
+                stopConfetti();
+            }
+        }
+
+        function switchCulturaTab(tab) {
+            const btnReglas = document.getElementById('tab-btn-reglas');
+            const btnHistoria = document.getElementById('tab-btn-historia');
+            const contentReglas = document.getElementById('tab-content-reglas');
+            const contentHistoria = document.getElementById('tab-content-historia');
+
+            if (tab === 'reglas') {
+                btnReglas.className = 'flex-1 py-3 rounded-xl font-extrabold text-xs sm:text-sm bg-amber-500 text-slate-950 transition';
+                btnHistoria.className = 'flex-1 py-3 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:text-white transition';
+                contentReglas.classList.remove('hidden');
+                contentHistoria.classList.add('hidden');
+            } else {
+                btnHistoria.className = 'flex-1 py-3 rounded-xl font-extrabold text-xs sm:text-sm bg-amber-500 text-slate-950 transition';
+                btnReglas.className = 'flex-1 py-3 rounded-xl font-extrabold text-xs sm:text-sm bg-slate-800 text-slate-300 hover:text-white transition';
+                contentHistoria.classList.remove('hidden');
+                contentReglas.classList.add('hidden');
+            }
+        }
+
+        function downloadLocalApp() {
+            try {
+                const htmlContent = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+                const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'Hector_Apunta_Domino_RD.html';
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showToast('💾 ¡Descargado! Ábrelo cuando quieras sin internet', 'success');
+            } catch (e) {
+                showToast('No se pudo generar la descarga en este navegador');
+            }
+        }
+
+        let deferredInstallPrompt = null;
+
+        function generateDominoIconDataURL(size) {
+            const canvas = document.createElement('canvas');
+            canvas.width = size;
+            canvas.height = size;
+            const ctx = canvas.getContext('2d');
+
+            const grad = ctx.createLinearGradient(0, 0, size, size);
+            grad.addColorStop(0, '#002d62');
+            grad.addColorStop(0.5, '#0f172a');
+            grad.addColorStop(1, '#ce1126');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, size, size);
+
+            const cardW = size * 0.52;
+            const cardH = size * 0.82;
+            const cardX = (size - cardW) / 2;
+            const cardY = (size - cardH) / 2;
+            const radius = size * 0.08;
+
+            ctx.save();
+            ctx.shadowColor = 'rgba(0,0,0,0.45)';
+            ctx.shadowBlur = size * 0.05;
+            ctx.shadowOffsetY = size * 0.02;
+
+            ctx.beginPath();
+            ctx.roundRect(cardX, cardY, cardW, cardH, radius);
+            ctx.fillStyle = '#ffffff';
+            ctx.fill();
+            ctx.restore();
+
+            ctx.lineWidth = Math.max(2, size * 0.015);
+            ctx.strokeStyle = '#1e293b';
+            ctx.stroke();
+
+            const midY = size / 2;
+            ctx.beginPath();
+            ctx.moveTo(cardX + cardW * 0.12, midY);
+            ctx.lineTo(cardX + cardW * 0.88, midY);
+            ctx.strokeStyle = '#1e293b';
+            ctx.lineWidth = Math.max(2, size * 0.012);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.arc(size / 2, midY, size * 0.022, 0, Math.PI * 2);
+            ctx.fillStyle = '#d97706';
+            ctx.fill();
+
+            const dotR = size * 0.032;
+            const leftX = cardX + cardW * 0.28;
+            const rightX = cardX + cardW * 0.72;
+            const topRows = [0.16, 0.28, 0.40];
+            const botRows = [0.60, 0.72, 0.84];
+
+            const drawDot = (x, y, color) => {
+                ctx.beginPath();
+                ctx.arc(x, y, dotR, 0, Math.PI * 2);
+                ctx.fillStyle = color;
+                ctx.fill();
+            };
+
+            topRows.forEach((ry, idx) => {
+                const y = cardY + cardH * ry;
+                drawDot(leftX, y, idx % 2 === 0 ? '#ce1126' : '#002d62');
+                drawDot(rightX, y, idx % 2 === 0 ? '#002d62' : '#ce1126');
+            });
+
+            botRows.forEach((ry, idx) => {
+                const y = cardY + cardH * ry;
+                drawDot(leftX, y, idx % 2 === 0 ? '#002d62' : '#ce1126');
+                drawDot(rightX, y, idx % 2 === 0 ? '#ce1126' : '#002d62');
+            });
+
+            return canvas.toDataURL('image/png');
+        }
+
+        function setupPWA() {
+            try {
+                const icon192 = generateDominoIconDataURL(192);
+                const icon512 = generateDominoIconDataURL(512);
+
+                const appleLink = document.getElementById('apple-touch-icon');
+                if (appleLink) appleLink.href = icon192;
+
+                const startUrl = window.location.href.startsWith('http') ? window.location.href : '.';
+                const manifestObj = {
+                    name: 'Héctor Apunta Domino RD',
+                    short_name: 'Héctor Dominó',
+                    description: 'Pizarra oficial para anotar dominó dominicano de 2 y 4 jugadores con reglas callejeras.',
+                    start_url: startUrl,
+                    display: 'standalone',
+                    orientation: 'portrait',
+                    background_color: '#0f172a',
+                    theme_color: '#ce1126',
+                    icons: [
+                        { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+                        { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+                    ]
+                };
+
+                const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: 'application/manifest+json' });
+                const manifestURL = URL.createObjectURL(manifestBlob);
+                const manifestEl = document.getElementById('pwa-manifest');
+                if (manifestEl) manifestEl.href = manifestURL;
+
+                if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')) {
+                    const swCode = `
+                        const CACHE_NAME = 'hector-domino-rd-v1';
+                        self.addEventListener('install', (e) => {
+                            self.skipWaiting();
+                        });
+                        self.addEventListener('activate', (e) => {
+                            e.waitUntil(clients.claim());
+                        });
+                        self.addEventListener('fetch', (e) => {
+                            if (e.request.method !== 'GET') return;
+                            e.respondWith(
+                                fetch(e.request).then((res) => {
+                                    const clone = res.clone();
+                                    caches.open(CACHE_NAME).then((cache) => cache.put(e.request, clone)).catch(() => {});
+                                    return res;
+                                }).catch(() => caches.match(e.request))
+                            );
+                        });
+                    `;
+                    const swBlob = new Blob([swCode], { type: 'application/javascript' });
+                    const swURL = URL.createObjectURL(swBlob);
+                    navigator.serviceWorker.register(swURL).catch(() => {});
+                }
+            } catch (err) {
+                console.warn('Aviso PWA:', err);
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const banner = document.getElementById('native-install-banner');
+            if (banner) banner.classList.remove('hidden');
+        });
+
+        window.addEventListener('appinstalled', () => {
+            deferredInstallPrompt = null;
+            closeModal('modal-install-guide');
+            showToast('🎉 ¡Héctor Apunta Domino RD instalada en tu celular!', 'success');
+        });
+
+        function triggerPWAInstall() {
+            if (deferredInstallPrompt) {
+                executeDeferredPrompt();
+            } else {
+                const warn = document.getElementById('local-file-warning');
+                if (warn) {
+                    if (!window.location.protocol.startsWith('http')) warn.classList.remove('hidden');
+                    else warn.classList.add('hidden');
+                }
+                openModal('modal-install-guide');
+            }
+        }
+
+        async function executeDeferredPrompt() {
+            if (!deferredInstallPrompt) return;
+            deferredInstallPrompt.prompt();
+            const { outcome } = await deferredInstallPrompt.userChoice;
+            if (outcome === 'accepted') {
+                deferredInstallPrompt = null;
+            }
+        }
+
+        function getDefaultShareURL() {
+            const href = window.location.href;
+            if (href.startsWith('http://') || href.startsWith('https://')) {
+                return href;
+            }
+            return 'https://hector-apunta-domino-rd.app';
+        }
+
+        function openShareQRModal() {
+            const input = document.getElementById('qr-url-input');
+            if (!input.value) {
+                input.value = getDefaultShareURL();
+            }
+            renderQRCode(input.value);
+            openModal('modal-share-qr');
+        }
+
+        function resetQRUrl() {
+            const input = document.getElementById('qr-url-input');
+            input.value = getDefaultShareURL();
+            renderQRCode(input.value);
+        }
+
+        function regenerateQRFromInput() {
+            const val = document.getElementById('qr-url-input').value.trim();
+            if (val) {
+                renderQRCode(val);
+            }
+        }
+
+        function renderQRCode(text) {
+            const container = document.getElementById('qrcode-container');
+            container.innerHTML = '';
+            try {
+                if (typeof QRCode !== 'undefined') {
+                    new QRCode(container, {
+                        text: text,
+                        width: 184,
+                        height: 184,
+                        colorDark: '#0f172a',
+                        colorLight: '#ffffff',
+                        correctLevel: QRCode.CorrectLevel.M
+                    });
+                } else {
+                    container.innerHTML = `<div class="text-xs text-rose-600 font-bold p-4">No se pudo cargar el generador QR sin conexión.</div>`;
+                }
+            } catch (e) {
+                container.innerHTML = `<div class="text-xs text-rose-600 font-bold p-4">Enlace demasiado largo para QR.</div>`;
+            }
+        }
+
+        function downloadQRImage() {
+            try {
+                const container = document.getElementById('qrcode-container');
+                const qrCanvas = container.querySelector('canvas');
+                const qrImg = container.querySelector('img');
+
+                const outCanvas = document.createElement('canvas');
+                outCanvas.width = 420;
+                outCanvas.height = 500;
+                const ctx = outCanvas.getContext('2d');
+
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, outCanvas.width, outCanvas.height);
+
+                ctx.fillStyle = '#002d62';
+                ctx.fillRect(0, 0, 210, 14);
+                ctx.fillStyle = '#ce1126';
+                ctx.fillRect(210, 0, 210, 14);
+
+                ctx.fillStyle = '#0f172a';
+                ctx.font = '900 22px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('Héctor Apunta Domino RD', 210, 56);
+
+                ctx.fillStyle = '#d97706';
+                ctx.font = '700 14px Inter, sans-serif';
+                ctx.fillText('🇩🇴 Pizarra Oficial de Dominó Dominicano', 210, 82);
+
+                const drawSource = qrCanvas || qrImg;
+                if (drawSource) {
+                    ctx.drawImage(drawSource, 60, 105, 300, 300);
+                }
+
+                ctx.fillStyle = '#334155';
+                ctx.font = '700 15px Inter, sans-serif';
+                ctx.fillText('Escanea con la cámara de tu celular', 210, 442);
+
+                const urlText = document.getElementById('qr-url-input').value.slice(0, 46);
+                ctx.fillStyle = '#64748b';
+                ctx.font = '500 11px Inter, sans-serif';
+                ctx.fillText(urlText, 210, 468);
+
+                const link = document.createElement('a');
+                link.download = 'QR_Hector_Apunta_Domino_RD.png';
+                link.href = outCanvas.toDataURL('image/png');
+                link.click();
+                showToast('🖼️ Imagen QR descargada lista para compartir', 'success');
+            } catch (e) {
+                showToast('No se pudo exportar la imagen QR');
+            }
+        }
+
+        async function copyShareLink() {
+            const input = document.getElementById('qr-url-input');
+            const text = input.value.trim() || getDefaultShareURL();
+            input.value = text;
+            try {
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    await navigator.clipboard.writeText(text);
+                } else {
+                    input.select();
+                    input.setSelectionRange(0, 99999);
+                    document.execCommand('copy');
+                }
+                showToast('📋 Enlace copiado al portapapeles', 'success');
+            } catch (e) {
+                showToast('Selecciona y copia el enlace manualmente');
+            }
+        }
+
+        async function nativeSystemShare() {
+            const url = document.getElementById('qr-url-input').value.trim() || getDefaultShareURL();
+            const shareData = {
+                title: 'Héctor Apunta Domino RD 🇩🇴',
+                text: '¡Anota nuestra partida de dominó dominicano con Héctor Apunta Domino RD!',
+                url: url
+            };
+
+            if (navigator.share) {
+                try {
+                    await navigator.share(shareData);
+                } catch (e) {}
+            } else {
+                const waUrl = `https://wa.me/?text=${encodeURIComponent(shareData.text + ' ' + shareData.url)}`;
+                window.open(waUrl, '_blank', 'noopener,noreferrer');
+            }
+        }
+
+        document.addEventListener('click', (e) => {
+            ['modal-scorepad', 'modal-estilo', 'modal-cultura', 'modal-winner', 'modal-confirm-reset', 'modal-install-guide', 'modal-share-qr'].forEach(id => {
+                const modal = document.getElementById(id);
+                if (modal && e.target === modal) {
+                    closeModal(id);
+                }
+            });
+        });
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            setupPWA();
+            if (state.keepScreenOn) {
+                await requestWakeLock();
+            }
+            renderAll();
+        });
+    </script>
+</body>
+</html>
