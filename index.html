@@ -364,12 +364,19 @@ const AVISOS0 = () => [
    titulo:'Aviso de pago', subtitulo:'',
    texto:'Tienes un saldo pendiente de {saldo}. Tu próximo cobro es el {cobro}.',
    btn:'whatsapp', btnTexto:'Coordinar mi pago con Héctor',
-   btnMsg:'Hola Héctor, soy {nombre}. Quiero coordinar el pago de mi saldo pendiente ({saldo}).', btnUrl:''}
+   btnMsg:'Hola Héctor, soy {nombre}. Quiero coordinar el pago de mi saldo pendiente ({saldo}).', btnUrl:''},
+  {id:'medidas', tipo:'medidas', activo:true, dias:15,
+   titulo:'Toca tomar tus medidas', subtitulo:'',
+   texto:'Ya toca medirte: peso, estatura, pantorrillas, piernas, glúteos, abdomen, pecho, espalda y brazos. Así vemos tu progreso real.',
+   textoPronto:'Se acerca tu próxima medición. Avísale a Héctor para agendarla.',
+   btn:'whatsapp', btnTexto:'Agendar mis medidas',
+   btnMsg:'Hola Héctor, soy {nombre}. Ya me toca tomar mis medidas (cada {dias} días). ¿Cuándo me mido?', btnUrl:''}
 ];
 function asegurarAvisos(){
   if (!db || !db.cat) return false;
   let ch = false;
   if (!Array.isArray(db.cat.avisos)){ db.cat.avisos = AVISOS0(); ch = true; }
+  else AVISOS0().forEach(d => { if (!db.cat.avisos.some(a => a.id === d.id)){ db.cat.avisos.push(d); ch = true; } });
   if (typeof db.cat.sheetsUrl !== 'string'){ db.cat.sheetsUrl = ''; ch = true; }
   return ch;
 }
@@ -1519,6 +1526,8 @@ function vistaHome(){
 
   ${avisosFila()}
 
+  ${medidasHomeCard()}
+
   <div class="card"><div class="sec">${ic('clock')}Entrenan hoy<a class="more" href="#/horarios">Ver semana</a></div>
     ${hoyEntr.map(c => `<a class="mov" href="#/cliente/${c.id}"><span class="dot in" style="background:rgba(var(--yr),.14);color:var(--y)">${ic('dumb','sm')}</span><div class="grow"><b>${esc(c.nombre)}</b><small>${esc(planDe(c).nombre)}</small></div><b>${esc(c.hora || '')}</b></a>`).join('') || vacio('cal','Nadie tiene entrenamiento hoy.')}
   </div>
@@ -1567,6 +1576,7 @@ function vistaForm(c){
     <div class="muted" style="margin-bottom:2px">Días que entrena</div>
     <div class="dias">${DIAS.map(([k]) => `<label class="dia"><input type="checkbox" name="dia" value="${k}" ${v.dias.includes(k) ? 'checked' : ''}><span>${k}</span></label>`).join('')}</div>
     <label>Hora<input type="time" id="f_hora" value="${v.hora}"></label>
+    <label>Aviso de medidas<select id="f_mf">${[['', 'Como el aviso general'], ['15', 'Cada 15 días'], ['30', 'Cada 30 días'], ['0', 'No avisarle']].map(([k, l]) => `<option value="${k}" ${String(v.medFrec || '') === k ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <label>Notas del plan (las verá el cliente)<textarea id="f_np" placeholder="Rutina, recomendaciones, lesiones...">${esc(v.notaPlan)}</textarea></label>
     <button class="btn block">${ic('check')}Guardar cliente</button>
   </form>`;
@@ -1587,7 +1597,7 @@ function guardar(e, id){
   const d = {nombre:$('#f_nombre').value.trim(), telefono:$('#f_tel').value.trim(), usuario:$('#f_user').value.trim() || $('#f_tel').value.trim(),
     inicio:$('#f_inicio').value, meta:$('#f_meta').value, plan:$('#f_plan').value, cuota, frecuencia:$('#f_frec').value, dieta:$('#f_dieta').value,
     dias:[...document.querySelectorAll('input[name=dia]:checked')].map(x => x.value), hora:$('#f_hora').value,
-    notaDieta:$('#f_nd').value.trim(), notaPlan:$('#f_np').value.trim()};
+    notaDieta:$('#f_nd').value.trim(), notaPlan:$('#f_np').value.trim(), medFrec:$('#f_mf').value};
   let dest = id;
   if (id) Object.assign(find(id), d);
   else {
@@ -1694,6 +1704,7 @@ function vistaFicha(id){
   <div class="card"><div class="sec">${ic('note')}Movimientos</div>${movs(c, true)}</div>
 
   <div class="card"><div class="sec">${ic('chart')}Progreso y medidas</div>
+    ${medFichaInfo(c)}
     <form onsubmit="addMedida(event,'${c.id}')">
       <label>Fecha<input type="date" id="m_fecha" value="${hoy()}"></label>
       <div class="grid2">${MED.map(([kk,l]) => `<label>${l}<input id="m_${kk}" type="number" step="0.1" min="0" inputmode="decimal"></label>`).join('')}</div>
@@ -1836,11 +1847,48 @@ const lineas = t => String(t || '').split(/\n+/).map(x => x.trim()).filter(Boole
 const avFind = id => ((db.cat && db.cat.avisos) || []).find(a => a.id === id);
 let avAbiertos = {};
 const avAb = (id, ab) => { avAbiertos[id] = ab; };
-const rellenar = (t, v) => String(t || '').replace(/\{(nombre|saldo|cobro)\}/g, (_, k) => (v && v[k] != null) ? v[k] : '');
+const rellenar = (t, v) => String(t || '').replace(/\{(nombre|saldo|cobro|dias)\}/g, (_, k) => (v && v[k] != null) ? v[k] : '');
 const pasosTxt = a => (a.pasos || []).map(p => p.x ? `${p.t} | ${p.x}` : p.t).join('\n');
 const seccTxt = a => (a.secciones || []).map(x => x.t + (x.x ? '\n' + x.x : '')).join('\n\n');
 const parsePasos = t => lineas(t).slice(0, 6).map(l => { const i = l.indexOf('|'); return i < 0 ? {t:l, x:''} : {t:l.slice(0, i).trim(), x:l.slice(i + 1).trim()}; });
 const parseSecc = t => String(t || '').split(/\n\s*\n/).map(lineas).filter(l => l.length).slice(0, 6).map(l => ({t:l[0], x:l.slice(1).join(' ')}));
+
+/* ---- aviso de medidas: cada 15 o 30 días ---- */
+const medFrecDe = (c, a) => c.medFrec === '0' ? 0 : (Number(c.medFrec) || Number(a && a.dias) || 15);
+function medidasEstado(c, a){
+  if (!a || !a.activo || !c || c.activo === false || c.pendiente) return null;
+  if (!(planDe(c).auto || (c.dias || []).length)) return null;             // solo quien entrena
+  const f = medFrecDe(c, a); if (!f) return null;
+  const fechas = (c.medidas || []).map(m => m.fecha).filter(Boolean).sort();
+  const ultima = fechas[fechas.length - 1] || '';
+  let prox;
+  if (ultima){ const d = new Date(ultima + 'T12:00'); d.setDate(d.getDate() + f); prox = iso(d); }
+  else if (c.inicio) prox = c.inicio; else return null;
+  const faltan = dd(prox, hoy());
+  return {f, ultima, prox, faltan, k: faltan <= 0 ? 'toca' : faltan <= 3 ? 'pronto' : 'ok'};
+}
+const medChip = e => (e.k === 'toca' && !e.ultima) ? 'Primera medición pendiente'
+  : e.faltan < 0 ? `Atrasada ${-e.faltan} día${e.faltan === -1 ? '' : 's'}` : e.faltan === 0 ? 'Toca hoy' : `En ${e.faltan} día${e.faltan === 1 ? '' : 's'}`;
+function medMuestra(a){
+  const f = Number(a.dias) === 30 ? 30 : 15, d = new Date(); d.setDate(d.getDate() - f - 2);
+  const p = new Date(); p.setDate(p.getDate() - 2);
+  return {f, ultima:iso(d), prox:iso(p), faltan:-2, k:'toca'};
+}
+function medFichaInfo(c){
+  const a = avFind('medidas'); if (!a || !a.activo) return '';
+  if (c.medFrec === '0') return '<p class="muted" style="margin:0 0 12px">Este cliente no recibe aviso de medidas.</p>';
+  const e = medidasEstado(c, a); if (!e) return '';
+  return `<div class="info">${ic('cal')}<div><small>Próxima medición · cada ${e.f} días</small><b>${fdate(e.prox)} <span class="pill ${e.k === 'toca' ? 'bad' : e.k === 'pronto' ? 'warn' : 'ok'}" style="margin-left:6px">${esc(medChip(e))}</span></b></div></div>`;
+}
+function medidasHomeCard(){
+  const a = avFind('medidas'); if (!a || !a.activo) return '';
+  const l = db.clientes.map(c => ({c, e:medidasEstado(c, a)})).filter(x => x.e && x.e.k !== 'ok').sort((x, y) => x.e.faltan - y.e.faltan);
+  if (!l.length) return '';
+  return `<div class="card"><div class="sec">${ic('chart')}Medidas por tomar<a class="more" href="#/avisos">Avisos</a></div>
+    ${l.slice(0, 6).map(({c, e}) => `<div class="mov"><a class="grow" href="#/cliente/${c.id}" style="display:block"><b>${esc(c.nombre)}</b><small>${esc(medChip(e))} · ${e.ultima ? 'última ' + fdate(e.ultima) : 'sin medidas todavía'}</small></a>
+      <a class="btn sm ghost" ${WA_T} href="${esc(waLink(c, `Hola ${c.nombre.split(' ')[0]}, ya toca tomar tus medidas (cada ${e.f} días). ¿Cuándo puedes venir a medirte? — Héctor`))}" aria-label="Avisar a ${esc(c.nombre)} por WhatsApp">${ic('msg','sm')}</a></div>`).join('')}
+    ${l.length > 6 ? `<div class="muted" style="margin-top:8px">y ${l.length - 6} más…</div>` : ''}</div>`;
+}
 
 function avBoton(a, vals){
   const txt = a.btnTexto || 'Escribir a Héctor';
@@ -1867,12 +1915,15 @@ function tablaAhorro(a){
     <div class="nota">*Si tus referidos se mantienen activos las 12 semanas.</div></div>`;
 }
 function avisoCard(a, c, vals){
-  const esRef = a.tipo === 'referidos', esPago = a.tipo === 'pago';
-  const cuerpo = esPago ? `<p>${esc(rellenar(a.texto, vals))}</p>` : lineas(a.texto).map(l => `<p>${esc(l)}</p>`).join('');
+  const esRef = a.tipo === 'referidos', esPago = a.tipo === 'pago', esMed = a.tipo === 'medidas', med = esMed ? (vals && vals.med) : null;
+  if (esMed && !med) return '';
+  const cuerpo = esPago ? `<p>${esc(rellenar(a.texto, vals))}</p>`
+    : esMed ? `<p>${esc(rellenar(med.k === 'toca' ? a.texto : a.textoPronto, vals))}</p><div class="muted" style="font-size:13px;margin:-2px 0 12px">${med.ultima ? 'Última medición: ' + fdate(med.ultima) : 'Todavía no tienes medidas registradas'} · ${med.k === 'toca' ? 'Se repite' : 'Próxima: ' + fdate(med.prox) + ' · Se repite'} cada ${med.f} días</div>`
+    : lineas(a.texto).map(l => `<p>${esc(l)}</p>`).join('');
   const pasos = (a.pasos || []).filter(p => p.t), secc = (a.secciones || []).filter(x => x.t), reglas = (a.reglas || []).filter(Boolean);
   const hayDet = esRef && (pasos.length || secc.length || reglas.length || a.tabla);
-  return `<div class="av ${esPago ? 'pago' : ''} ${a.activo ? '' : 'off'}">
-    <div class="av-top"><span class="av-ic">${ic(esPago ? 'wallet' : 'mega')}</span><div><b>${esc(a.titulo)}</b>${a.subtitulo ? `<small>${esc(a.subtitulo)}</small>` : ''}</div></div>
+  return `<div class="av ${esPago || (esMed && med.k === 'toca') ? 'pago' : ''} ${a.activo ? '' : 'off'}">
+    <div class="av-top"><span class="av-ic">${ic(esPago ? 'wallet' : esMed ? 'chart' : 'mega')}</span><div><b>${esc(a.titulo)}</b>${esMed ? `<small>${esc(medChip(med))}</small>` : a.subtitulo ? `<small>${esc(a.subtitulo)}</small>` : ''}</div></div>
     ${a.grande ? `<div class="av-big"><b>${esc(a.grande)}</b><span>${esc(a.grandeTxt)}</span></div>` : ''}
     ${esRef && a.tabla ? tablaCuotas(a, c) : ''}
     ${cuerpo}
@@ -1885,8 +1936,13 @@ function avisoCard(a, c, vals){
 }
 function avisosPortal(c, k, pc){
   const vals = {nombre:c.nombre.split(' ')[0], saldo:money(k.saldo), cobro:pc ? fdate(pc) : 'por confirmar'};
+  const orden = a => a.tipo === 'pago' ? 0 : a.tipo === 'medidas' ? 1 : 2;
   return ((db.cat && db.cat.avisos) || []).filter(a => a.activo && (a.tipo !== 'pago' || k.saldo > 0))
-    .sort((x, y) => (y.tipo === 'pago') - (x.tipo === 'pago')).map(a => avisoCard(a, c, vals)).join('');
+    .sort((x, y) => orden(x) - orden(y)).map(a => {
+      if (a.tipo !== 'medidas') return avisoCard(a, c, vals);
+      const e = medidasEstado(c, a);
+      return (e && e.k !== 'ok') ? avisoCard(a, c, {...vals, med:e, dias:String(e.f)}) : '';
+    }).join('');
 }
 function avisosFila(){
   const av = (db.cat && db.cat.avisos) || [], on = av.filter(a => a.activo).length;
@@ -1896,18 +1952,18 @@ const avSwitch = (id, campo, on, etiqueta) => `<button type="button" class="tg $
 function vistaAvisos(){
   const av = (db.cat && db.cat.avisos) || [];
   const muestra = {nombre:'María', saldo:money(500), cobro:fdate(hoy())};
-  const tipo = a => a.tipo === 'pago' ? 'Solo a quien debe' : a.tipo === 'referidos' ? 'Referidos' : 'Aviso';
+  const tipo = a => a.tipo === 'pago' ? 'Solo a quien debe' : a.tipo === 'referidos' ? 'Referidos' : a.tipo === 'medidas' ? `Medidas cada ${Number(a.dias) === 30 ? 30 : 15} días` : 'Aviso';
   return topbar('Avisos para clientes', '#/') + `
   <p class="muted" style="margin:-6px 0 14px">Lo que dejes <b style="color:var(--text)">visible</b> aparece en la página de tus clientes. Apágalo cuando ya no aplique.</p>
   ${av.map(a => `<div class="card">
     <div class="between2"><div class="grow"><b>${esc(a.titulo)}</b><div class="chips" style="margin-top:6px"><span class="chip ${a.activo ? 'y' : ''}">${a.activo ? 'Visible para clientes' : 'Apagado'}</span><span class="chip">${tipo(a)}</span></div></div>${avSwitch(a.id, 'activo', a.activo, 'Mostrar ' + a.titulo + ' a los clientes')}</div>
-    <details style="margin-top:10px"><summary class="vp">${ic('eye','sm')}Ver cómo lo ven los clientes</summary><div style="margin-top:10px">${avisoCard({...a, activo:true}, null, muestra)}</div></details>
+    <details style="margin-top:10px"><summary class="vp">${ic('eye','sm')}Ver cómo lo ven los clientes</summary><div style="margin-top:10px">${avisoCard({...a, activo:true}, null, a.tipo === 'medidas' ? {...muestra, med:medMuestra(a), dias:String(Number(a.dias) === 30 ? 30 : 15)} : muestra)}</div></details>
     <div class="grid2" style="margin-top:6px"><a class="btn sm" href="#/aviso/${esc(a.id)}">${ic('edit','sm')}Editar</a>${a.tipo === 'libre' ? `<button type="button" class="btn sm danger" onclick="avBorrar('${esc(a.id)}')">${ic('trash','sm')}Borrar</button>` : '<span></span>'}</div></div>`).join('')}
   <button type="button" class="btn block" onclick="avNuevo()">${ic('plus','sm')}Nuevo aviso</button>`;
 }
 function vistaAviso(id){
   const a = avFind(id); if (!a) return topbar('Aviso', '#/avisos') + vacio('mega', 'Aviso no encontrado.');
-  const esRef = a.tipo === 'referidos', esPago = a.tipo === 'pago', q = esc(a.id);
+  const esRef = a.tipo === 'referidos', esPago = a.tipo === 'pago', esMed = a.tipo === 'medidas', q = esc(a.id);
   const inp = (k, lab, ph, max, tipo = 'text') => `<label>${lab}<input type="${tipo}" ${tipo === 'url' ? 'inputmode="url"' : ''} value="${esc(a[k])}" maxlength="${max}" placeholder="${esc(ph)}" onchange="avSet('${q}','${k}',this.value,${max})"></label>`;
   const area = (lab, ph, max, val, fn) => `<label>${lab}<textarea class="ta ${max >= 900 ? 'lg' : ''}" maxlength="${max}" placeholder="${esc(ph)}" onchange="${fn}">${esc(val)}</textarea></label>`;
   const hint = t => `<p class="muted" style="margin:-4px 0 12px;font-size:12.5px">${t}</p>`;
@@ -1915,10 +1971,14 @@ function vistaAviso(id){
   <div class="card"><div class="between2"><div><b>Visible para los clientes</b><div class="muted" style="font-size:12.5px">Apágalo y desaparece de su página.</div></div>${avSwitch(a.id, 'activo', a.activo, 'Mostrar este aviso a los clientes')}</div></div>
   <div class="card"><div class="sec">${ic('edit')}Contenido</div>
     ${inp('titulo', 'Título', 'Plan de Referidos', 80)}
-    ${esPago ? '' : inp('subtitulo', 'Subtítulo (opcional)', 'Trae a una persona nueva y obtén 20% de descuento…', 220)}
-    ${esPago ? area('Mensaje', 'Tienes un saldo pendiente de {saldo}.', 400, a.texto, `avSet('${q}','texto',this.value,400)`) + hint('Puedes escribir <b>{nombre}</b>, <b>{saldo}</b> y <b>{cobro}</b>: la app los cambia por los datos de cada cliente. Este aviso solo lo ve el cliente que tiene saldo pendiente.') : `
+    ${(esPago || esMed) ? '' : inp('subtitulo', 'Subtítulo (opcional)', 'Trae a una persona nueva y obtén 20% de descuento…', 220)}
+    ${esMed ? `<label>Cada cuánto se miden los clientes<select onchange="avSet('${q}','dias',this.value,3)"><option value="15" ${Number(a.dias) === 30 ? '' : 'selected'}>Cada 15 días</option><option value="30" ${Number(a.dias) === 30 ? 'selected' : ''}>Cada 30 días</option></select></label>
+    ${hint('Cada cliente puede tener su propia frecuencia en su ficha (Editar). El cliente ve este aviso cuando ya toca medirse o faltan 3 días o menos; tú lo ves en el inicio, en "Medidas por tomar".')}
+    ${area('Mensaje cuando ya toca', 'Ya toca medirte…', 400, a.texto, `avSet('${q}','texto',this.value,400)`)}
+    ${area('Mensaje cuando falta poco', 'Se acerca tu próxima medición…', 300, a.textoPronto, `avSet('${q}','textoPronto',this.value,300)`)}`
+    : esPago ? area('Mensaje', 'Tienes un saldo pendiente de {saldo}.', 400, a.texto, `avSet('${q}','texto',this.value,400)`) + hint('Puedes escribir <b>{nombre}</b>, <b>{saldo}</b> y <b>{cobro}</b>: la app los cambia por los datos de cada cliente. Este aviso solo lo ve el cliente que tiene saldo pendiente.') : `
     <div class="grid2">${inp('grande', 'Texto grande (opcional)', '20%', 12)}${inp('grandeTxt', 'Debajo del texto grande', 'de descuento…', 90)}</div>`}
-    ${(!esPago && !esRef) ? area('Mensaje', 'Escribe aquí lo que quieres decirle a tus clientes', 1200, a.texto, `avSet('${q}','texto',this.value,1200)`) : ''}
+    ${(!esPago && !esRef && !esMed) ? area('Mensaje', 'Escribe aquí lo que quieres decirle a tus clientes', 1200, a.texto, `avSet('${q}','texto',this.value,1200)`) : ''}
     ${esRef ? `
     <label>Porcentaje de descuento con 1 referido<input type="number" inputmode="numeric" min="1" max="90" value="${esc(a.pct)}" onchange="avNum('${q}',this.value)"></label>
     ${hint('La tabla de cuotas se calcula sola con los precios y la cuota mínima de <b>Planes y dietas</b>. Los demás textos los escribes tú.')}
@@ -1935,7 +1995,7 @@ function vistaAviso(id){
       <option value="whatsapp" ${a.btn === 'whatsapp' ? 'selected' : ''}>Abre tu WhatsApp con un mensaje</option>
       <option value="enlace" ${a.btn === 'enlace' ? 'selected' : ''}>Abre un enlace</option></select></label>
     ${a.btn === 'whatsapp' || a.btn === 'enlace' ? inp('btnTexto', 'Texto del botón', 'Quiero traer a un referido', 40) : ''}
-    ${a.btn === 'whatsapp' ? area('Mensaje que aparece escrito', 'Hola Héctor, soy {nombre}…', 300, a.btnMsg, `avSet('${q}','btnMsg',this.value,300)`) + hint('El cliente toca el botón y se abre tu WhatsApp con este mensaje listo. Puedes usar <b>{nombre}</b>' + (esPago ? ' y <b>{saldo}</b>' : '') + '.') : ''}
+    ${a.btn === 'whatsapp' ? area('Mensaje que aparece escrito', 'Hola Héctor, soy {nombre}…', 300, a.btnMsg, `avSet('${q}','btnMsg',this.value,300)`) + hint('El cliente toca el botón y se abre tu WhatsApp con este mensaje listo. Puedes usar <b>{nombre}</b>' + (esPago ? ' y <b>{saldo}</b>' : esMed ? ' y <b>{dias}</b> (cada cuántos días)' : '') + '.') : ''}
     ${a.btn === 'enlace' ? inp('btnUrl', 'Enlace (empieza con https://)', 'https://…', 300, 'url') : ''}</div>
   <a class="btn block" href="#/avisos">${ic('check','sm')}Listo</a>`;
 }
