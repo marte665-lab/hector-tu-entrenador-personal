@@ -7,6 +7,7 @@
 --  · Los clientes NO tocan las tablas: entran por funciones que comprueban su código y solo
 --    devuelven SU propia ficha. El código se guarda cifrado (bcrypt), nunca en texto.
 --  · Máximo 5 intentos fallidos cada 15 minutos por cliente.
+--  · Un cliente que se registra solo queda pendiente hasta que el administrador lo apruebe.
 
 create extension if not exists pgcrypto with schema extensions;
 
@@ -155,14 +156,17 @@ $$;
 
 create or replace function public.cliente_datos(p_token text)
 returns jsonb language plpgsql security definer set search_path = public, extensions as $$
-declare v_id text := public._cliente_de_token(p_token);
+declare
+  v_id   text := public._cliente_de_token(p_token);
+  v_pend boolean;
 begin
   if v_id is null then return jsonb_build_object('ok', false, 'error', 'sesion'); end if;
+  select coalesce(data ->> 'pendiente', 'false') = 'true' into v_pend from public.clientes where id = v_id;
   return jsonb_build_object(
     'ok', true,
     'id', v_id,
     'cliente', (select data from public.clientes where id = v_id),
-    'catalogo', (select data from public.catalogo where id = 1),
+    'catalogo', case when coalesce(v_pend, false) then null else (select data from public.catalogo where id = 1) end,
     'consentimiento', exists (select 1 from public.consentimientos
                                where cliente_id = v_id and terminos and datos and salud));
 end $$;
@@ -186,15 +190,15 @@ declare
   v_id   text := public._cliente_de_token(p_token);
   v_hash text;
   v_act  text := upper(regexp_replace(coalesce(p_actual, ''), '[\s\-]', '', 'g'));
-  v_new  text := regexp_replace(coalesce(p_nuevo, ''), '[\s]', '', 'g');
+  v_new  text := upper(regexp_replace(coalesce(p_nuevo, ''), '[\s\-]', '', 'g'));
 begin
   if v_id is null then return jsonb_build_object('ok', false, 'error', 'sesion'); end if;
-  if length(v_new) < 6 then return jsonb_build_object('ok', false, 'error', 'corto'); end if;
+  if length(v_new) < 6 or length(v_new) > 64 then return jsonb_build_object('ok', false, 'error', 'corto'); end if;
   select codigo_hash into v_hash from public.clientes_acceso where cliente_id = v_id;
   if v_hash is null or v_hash <> extensions.crypt(v_act, v_hash) then
     return jsonb_build_object('ok', false, 'error', 'incorrecto');
   end if;
-  update public.clientes_acceso set codigo_hash = extensions.crypt(upper(v_new), extensions.gen_salt('bf')) where cliente_id = v_id;
+  update public.clientes_acceso set codigo_hash = extensions.crypt(v_new, extensions.gen_salt('bf')) where cliente_id = v_id;
   return jsonb_build_object('ok', true);
 end $$;
 
@@ -202,6 +206,69 @@ create or replace function public.cliente_salir(p_token text)
 returns void language sql security definer set search_path = public, extensions as $$
   delete from public.sesiones_cliente where token_hash = encode(extensions.digest(coalesce(p_token, ''), 'sha256'), 'hex')
 $$;
+
+-- ───────────── registro propio del cliente (con aprobación del administrador) ─────────────
+-- · El cliente crea su cuenta desde la pantalla de inicio de sesión: nombre, WhatsApp y clave.
+-- · Queda como "pendiente": solo recibe su propia ficha (sin planes, precios ni avisos) hasta que el administrador la apruebe.
+-- · No puede reclamar la ficha de un cliente que ya existe (mismo teléfono o usuario → respuesta genérica "no_disponible").
+-- · Límites: 20 registros por hora en total, 3 por hora por teléfono y máximo 40 solicitudes pendientes.
+-- · El administrador puede cerrar el registro con el interruptor "registroAbierto" del catálogo (por defecto abierto).
+create or replace function public.cliente_registrar(p_nombre text, p_telefono text, p_clave text, p_meta text default '')
+returns jsonb language plpgsql security definer set search_path = public, extensions as $$
+declare
+  v_nombre text := btrim(regexp_replace(coalesce(p_nombre, ''), '\s+', ' ', 'g'));
+  v_dig    text := regexp_replace(coalesce(p_telefono, ''), '\D', '', 'g');
+  v_tel    text;
+  v_t10    text;
+  v_cod    text := upper(regexp_replace(coalesce(p_clave, ''), '[\s\-]', '', 'g'));
+  v_meta   text := case when p_meta in ('grasa', 'masa', 'tono') then p_meta else 'grasa' end;
+  v_abierto boolean;
+  v_id     text;
+  v_tok    text;
+  v_hoy    text := to_char((now() at time zone 'America/Santo_Domingo')::date, 'YYYY-MM-DD');
+begin
+  if length(v_nombre) < 3 or length(v_nombre) > 80 then return jsonb_build_object('ok', false, 'error', 'nombre'); end if;
+  if length(v_dig) < 10 or length(v_dig) > 15 then return jsonb_build_object('ok', false, 'error', 'telefono'); end if;
+  if length(v_cod) < 8 or length(v_cod) > 64 then return jsonb_build_object('ok', false, 'error', 'clave'); end if;
+
+  v_tel := case when length(v_dig) = 11 and left(v_dig, 1) = '1' then right(v_dig, 10) else v_dig end;
+  v_t10 := right(v_tel, 10);
+
+  select coalesce(data ->> 'registroAbierto', 'true') <> 'false' into v_abierto from public.catalogo where id = 1;
+  if not coalesce(v_abierto, true) then return jsonb_build_object('ok', false, 'error', 'cerrado'); end if;
+
+  perform pg_advisory_xact_lock(hashtext('reg:' || v_t10));
+  delete from public.intentos_acceso where momento < now() - interval '1 day';
+
+  if (select count(*) from public.intentos_acceso where clave = 'reg' and momento > now() - interval '1 hour') >= 20
+     or (select count(*) from public.intentos_acceso where clave = 'reg:' || v_t10 and momento > now() - interval '1 hour') >= 3
+     or (select count(*) from public.clientes where data ->> 'pendiente' = 'true') >= 40 then
+    return jsonb_build_object('ok', false, 'error', 'limite');
+  end if;
+  insert into public.intentos_acceso (clave) values ('reg'), ('reg:' || v_t10);
+
+  -- misma respuesta si ya existe un cliente (o solicitud) con ese teléfono o usuario: no revela quién es cliente
+  if exists (select 1 from public.clientes
+              where right(regexp_replace(telefono, '\D', '', 'g'), 10) = v_t10
+                 or lower(btrim(usuario)) = v_tel) then
+    return jsonb_build_object('ok', false, 'error', 'no_disponible');
+  end if;
+
+  v_id := 'r' || encode(extensions.gen_random_bytes(6), 'hex');
+  insert into public.clientes (id, usuario, telefono, data) values (v_id, v_tel, v_tel, jsonb_build_object(
+    'id', v_id, 'nombre', v_nombre, 'usuario', v_tel, 'telefono', v_tel, 'registro', v_hoy, 'inicio', v_hoy,
+    'meta', v_meta, 'plan', 'nada', 'cuota', 0, 'frecuencia', 'semanal', 'dieta', 'nada',
+    'dias', '[]'::jsonb, 'hora', '', 'notaDieta', '', 'notaPlan', '', 'activo', true,
+    'cargos', '[]'::jsonb, 'pagos', '[]'::jsonb, 'medidas', '[]'::jsonb,
+    'asistenciaControl', jsonb_build_object('activo', false, 'cycleStartDate', v_hoy, 'attendances', '[]'::jsonb, 'totalRewardsRedeemed', 0),
+    'pendiente', true, 'origen', 'registro'));
+  insert into public.clientes_acceso (cliente_id, codigo_hash) values (v_id, extensions.crypt(v_cod, extensions.gen_salt('bf')));
+
+  v_tok := encode(extensions.gen_random_bytes(32), 'hex');
+  insert into public.sesiones_cliente (token_hash, cliente_id, expira)
+    values (encode(extensions.digest(v_tok, 'sha256'), 'hex'), v_id, now() + interval '30 days');
+  return jsonb_build_object('ok', true, 'token', v_tok);
+end $$;
 
 -- ───────────── funciones del administrador ─────────────
 create or replace function public.admin_dar_acceso(p_cliente text, p_codigo text)
@@ -236,6 +303,7 @@ revoke execute on function public.cliente_datos(text)                           
 revoke execute on function public.cliente_aceptar(text, text, boolean, boolean, boolean)      from public, anon, authenticated;
 revoke execute on function public.cliente_cambiar_codigo(text, text, text)                    from public, anon, authenticated;
 revoke execute on function public.cliente_salir(text)                                         from public, anon, authenticated;
+revoke execute on function public.cliente_registrar(text, text, text, text)                   from public, anon, authenticated;
 revoke execute on function public.admin_dar_acceso(text, text)                                from public, anon, authenticated;
 revoke execute on function public.admin_quitar_acceso(text)                                   from public, anon, authenticated;
 
@@ -244,6 +312,7 @@ grant execute on function public.cliente_datos(text)                            
 grant execute on function public.cliente_aceptar(text, text, boolean, boolean, boolean)  to anon, authenticated;
 grant execute on function public.cliente_cambiar_codigo(text, text, text)                to anon, authenticated;
 grant execute on function public.cliente_salir(text)                                     to anon, authenticated;
+grant execute on function public.cliente_registrar(text, text, text, text)               to anon, authenticated;
 grant execute on function public.admin_dar_acceso(text, text)                            to authenticated;
 grant execute on function public.admin_quitar_acceso(text)                               to authenticated;
 

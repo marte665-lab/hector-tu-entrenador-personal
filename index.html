@@ -424,7 +424,7 @@ const esCliente = () => !!(ses && ses.tipo === 'cliente');
 const esAdmin = () => !!(ses && ses.tipo === 'admin');
 let clienteInfo = null;
 let accesos = {}, consents = {};
-let snap = {}, catSnap = '', estadoNube = 'ok', tSync = null, refrescando = null;
+let snap = {}, catSnap = '', estadoNube = 'ok', tSync = null, refrescando = null, tSol = 0;
 
 async function tokenAdmin(){
   if (!esAdmin()) return null;
@@ -473,7 +473,7 @@ async function loginCliente(ident, cod){
 async function cargarCliente(){
   const j = await rpc('cliente_datos', {p_token:ses.token}, {auth:false});
   if (!j || !j.ok || !j.cliente){ const e = new Error('Tu sesión venció. Entra de nuevo.'); e.sesion = true; throw e; }
-  clienteInfo = {id:j.id, consentimiento:!!j.consentimiento};
+  clienteInfo = {id:j.id, consentimiento:!!j.consentimiento, pendiente:!!(j.cliente && j.cliente.pendiente)};
   db = {clientes:[j.cliente], cat:j.catalogo || CAT0()};
   asegurarAvisos();
 }
@@ -497,6 +497,26 @@ async function sincronizarAdmin(){
     if (asegurarAvisos()) guardarDB();
   }
   await cargarAccesos();
+  tSol = Date.now();
+}
+/* clientes que se registraron solos: se agregan a la lista sin tocar ni borrar nada de lo demás */
+async function traerSolicitudes(forzar){
+  if (!hayNube() || !esAdmin()) return false;
+  if (!forzar && Date.now() - tSol < 20000) return false;
+  tSol = Date.now();
+  let cl;
+  try{ cl = await sb('/rest/v1/clientes?select=id,data'); }catch(e){ if (e.sesion){ ses = null; guardarSes(); route(); } return false; }
+  const nuevos = (cl || []).filter(r => r.data && !(r.id in snap) && !db.clientes.some(c => c.id === r.id));
+  if (!nuevos.length) return false;
+  nuevos.forEach(r => { db.clientes.push(r.data); snap[r.id] = JSON.stringify(r.data); });
+  try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
+  try{ await cargarAccesos(); }catch(e){}
+  return true;
+}
+const enInicio = () => ['', '#', '#/', '#/clientes'].includes(location.hash);
+function revisarSolicitudes(forzar){
+  if (!hayNube() || !esAdmin() || !enInicio()) return;
+  traerSolicitudes(forzar).then(cambio => { if (cambio && enInicio()) route(); });
 }
 async function subirCambios(){
   if (!hayNube() || !esAdmin()) return;
@@ -545,11 +565,13 @@ function vistaEntrar(){
       <label>Contraseña<input id="lg_p" type="password" autocomplete="current-password"></label></div>
     <p id="lg_err" role="alert" style="color:var(--bad);font-size:13px;font-weight:600;margin:0 0 12px" hidden></p>
     <button class="btn block" id="lg_btn">${ic('user','sm')}Entrar</button></form>
-  <p class="muted" style="text-align:center">¿No tienes tu código? Pídeselo a ${esc(T.nombre)} por WhatsApp.</p>`);
+  <div id="lg_nuevo"><p class="muted" style="text-align:center;margin-bottom:10px">¿Eres cliente nuevo?</p>
+    <button type="button" class="btn block ghost" onclick="vistaRegistro()">${ic('plus','sm')}Crear mi cuenta</button>
+    <p class="muted" style="text-align:center;margin-top:14px">¿Ya eres cliente y no tienes tu código? Pídeselo a ${esc(T.nombre)} por WhatsApp.</p></div>`);
 }
 function cambiarRolLogin(){
   const adm = $('#lg_rol').value === 'admin';
-  $('#lg_cliente').hidden = adm; $('#lg_admin').hidden = !adm; $('#lg_err').hidden = true;
+  $('#lg_cliente').hidden = adm; $('#lg_admin').hidden = !adm; $('#lg_err').hidden = true; $('#lg_nuevo').hidden = adm;
 }
 async function entrar(ev){
   ev.preventDefault();
@@ -580,6 +602,58 @@ async function cerrarSesion(){
   history.replaceState(null, '', location.pathname + location.search);
   route();
 }
+/* ---------- registro propio del cliente ---------- */
+const META_REG = [['grasa', 'Perder grasa'], ['masa', 'Ganar masa muscular'], ['tono', 'Tonificar']];
+const msgRegistro = k => ({
+  nombre:'Escribe tu nombre completo (mínimo 3 letras).',
+  telefono:'Escribe tu número de WhatsApp con 10 dígitos. Ej: 8295551234',
+  clave:'Tu clave debe tener al menos 8 caracteres.',
+  no_disponible:`No se pudo crear la cuenta con esos datos. Si ya eres cliente, entra con tu código o pídeselo a ${T.nombre} por WhatsApp.`,
+  cerrado:`El registro está cerrado por ahora. Escríbele a ${T.nombre} por WhatsApp para que te agregue.`,
+  limite:`Hay muchas solicitudes en este momento. Intenta más tarde o escríbele a ${T.nombre} por WhatsApp.`})[k];
+function vistaRegistro(){
+  pintar(`<div class="top"><a class="back" href="#/" onclick="event.preventDefault();vistaEntrar()" aria-label="Volver">${ic('back')}</a><h2>Crear mi cuenta</h2></div>
+  <form class="card" onsubmit="registrarme(event)" autocomplete="off">
+    <p class="muted" style="margin:0 0 14px;line-height:1.5">Llena tus datos. ${esc(T.nombre)} revisará tu solicitud y te avisará por WhatsApp cuando tu cuenta esté aprobada.</p>
+    <label>Nombre completo<input id="rg_n" required maxlength="80" autocomplete="name" placeholder="Ej: María Pérez"></label>
+    <label>Tu número de WhatsApp<input id="rg_t" required inputmode="tel" autocomplete="tel" placeholder="Ej: 8295551234"></label>
+    <label>¿Cuál es tu meta?<select id="rg_m">${META_REG.map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></label>
+    <label>Crea tu clave de acceso (mínimo 8 caracteres)<input id="rg_c" type="password" required minlength="8" maxlength="64" autocomplete="new-password"></label>
+    <label>Repite tu clave<input id="rg_c2" type="password" required minlength="8" maxlength="64" autocomplete="new-password"></label>
+    <p class="muted" style="font-size:12.5px;line-height:1.5;margin:0 0 12px">Usaremos tu nombre y tu WhatsApp solo para tu entrenamiento. Cuando tu cuenta sea aprobada te pediremos aceptar los términos y el consentimiento de datos de salud. Guarda tu clave: con ella y tu número de WhatsApp entrarás a la app.</p>
+    <p id="rg_err" role="alert" style="color:var(--bad);font-size:13px;font-weight:600;margin:0 0 12px" hidden></p>
+    <button class="btn block" id="rg_btn">${ic('check','sm')}Crear mi cuenta</button>
+    <button type="button" class="btn block ghost" style="margin-top:10px" onclick="vistaEntrar()">Ya tengo cuenta</button></form>`);
+}
+async function registrarme(ev){
+  ev.preventDefault();
+  const err = $('#rg_err'), btn = $('#rg_btn'); err.hidden = true;
+  const mostrar = m => { err.textContent = m; err.hidden = false; };
+  if ($('#rg_c').value !== $('#rg_c2').value) return mostrar('Las dos claves no son iguales.');
+  btn.disabled = true; btn.textContent = 'Creando…';
+  try{
+    const j = await rpc('cliente_registrar', {p_nombre:$('#rg_n').value, p_telefono:$('#rg_t').value, p_clave:$('#rg_c').value, p_meta:$('#rg_m').value}, {auth:false});
+    if (!j || !j.ok){ const e = new Error(msgRegistro(j && j.error) || 'No se pudo crear la cuenta. Intenta de nuevo.'); e.registro = true; throw e; }
+    ses = {tipo:'cliente', token:j.token}; guardarSes();
+  }catch(e){
+    mostrar(sinRed(e) ? 'Sin conexión. Revisa tu internet.' : (e.registro ? e.message : 'No se pudo crear la cuenta. Intenta de nuevo.'));
+    btn.disabled = false; btn.innerHTML = ic('check','sm') + 'Crear mi cuenta'; return;
+  }
+  history.replaceState(null, '', location.pathname + location.search);
+  arrancar();
+}
+function vistaPendiente(){
+  const c = db.clientes[0] || {}, nom = String(c.nombre || '').split(' ')[0];
+  pintar(`<div style="text-align:center;margin:34px 0 22px"><div class="logo-login">${ic('clock')}</div>
+    <h1 style="font-size:24px;letter-spacing:-.02em;margin-top:14px">Solicitud enviada</h1>
+    <p class="muted" style="margin-top:6px">${nom ? esc(nom) + ', ' : ''}${esc(T.nombre)} revisará tu cuenta y te avisará por WhatsApp.</p></div>
+  <div class="card"><div class="sec">${ic('check')}Qué sigue</div>
+    <p class="muted" style="line-height:1.55;margin-bottom:14px">Cuando tu cuenta esté aprobada, entra de nuevo con tu número de WhatsApp y tu clave para ver tu plan, tu rutina, tus pagos y tus medidas. Para ir más rápido, avísale por WhatsApp.</p>
+    <a class="btn block" ${WA_T} href="${esc(waUrl(WA_NUM, `Hola ${T.nombre}, soy ${c.nombre || ''}. Acabo de crear mi cuenta en la app y quiero que me la apruebes.`))}">${ic('msg','sm')}Avisar a ${esc(T.nombre)} por WhatsApp</a>
+    <button class="btn block ghost" style="margin-top:10px" onclick="arrancar()">Revisar si ya fue aprobada</button></div>
+  <button class="btn block danger" onclick="cerrarSesion()">Cerrar sesión</button>`);
+}
+
 function vistaConsentimiento(){
   pintar(`<div class="top"><h2>Antes de empezar</h2></div>
   <div class="card"><div class="sec">${ic('note')}Aviso de privacidad</div>
@@ -1299,6 +1373,7 @@ function proximoCobro(c){
   return iso(d);
 }
 function estado(c){
+  if (c.pendiente) return {t:'Pendiente', k:'warn'};
   const k = cuenta(c), pl = planDe(c);
   if (k.saldo > 0){
     const f = FREC[c.frecuencia] || FREC.semanal;
@@ -1478,6 +1553,7 @@ function route(){
     if (!ses) return vistaEntrar();
     if (esCliente()){
       if (!clienteInfo) return arrancar();
+      if (clienteInfo.pendiente) return vistaPendiente();
       if (!clienteInfo.consentimiento) return vistaConsentimiento();
     }
   }
@@ -1494,11 +1570,35 @@ function route(){
   $('#tabbar').innerHTML = TABS.map(([r,i,l]) => `<a href="#/${r}" class="${r === a ? 'on' : ''}">${ic(i)}${l}</a>`).join('');
   renderizarTodosLosQR();
   window.scrollTo(0,0);
+  revisarSolicitudes();
 }
 window.addEventListener('hashchange', route);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) aplicarTema(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden){ aplicarTema(); revisarSolicitudes(); } });
+setInterval(() => { if (!document.hidden) revisarSolicitudes(); }, 60000);
 const topbar = (t, back, extra = '') => `<div class="top"><a class="back" href="${back}">${ic('back')}</a><h2>${t}</h2>${extra}</div>`;
 const vacio = (i, t) => `<div class="empty">${ic(i)}<div>${t}</div></div>`;
+
+/* ================= solicitudes de registro ================= */
+function solicitudesCard(){
+  const l = db.clientes.filter(c => c.pendiente).sort((a, b) => String(b.registro).localeCompare(String(a.registro)));
+  if (!l.length) return '';
+  return `<div class="card" style="border-color:var(--y)"><div class="sec">${ic('user')}Solicitudes nuevas<span class="more" style="color:var(--text)">${l.length} por revisar</span></div>
+    ${l.map(c => `<a class="mov" href="#/cliente/${c.id}"><span class="avatar" style="width:34px;height:34px;border-radius:12px;font-size:13px">${ini(c.nombre)}</span><div class="grow"><b>${esc(c.nombre)}</b><small>${esc(META[c.meta] || '')} · se registró ${fdate(c.registro)}</small></div>${ic('chev','sm')}</a>`).join('')}</div>`;
+}
+function solicitudBanner(c){
+  return `<div class="card" style="border-color:var(--y)"><div class="sec">${ic('user')}Solicitud de registro</div>
+    <p class="muted" style="line-height:1.5;margin-bottom:12px">${esc(c.nombre)} creó su cuenta desde la pantalla de inicio${c.registro ? ' el ' + fdate(c.registro) : ''}. Mientras no la apruebes solo ve “Solicitud enviada”: no ve planes, precios ni avisos. Confirma por WhatsApp que es la persona que dice ser.</p>
+    <div class="actions">
+      <a class="btn sm ghost" ${WA_T} href="${esc(waLink(c, `Hola ${String(c.nombre).split(' ')[0]}, vi tu solicitud en la app. ¿Eres tú quien se registró? — ${T.nombre}`))}">${ic('msg','sm')}Confirmar por WhatsApp</a>
+      <button class="btn sm" onclick="aprobar('${c.id}')">${ic('check','sm')}Aprobar</button>
+      <button class="btn sm danger" onclick="rechazar('${c.id}')">${ic('trash','sm')}Rechazar</button></div></div>`;
+}
+function aprobar(id){ const c = find(id); if (!c) return; c.pendiente = false; guardarDB(); location.hash = '#/editar/' + id; }
+function rechazar(id){
+  const c = find(id); if (!c) return;
+  if (!confirm('¿Rechazar la solicitud de ' + c.nombre + '? Se elimina su cuenta.')) return;
+  db.clientes = db.clientes.filter(x => x.id !== id); guardarDB(); location.hash = '#/';
+}
 
 /* ================= inicio ================= */
 function vistaHome(){
@@ -1519,6 +1619,7 @@ function vistaHome(){
       <div><b>${money(deuda)}</b><span>Por cobrar</span></div>
     </div></div>
   ${nubeChip()}
+  ${solicitudesCard()}
   ${instalarEvt && !esApp() ? `<div class="banner" style="justify-content:space-between">${ic('down','sm')}<span style="flex:1">Instala la app en tu dispositivo</span><button class="btn sm" onclick="instalar()">Instalar</button></div>` : ''}
   <div class="grid">${tiles.map(t => `<a class="tile" href="${t[0]}"><span class="bubble" ${t[3] ? 'style="background:var(--y);color:var(--on)"' : ''}>${ic(t[1],'lg')}</span>${t[2]}</a>`).join('')}</div>
 
@@ -1554,7 +1655,9 @@ function vistaLista(){
 /* ================= formulario ================= */
 function vistaForm(c){
   const v = c || {nombre:'', usuario:'', telefono:'', inicio:hoy(), meta:'grasa', plan:'p3', cuota:500, frecuencia:'semanal', dieta:'nada', dias:[], hora:'06:30', notaDieta:'', notaPlan:''};
+  const aprobado = c && c.origen === 'registro' && !c.pendiente && c.plan === 'nada';
   return topbar(c ? 'Editar cliente' : 'Nuevo cliente', c ? '#/cliente/' + c.id : '#/clientes') + `
+  ${aprobado ? `<div class="banner" style="display:block"><b>Cuenta aprobada.</b> Elige su plan, dieta y días de entrenamiento y guarda. <a ${WA_T} href="${esc(waLink(c, `Hola ${String(c.nombre).split(' ')[0]}, ya aprobé tu cuenta. Entra a la app con tu número de WhatsApp y la clave que creaste. — ${T.nombre}`))}" style="color:var(--y);font-weight:700">Avisarle por WhatsApp</a></div>` : ''}
   <form class="card" onsubmit="guardar(event,'${c ? c.id : ''}')">
     <div class="fsec">Datos</div>
     <label>Nombre<input id="f_nombre" required value="${esc(v.nombre)}" autocomplete="off"></label>
@@ -1664,6 +1767,7 @@ function vistaFicha(id){
   const sem = semana(c);
   const ms = [...c.medidas].sort((a,b) => b.fecha.localeCompare(a.fecha));
   return topbar(esc(c.nombre), '#/clientes', `<span class="pill ${e.k}">${esc(e.t)}</span>`) + `
+  ${c.pendiente ? solicitudBanner(c) : ''}
   <div class="card">
     <div class="saldo"><div><div class="muted">${k.saldo > 0 ? 'Debe' : k.saldo < 0 ? 'Saldo a favor' : 'Cuenta al día'}</div>
       <div class="big ${k.saldo > 0 ? 'bad' : 'ok'}">${money(Math.abs(k.saldo))}</div></div>
@@ -2074,6 +2178,11 @@ function guardarSheetsUrl(v){
   db.cat.sheetsUrl = limpio;
   guardarDB();
 }
+const registroAbierto = () => !(db.cat && db.cat.registroAbierto === false);
+function toggleRegistro(){ db.cat.registroAbierto = !registroAbierto(); guardarDB(); conservarScroll(route); }
+const registroCard = () => !hayNube() ? '' : `<div class="card"><div class="sec">${ic('user')}Registro de clientes</div>
+  <div class="mov" style="border:0;padding:0"><div class="grow"><b>Permitir que se registren solos</b><small>${registroAbierto() ? 'Los clientes nuevos pueden crear su cuenta en la pantalla de inicio. Tú apruebas cada una.' : 'Cerrado: nadie puede crear cuenta. Tú sigues pudiendo agregar clientes.'}</small></div>
+    <button type="button" class="tg ${registroAbierto() ? 'on' : ''}" role="switch" aria-checked="${registroAbierto() ? 'true' : 'false'}" aria-label="Permitir que los clientes se registren solos" onclick="toggleRegistro()"><i></i></button></div></div>`;
 function vistaAjustes(){
   const demo = db.clientes.some(c => String(c.id).startsWith('demo'));
   const sheetsUrl = (db.cat && db.cat.sheetsUrl) || '';
@@ -2081,6 +2190,7 @@ function vistaAjustes(){
   ${cuentaAdminCard()}
   ${instalarCard()}
   <a class="btn block" href="#/personalizar" style="margin-bottom:14px">${ic('palette','sm')}Editar app: color, brillo y letra</a>
+  ${registroCard()}
   <div class="card"><div class="sec">${ic('note')}Google Sheets (Asistencia)</div>
     <p class="muted" style="margin-bottom:10px">Pega aquí la URL de tu Web App de Google Apps Script para guardar cada asistencia y canje en tu hoja de cálculo.</p>
     <label>URL de Google Apps Script<input type="url" inputmode="url" value="${esc(sheetsUrl)}" placeholder="https://script.google.com/macros/s/.../exec" onchange="guardarSheetsUrl(this.value)"></label></div>
