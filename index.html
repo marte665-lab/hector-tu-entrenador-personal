@@ -261,6 +261,38 @@ textarea.ta.lg{min-height:170px}
 .seg button.on{background:var(--y);color:var(--on);border-color:var(--y)}
 input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--y);box-shadow:none;height:34px}
 .between{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:-4px}
+
+/* ===== DEFINITION GYM X / HECTOR: NUEVA IDENTIDAD VISUAL ===== */
+:root{color-scheme:dark}
+body{background:#050506}
+.card,.hero{border-radius:21px}
+.card{box-shadow:0 8px 26px rgba(0,0,0,.28);border-color:rgba(var(--yr),.22)}
+.btn{border-radius:14px;box-shadow:0 4px 16px rgba(var(--yr),.12)}
+.hero{background:linear-gradient(125deg,#171719 0%,#09090b 72%);border:1px solid rgba(var(--yr),.7);box-shadow:0 0 25px rgba(var(--yr),.13)}
+.logo-login{width:100%;height:auto;min-height:0;margin:0 auto;border:0;border-radius:0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:none;color:var(--y)}
+.dx-mark{display:flex;flex-direction:column;align-items:center;text-align:center;line-height:1}
+.dx-mark .dx-head{font-size:clamp(35px,10vw,48px);font-weight:1000;letter-spacing:.04em;font-style:italic;color:#fff;text-shadow:0 0 18px rgba(var(--yr),.28)}
+.dx-mark .dx-role{font-size:12px;font-weight:950;letter-spacing:.14em;color:var(--y);margin:5px 0 8px}
+.dx-mark .dx-gym{font-size:clamp(25px,7vw,34px);font-weight:1000;letter-spacing:.035em;font-style:italic;color:#f6f6f6}
+.dx-mark .dx-gym span{color:var(--y)}
+.dx-mark .dx-slogan{font-family:Georgia,serif;font-size:12px;font-style:italic;line-height:1.45;color:#d1d1d5;margin-top:9px}
+.dx-welcome{margin:22px auto 20px;text-align:center;padding:18px 12px 12px;border:1px solid rgba(var(--yr),.32);border-radius:23px;background:radial-gradient(ellipse at 50% 0,rgba(var(--yr),.12),transparent 70%),#09090b}
+.dx-welcome .ic{width:42px;height:42px;filter:drop-shadow(0 0 12px rgba(var(--yr),.4));margin-bottom:9px}
+.dx-home-title{font-size:27px;font-weight:950;letter-spacing:-.04em;margin:5px 0}
+.dx-home-title span{color:var(--y)}
+.dx-home-sub{font-size:13px;color:#bcbcc4;margin-bottom:13px}
+.dx-priority{border:1px solid rgba(var(--yr),.45);border-radius:21px;padding:15px;margin:12px 0;background:linear-gradient(125deg,#19191d,#09090b);box-shadow:0 0 22px rgba(var(--yr),.08)}
+.dx-priority .dx-label{display:inline-block;border-radius:20px;background:var(--y);color:var(--on);padding:5px 10px;font-size:10px;font-weight:950;letter-spacing:.04em;margin-bottom:9px}
+.dx-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:13px 0}
+.dx-shortcuts a{min-height:78px;padding:10px 4px;border:1px solid rgba(var(--yr),.24);border-radius:17px;background:linear-gradient(145deg,#1a1a1e,#0b0b0d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;text-align:center;font-size:11px;font-weight:800}
+.dx-shortcuts a .ic{width:23px;height:23px;color:var(--y)}
+.dx-motivation{border:1px solid rgba(var(--yr),.4);border-radius:18px;padding:14px;background:linear-gradient(110deg,rgba(var(--yr),.10),#101012);margin:13px 0}
+.dx-motivation b{font-size:11px;color:var(--y);letter-spacing:.04em}
+.dx-motivation p{font-size:14px;font-weight:850;margin-top:5px}
+.dx-meal-wrap .comida{border-bottom:1px solid var(--line);padding:10px 0}
+.dx-meal-wrap .comida:last-child{border:0}
+@media(min-width:560px){.dx-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
 </style>
 </head>
 <body>
@@ -552,16 +584,22 @@ window.addEventListener('online', () => { if (hayNube() && esAdmin()) programarS
 /* ---------- pantallas de acceso ---------- */
 function pintar(html){ document.body.classList.add('portal'); $('#tabbar').innerHTML = ''; $('#app').innerHTML = html; window.scrollTo(0, 0); }
 function vistaEntrar(){
-  pintar(`<div style="text-align:center;margin:34px 0 22px"><div class="logo-login">${ic('dumb')}</div>
-    <h1 style="font-size:26px;letter-spacing:-.02em;margin-top:14px">${esc(T.negocio)}</h1><p class="muted" style="margin-top:4px">Inicia sesión para continuar</p></div>
+  pintar(`<div class="dx-welcome">
+    <div class="logo-login">
+      ${ic('dumb','lg')}
+      <div class="dx-mark"><div class="dx-head">HÉCTOR</div>
+        <div class="dx-role">TU ENTRENADOR PERSONAL</div>
+        <div class="dx-gym">DEFINITION GYM <span>X</span></div>
+        <div class="dx-slogan">Para lucir bien y estar en forma<br> aquí tenemos la solución</div>
+      </div>
+    </div>
+    <p class="dx-home-sub" style="margin-top:15px">Tu transformación comienza aquí 💪</p>
+  </div>
   <form class="card" onsubmit="entrar(event)">
-    <label>Entrar como
-      <select id="lg_rol" onchange="cambiarRolLogin()"><option value="cliente" selected>Cliente</option><option value="admin">Administrador</option></select></label>
-    <div id="lg_cliente">
-      <label>Usuario o número de WhatsApp<input id="lg_u" autocomplete="username" autocapitalize="none" placeholder="Ej: 8295551234"></label>
-      <label>Código de acceso<input id="lg_c" type="password" autocomplete="current-password" placeholder="Ej: K7M2-9QXP"></label></div>
-    <div id="lg_admin" hidden>
-      <label>Correo<input id="lg_e" type="email" autocomplete="email" autocapitalize="none"></label>
+    <label>Entrar como<select id="lg_rol" onchange="cambiarRolLogin()"><option value="cliente" selected>Cliente</option><option value="admin">Administrador</option></select></label>
+    <div id="lg_cliente"><label>Usuario o número de WhatsApp<input id="lg_u" autocomplete="username" autocapitalize="none" placeholder="Ej: 8295551234"></label>
+      <label>Código de acceso<input id="lg_c" type="password" autocomplete="current-password" placeholder="Tu código de acceso"></label></div>
+    <div id="lg_admin" hidden><label>Correo<input id="lg_e" type="email" autocomplete="email" autocapitalize="none"></label>
       <label>Contraseña<input id="lg_p" type="password" autocomplete="current-password"></label></div>
     <p id="lg_err" role="alert" style="color:var(--bad);font-size:13px;font-weight:600;margin:0 0 12px" hidden></p>
     <button class="btn block" id="lg_btn">${ic('user','sm')}Entrar</button></form>
@@ -1850,35 +1888,50 @@ const colorCard = () => `<div class="card"><div class="sec">${ic('palette')}Colo
 function vistaPortal(id){
   const c = find(id); if (!c) return topbar('Cliente','#/clientes') + vacio('users','Cliente no encontrado.');
   const k = cuenta(c), pl = planDe(c), sem = semana(c), pc = proximoCobro(c);
+  const d = codigoHoy(), ex = ((c.rutina || {})[d] || []).filter(e => e.n);
+  const keyDone = 'definition-x-rutina-'+c.id+'-'+hoy();
+  const done = localStorage.getItem(keyDone) === '1';
+  const mensajeDia = (db.cat && db.cat.mensajesDia && db.cat.mensajesDia[d]) || ({L:'¡Comienza la semana con energía! Hoy es una nueva oportunidad para avanzar.',M:'La constancia se construye con pequeñas decisiones. ¡Sigue!',X:'Mitad de semana: mantén el enfoque en tu salud.',J:'No te rindas. Tu esfuerzo de hoy cuenta.',V:'Termina la semana con orgullo por lo que estás construyendo.',S:'Dedícate tiempo. Tu bienestar también es una prioridad.',D:'Recupérate, hidrátate y prepárate para una nueva semana.'}[d]);
   return `${esCliente() ? '' : `<div class="banner">${ic('eye','sm')}<span>Así lo verá ${esc(c.nombre.split(' ')[0])}. <a href="#/cliente/${c.id}" style="text-decoration:underline">Volver a la ficha</a></span></div>`}
-  <div class="hero"><small>${esc(T.negocio)}</small><h1>Hola, ${esc(c.nombre.split(' ')[0])}</h1>
-    <div style="position:relative;z-index:1;font-weight:700">${ic('target','sm')} ${META[c.meta] || ''}</div>
-    ${pl.auto ? `<div style="position:relative;z-index:1;margin-top:12px;font-size:13px;font-weight:700">Semana ${Math.min(sem,12)} de 12</div><div class="bar" style="background:rgba(0,0,0,.18)"><i style="width:${Math.min(100,sem/12*100)}%;background:var(--on)"></i></div>` : ''}</div>
-
-  <div class="card"><div class="saldo"><div><div class="muted">${k.saldo > 0 ? 'Saldo pendiente' : 'Tu cuenta'}</div>
-    <div class="big ${k.saldo > 0 ? 'bad' : 'ok'}">${k.saldo > 0 ? money(k.saldo) : 'Al día'}</div></div>
-    <div style="text-align:right"><div class="muted">Próximo cobro</div><b>${pc ? fdate(pc) : '—'}</b></div></div></div>
-
+  <div class="dx-home-title">¡Hola, <span>${esc(c.nombre.split(' ')[0])}!</span> 💪</div>
+  <div class="dx-home-sub">Tu bienestar es una inversión. Vamos por tus objetivos.</div>
+  <div class="dx-priority"><span class="dx-label">TU RUTINA DE HOY · ${nombreDia(d).toUpperCase()}</span>
+    ${ex.length ? ex.map(e => `<div class="ej"><div class="fila"><b>${esc(e.n)}</b>${e.s ? `<span class="chip y">${esc(e.s)}</span>` : ''}</div>${e.x ? `<div class="muted" style="margin-top:4px">${esc(e.x)}</div>` : ''}${urlOk(e.v) ? `<a class="video" href="${esc(e.v)}" target="_blank" rel="noopener noreferrer">${ic('eye','sm')}Ver video</a>` : ''}</div>`).join('') : `<p class="muted">${tieneRutina(c,d) ? 'Tu entrenador aún no ha cargado ejercicios para hoy.' : 'Hoy no tienes ejercicios asignados. Consulta tu planificación.'}</p>`}
+    <button type="button" class="btn block ${done?'ghost':''}" onclick="marcarRutinaCompletada('${c.id}')">${done ? '✓ Rutina completada' : 'Marcar rutina como completada'}</button>
+    <p id="dx_done_msg" class="muted" style="text-align:center;margin-top:7px">${done ? '¡Excelente trabajo! Sigue cuidando de ti.' : 'Cuando termines tu entrenamiento, márcalo aquí.'}</p>
+  </div>
+  <div class="dx-priority dx-meal-wrap"><span class="dx-label">TUS COMIDAS DE HOY</span>
+    ${diaPortalCard(c)}
+  </div>
+  <div class="card"><div class="saldo"><div><div class="muted">Estado de tu plan</div><div class="big ${k.saldo > 0 ? 'bad' : 'ok'}">${k.saldo > 0 ? money(k.saldo) : 'Al día'}</div></div>
+    <div style="text-align:right"><div class="muted">Próximo cobro</div><b>${pc ? fdate(pc) : '—'}</b></div></div>
+    ${pl.auto ? `<div class="muted" style="margin-top:9px">Semana ${Math.min(sem,12)} de 12</div><div class="bar"><i style="width:${Math.min(100,sem/12*100)}%"></i></div>` : ''}</div>
+  <div class="dx-shortcuts">
+    <a href="#/portal/${c.id}">${ic('dumb')}Mi plan</a>
+    <a href="#/avisos">${ic('users')}Referidos</a>
+    <a href="#/portal/${c.id}">${ic('cal')}Asistencia</a>
+    <a href="#/portal/${c.id}">${ic('chart')}Progreso</a>
+    <a href="#/portal/${c.id}">${ic('wallet')}Pagos</a>
+    <a href="#/avisos">${ic('bell')}Avisos</a>
+  </div>
+  <div class="dx-motivation"><b>★ MENSAJE DEL ENTRENADOR · ${nombreDia(d).toUpperCase()}</b><p>${esc(mensajeDia)}</p></div>
   ${asistenciaCard(c, false)}
-
   ${avisosPortal(c, k, pc)}
-
-  ${diaPortalCard(c)}
-
-  <div class="card"><div class="sec">${ic('dumb')}Tu plan</div>
+  <div class="card"><div class="sec">${ic('dumb')}Tu plan de entrenamiento</div>
     <div class="info">${ic('clip')}<div><small>Plan</small><b>${esc(pl.nombre)}</b></div></div>
-    <div class="info">${ic('cal')}<div><small>Días y hora</small><div class="chips" style="margin-top:4px">${c.dias.map(d => `<span class="chip y">${(DIAS.find(x => x[0] === d) || [d,d])[1]}</span>`).join('') || '—'}${c.hora ? `<span class="chip">${esc(c.hora)}</span>` : ''}</div></div></div>
+    <div class="info">${ic('cal')}<div><small>Días y hora</small><div class="chips" style="margin-top:4px">${c.dias.map(x => `<span class="chip y">${(DIAS.find(y => y[0] === x) || [x,x])[1]}</span>`).join('') || '—'}${c.hora ? `<span class="chip">${esc(c.hora)}</span>` : ''}</div></div></div>
     ${c.notaPlan ? `<div class="info">${ic('note')}<div><small>Notas de tu entrenador</small>${esc(c.notaPlan)}</div></div>` : ''}</div>
-
-  <div class="card"><div class="sec">${ic('leaf')}Tu dieta</div>
-    <b>${esc(dietaDe(c).nombre)}</b>${c.notaDieta ? `<p class="muted" style="margin-top:6px">${esc(c.notaDieta)}</p>` : ''}</div>
-
   <div class="card"><div class="sec">${ic('chart')}Tu progreso</div>${grafica(c.medidas)}${cambioPeso(c.medidas)}${medidasPortal(c)}</div>
   <div class="card"><div class="sec">${ic('wallet')}Tus pagos</div>${movs(c, false)}</div>
   ${colorCard()}
   ${esCliente() ? cuentaCliente() : ''}`;
 }
-
+function marcarRutinaCompletada(id){
+  const key='definition-x-rutina-'+id+'-'+hoy();
+  localStorage.setItem(key,'1');
+  const b=document.querySelector('.dx-priority .btn'); if(b){b.textContent='✓ Rutina completada';b.classList.add('ghost');}
+  const m=document.getElementById('dx_done_msg'); if(m)m.textContent='¡Excelente trabajo! Sigue cuidando de ti.';
+}
 /* ================= rutina y alimentación por día ================= */
 const COMIDAS = [['desayuno','Desayuno'],['almuerzo','Almuerzo'],['merienda','Merienda'],['cena','Cena']];
 const codigoHoy = () => ['D','L','M','X','J','V','S'][new Date().getDay()];
