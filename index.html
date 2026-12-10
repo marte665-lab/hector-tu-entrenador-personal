@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0b">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://ewlddjwdusbdbdqduqzu.supabase.co https://script.google.com https://script.googleusercontent.com; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://ewlddjwdusbdbdqduqzu.supabase.co https://script.google.com https://script.googleusercontent.com; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Gestión de clientes de entrenamiento personal">
 <link rel="manifest" href="manifest.webmanifest">
@@ -293,6 +293,141 @@ body{background:#050506}
 .dx-meal-wrap .comida:last-child{border:0}
 @media(min-width:560px){.dx-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr))}}
 
+
+/* ===== Definition X: interfaz premium inspirada en la referencia ===== */
+body.portal{background:radial-gradient(ellipse at 50% -12%,rgba(var(--yr),.16),transparent 48%),#050506;padding-bottom:112px}
+body.portal #app{max-width:470px;padding: max(14px,env(safe-area-inset-top)) 13px 20px}
+body.portal .dx-home-title{font-size:27px;font-weight:900;letter-spacing:-.8px;margin:5px 0 0;color:#fff}
+body.portal .dx-home-title span{color:var(--y);text-shadow:0 0 14px rgba(var(--yr),.38)}
+body.portal .dx-home-sub{font-size:13px;color:#d0d0d5;margin:0 0 13px}
+body.portal .dx-priority{position:relative;overflow:hidden;border-radius:19px;padding:13px;margin:10px 0;background:radial-gradient(ellipse at 90% 45%,rgba(var(--yr),.25),transparent 48%),linear-gradient(115deg,#1a1a1d 0%,#09090b 76%);border:1px solid rgba(var(--yr),.62);box-shadow:0 0 18px rgba(var(--yr),.12),inset 0 0 16px rgba(255,255,255,.025)}
+body.portal .dx-priority:first-of-type:after{content:'🏋️‍♀️';position:absolute;right:10px;top:42px;font-size:76px;opacity:.38;filter:drop-shadow(0 0 12px var(--y));pointer-events:none}
+body.portal .dx-priority:first-of-type>*{position:relative;z-index:1}
+body.portal .dx-priority .dx-label{display:inline-block;background:var(--y);color:var(--on);border-radius:7px;padding:5px 9px;font-size:10px;font-weight:950;letter-spacing:.035em;margin-bottom:8px}
+body.portal .dx-priority .ej{max-width:76%;padding:7px 0;background:transparent;border:0}
+body.portal .dx-priority .ej b{font-size:14px}
+body.portal .dx-priority .btn{width:auto;min-width:130px;padding:9px 13px;margin-top:8px;border-radius:12px;font-size:13px}
+body.portal .dx-meal-wrap{padding:12px 13px 12px 14px;padding-right:72px;min-height:76px}
+body.portal .dx-meal-wrap:after{content:'🥗';position:absolute;right:13px;top:22px;font-size:39px;opacity:1;filter:drop-shadow(0 2px 8px rgba(0,0,0,.5))}
+body.portal .dx-meal-wrap .dx-label{display:block;color:var(--y);margin:0 0 5px}
+body.portal .dx-meal-wrap .comida{padding:4px 0;border-top:1px solid rgba(255,255,255,.08)}
+body.portal .dx-meal-wrap .comida small{font-size:10px}
+body.portal .dx-meal-wrap .comida div{font-size:11px}
+body.portal #app>.card{border-radius:17px;background:linear-gradient(145deg,#19191c,#0c0c0e);border-color:#29292f;box-shadow:0 5px 16px rgba(0,0,0,.24);padding:13px;margin:10px 0}
+body.portal .saldo .big{font-size:21px}
+body.portal .dx-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+body.portal .dx-shortcuts a{min-height:69px;padding:8px 3px;border:1px solid rgba(var(--yr),.24);border-radius:15px;background:linear-gradient(145deg,#1c1c20,#0b0b0d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:10px;font-weight:800;box-shadow:0 4px 13px rgba(0,0,0,.28)}
+body.portal .dx-shortcuts a .ic{width:23px;height:23px;color:var(--y);filter:drop-shadow(0 0 5px rgba(var(--yr),.5))}
+body.portal .dx-motivation{position:relative;padding:11px 13px 11px 47px;border:1px solid rgba(var(--yr),.42);border-radius:16px;background:linear-gradient(110deg,rgba(var(--yr),.15),#101012 75%);box-shadow:0 0 14px rgba(var(--yr),.08);margin:11px 0}
+body.portal .dx-motivation:before{content:'🏆';position:absolute;left:12px;top:14px;font-size:25px}
+body.portal .dx-motivation b{font-size:10px;color:var(--y)}
+body.portal .dx-motivation p{font-size:13px;line-height:1.35;margin:4px 0 0;font-weight:750}
+body.portal .dx-colors{padding:13px;text-align:center}
+body.portal .dx-colors .sec{justify-content:center}
+body.portal .dx-swatches{display:flex;justify-content:space-around;gap:8px;margin-top:10px}
+body.portal .dx-swatch{min-width:48px;border:0;background:transparent;color:#eee;display:flex;flex-direction:column;align-items:center;gap:7px;font:inherit;font-size:10px;cursor:pointer;padding:5px}
+body.portal .dx-swatch i{width:29px;height:29px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 0 13px currentColor}
+body.portal .dx-swatch.on i{outline:2px solid white;outline-offset:3px;transform:scale(1.08)}
+.dx-bottom-nav{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(9px + env(safe-area-inset-bottom));width:calc(100% - 24px);max-width:444px;display:flex;align-items:center;justify-content:space-around;padding:7px 5px 6px;border-radius:25px;border:1px solid #303036;background:rgba(12,12,14,.94);backdrop-filter:blur(16px);box-shadow:0 8px 30px rgba(0,0,0,.55)}
+.dx-bottom-nav a{flex:1;min-width:0;min-height:43px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#c9c9cf;font-size:9px;font-weight:700}
+.dx-bottom-nav a .ic{width:19px;height:19px}
+.dx-bottom-nav a.active{color:var(--y);filter:drop-shadow(0 0 6px rgba(var(--yr),.4))}
+.dx-bottom-nav a.center{flex:0 0 46px;width:42px;height:42px;border-radius:50%;background:var(--y);color:var(--on);box-shadow:0 0 15px rgba(var(--yr),.5)}
+.dx-bottom-nav a.center .ic{width:24px;height:24px}
+body.portal .dx-bottom-nav a:not(.center){color:#c9c9cf !important;opacity:1}
+body.portal .dx-bottom-nav a:not(.center) .ic{color:currentColor !important;stroke:currentColor}
+body.portal .dx-bottom-nav a:not(.center) span{color:inherit !important}
+body.portal .dx-bottom-nav a.active:not(.center){color:var(--y) !important}
+body.portal .wa{bottom:calc(76px + env(safe-area-inset-bottom));width:47px;height:47px}
+@media(min-width:560px){body.portal #app{padding-left:18px;padding-right:18px}.dx-bottom-nav{bottom:14px}}
+
+
+/* ===== Rediseño integral Héctor · Definition GYM X ===== */
+:root{--r:19px}
+body.portal{background:radial-gradient(ellipse at 50% -8%,rgba(var(--yr),.13),transparent 42%),#050506;color:#f8f8fa;padding-bottom:105px}
+body.portal #app{max-width:470px;padding:12px 13px 30px}
+.dx-app-header{display:flex;align-items:center;justify-content:space-between;margin:2px 2px 18px}
+.dx-brand-mini{display:flex;align-items:center;gap:9px}.dx-brand-mark{width:34px;height:34px;border-radius:12px;display:grid;place-items:center;background:var(--y);color:var(--on);font-weight:1000;font-size:21px;box-shadow:0 0 16px rgba(var(--yr),.35)}
+.dx-brand-mini b{display:block;font-size:12px;letter-spacing:.12em}.dx-brand-mini small{display:block;color:var(--y);font-size:8px;font-weight:900;letter-spacing:.1em;margin-top:2px}
+.dx-head-actions{display:flex;align-items:center;gap:10px}.dx-head-actions>a:first-child{width:37px;height:37px;border:1px solid #303036;background:#151518;border-radius:50%;display:grid;place-items:center}.dx-avatar{width:37px;height:37px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--y);background:#29292e;font-size:12px;font-weight:900;color:#fff}
+.dx-greeting{margin:0 2px 15px}.dx-eyebrow,.dx-kicker{font-size:9px;font-weight:950;letter-spacing:.1em;color:var(--y)}.dx-greeting h1{font-size:27px;line-height:1.1;font-weight:950;letter-spacing:-.045em;margin:5px 0}.dx-greeting h1 span{color:var(--y)}.dx-greeting p{font-size:12px;color:#bdbdc5}
+.dx-workout-card{min-height:150px;position:relative;overflow:hidden;border:1px solid rgba(var(--yr),.65);border-radius:20px;background:radial-gradient(ellipse at 82% 48%,rgba(var(--yr),.26),transparent 48%),linear-gradient(120deg,#242326,#09090b 78%);box-shadow:0 0 20px rgba(var(--yr),.12);padding:14px;margin-bottom:10px}.dx-workout-copy{position:relative;z-index:2;max-width:74%}.dx-workout-card h2{font-size:19px;line-height:1.1;margin:9px 0 5px;font-weight:950}.dx-workout-card p{font-size:11px;color:#e0e0e4}.dx-workout-card .dx-reps{font-size:10px;color:#aaaab3;margin-top:3px}.dx-workout-art{position:absolute;right:3px;bottom:-12px;width:39%;height:100%;display:grid;place-items:center}.dx-workout-art span{font-size:92px;filter:drop-shadow(0 0 15px rgba(var(--yr),.35));transform:rotate(-8deg)}
+.dx-primary-btn{display:inline-flex;align-items:center;gap:6px;margin-top:10px;padding:8px 12px;border-radius:11px;background:var(--y);color:var(--on);font-size:11px;font-weight:950;box-shadow:0 4px 15px rgba(var(--yr),.24)}
+.dx-meal-card{position:relative;display:flex;align-items:center;gap:11px;min-height:75px;overflow:hidden;border:1px solid #303036;border-radius:17px;padding:11px 13px;margin-bottom:9px;background:linear-gradient(120deg,#1b1b1f,#0c0c0e)}.dx-meal-icon{width:35px;height:35px;display:grid;place-items:center;color:var(--y);flex:none}.dx-meal-copy{min-width:0;flex:1}.dx-meal-copy .dx-kicker{display:block;margin-bottom:4px}.dx-meal-copy b{display:block;font-size:12px}.dx-meal-copy small{display:block;font-size:9px;color:#b7b7bf;margin-top:4px}.dx-meal-art{font-size:35px;filter:drop-shadow(0 2px 7px #000)}.dx-card-hit{position:absolute;inset:0}
+.dx-status-card{display:flex;align-items:center;gap:9px;border:1px solid #303036;border-radius:16px;padding:10px;background:linear-gradient(110deg,#171719,#0c0c0e);margin-bottom:10px}.dx-status-icon{width:31px;height:31px;flex:none;border-radius:50%;display:grid;place-items:center;background:#69e900;color:#081000}.dx-status-copy{flex:1;min-width:0}.dx-status-copy b{display:block;font-size:11px}.dx-status-copy small{display:block;color:#bcbcc4;font-size:9px;margin-top:3px}.dx-outline-btn{display:flex;align-items:center;gap:2px;border:1px solid rgba(var(--yr),.6);color:var(--y);border-radius:10px;padding:7px 8px;font-size:9px;font-weight:900;white-space:nowrap}
+.dx-shortcuts-v2{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}.dx-shortcuts-v2 a{min-height:69px;border:1px solid #29292f;border-radius:15px;background:linear-gradient(145deg,#1b1b1f,#0b0b0d);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:0 4px 13px rgba(0,0,0,.3)}.dx-shortcuts-v2 .ic{width:22px;height:22px;color:var(--y);filter:drop-shadow(0 0 5px rgba(var(--yr),.45))}.dx-shortcuts-v2 b{font-size:10px}.dx-shortcuts-v2 small{font-size:8px;color:#aaaab3}
+.dx-coach-message{display:flex;align-items:center;gap:10px;border:1px solid rgba(var(--yr),.48);border-radius:16px;padding:11px;background:linear-gradient(110deg,rgba(var(--yr),.13),#111113 75%);margin:10px 0 13px}.dx-trophy{color:var(--y);filter:drop-shadow(0 0 7px rgba(var(--yr),.4))}.dx-coach-message>div:nth-child(2){flex:1}.dx-coach-message b{display:block;font-size:9px;color:var(--y)}.dx-coach-message p{font-size:11px;font-weight:800;margin-top:3px}.dx-message-arrow{color:var(--y)}
+.dx-section-card{border:1px solid #29292f;border-radius:18px;background:linear-gradient(145deg,#17171b,#0b0b0d);padding:13px;margin:10px 0}.dx-section-heading{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.dx-section-heading h3{font-size:15px;margin-top:3px}.dx-section-heading>a{font-size:11px;color:var(--y);font-weight:800}.dx-day-tag{padding:5px 9px;border-radius:9px;background:rgba(var(--yr),.14);color:var(--y);font-size:10px;font-weight:900}.dx-exercise-row,.dx-food-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #28282d}.dx-exercise-row:last-of-type,.dx-food-row:last-of-type{border:0}.dx-exercise-icon{width:34px;height:34px;border-radius:11px;background:rgba(var(--yr),.12);color:var(--y);display:grid;place-items:center}.dx-exercise-row b{font-size:12px}.dx-exercise-row small,.dx-food-row small{display:block;color:#a8a8b0;font-size:10px;margin-top:3px}.dx-food-row>span{color:var(--y)}.dx-food-row p{font-size:11px;white-space:pre-line;margin-top:3px}.dx-complete-btn{width:100%;margin-top:12px;border:0;border-radius:12px;background:var(--y);color:var(--on);font-weight:950;padding:12px;font-size:12px}.dx-complete-btn.is-done{background:rgba(61,220,132,.15);color:#65e99a;border:1px solid rgba(61,220,132,.4)}.dx-done-note{text-align:center;margin-top:7px;font-size:10px}
+.dx-payment-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:8px 0 12px}.dx-payment-summary>div{background:#202025;border-radius:12px;padding:9px;min-width:0}.dx-payment-summary small{display:block;font-size:9px;color:#aaaab3}.dx-payment-summary b{display:block;font-size:11px;margin-top:4px;overflow-wrap:anywhere}
+.dx-bottom-nav{width:calc(100% - 22px);max-width:448px;bottom:calc(7px + env(safe-area-inset-bottom));border:1px solid #333339;background:rgba(10,10,12,.96);box-shadow:0 7px 28px rgba(0,0,0,.65);padding:6px 4px}.dx-bottom-nav a{font-size:9px;min-height:42px}.dx-bottom-nav a.center{width:43px;height:43px;flex:0 0 43px}.dx-bottom-nav a.center .ic{width:24px;height:24px}
+body.portal .card{border-radius:16px;background:linear-gradient(145deg,#17171b,#0b0b0d);border-color:#29292f}
+body.portal .dx-colors{border-color:rgba(var(--yr),.5)}
+@media(min-width:560px){body.portal #app{padding-left:18px;padding-right:18px}}
+
+
+/* Refuerzo de bordes y brillo neón: mayor contraste en todas las tarjetas */
+.card,.tile,.item,.back{
+  border:2px solid rgba(var(--yr),.72) !important;
+  box-shadow:0 0 0 1px rgba(var(--yr),.10),0 0 16px rgba(var(--yr),.13),inset 0 0 12px rgba(var(--yr),.035);
+}
+.card{border-radius:22px}
+.tile{border-radius:21px;box-shadow:0 0 0 1px rgba(var(--yr),.12),0 0 18px rgba(var(--yr),.16),inset 0 0 14px rgba(var(--yr),.04)}
+.item,.back{border-color:rgba(var(--yr),.62) !important}
+input,select,textarea,.dia span,.chip{
+  border:1.7px solid rgba(var(--yr),.48) !important;
+}
+.btn.ghost{border:2px solid rgba(var(--yr),.78) !important;box-shadow:0 0 12px rgba(var(--yr),.16)}
+.card:focus-within,.tile:focus-visible,.item:focus-within{outline:2px solid rgba(var(--yr),.9);outline-offset:2px}
+
+
+/* ===== Dashboard moderno del administrador ===== */
+.dx-admin-header{display:flex;align-items:center;justify-content:space-between;margin:2px 0 20px;padding:4px 2px}
+.dx-admin-profile{width:44px;height:44px;border-radius:15px;display:grid;place-items:center;color:var(--y);background:var(--card);border:2px solid var(--y);box-shadow:0 0 13px rgba(var(--yr),.25)}
+.dx-admin-welcome{position:relative;overflow:hidden;padding:20px;border-radius:24px;background:linear-gradient(145deg,#1c1b18,#101013 72%);border:2px solid var(--y);box-shadow:0 0 0 1px rgba(var(--yr),.18),0 0 22px rgba(var(--yr),.16);margin-bottom:15px}
+.dx-admin-welcome:after{content:'DX';position:absolute;right:8px;top:12px;font-size:76px;font-weight:1000;letter-spacing:-9px;color:rgba(var(--yr),.07);pointer-events:none}
+.dx-admin-welcome h1{font-size:27px;letter-spacing:-.8px;margin:7px 0}.dx-admin-welcome p{color:#b8b8c0;font-size:13px;max-width:280px}.dx-admin-edit{display:inline-flex;align-items:center;gap:7px;margin-top:15px;padding:9px 12px;border:1.5px solid rgba(var(--yr),.75);border-radius:12px;color:var(--y);font-size:12px;font-weight:800;background:rgba(var(--yr),.08)}
+.dx-admin-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:16px}.dx-admin-metric{min-width:0;padding:13px 10px;border-radius:18px;background:linear-gradient(155deg,#1b1b20,#111114);border:2px solid var(--line);box-shadow:inset 0 0 14px rgba(255,255,255,.018)}.dx-admin-metric>span{display:grid;place-items:center;width:31px;height:31px;border-radius:10px;margin-bottom:9px;background:rgba(var(--yr),.14);color:var(--y)}.dx-admin-metric b{display:block;font-size:clamp(15px,4vw,20px);overflow-wrap:anywhere;letter-spacing:-.5px}.dx-admin-metric small,.dx-admin-metric em{display:block;font-size:10px;color:#c5c5cc;margin-top:4px;font-style:normal}.dx-admin-metric em{color:var(--muted);font-size:9px}.dx-admin-metric.gold{border-color:var(--y);box-shadow:0 0 13px rgba(var(--yr),.13)}.dx-admin-metric.green{border-color:#35d98b;box-shadow:0 0 13px rgba(53,217,139,.12)}.dx-admin-metric.green>span{color:#35d98b;background:rgba(53,217,139,.13)}.dx-admin-metric.pink{border-color:#ff648e;box-shadow:0 0 13px rgba(255,100,142,.12)}.dx-admin-metric.pink>span{color:#ff648e;background:rgba(255,100,142,.13)}
+.dx-admin-section{padding:17px 14px;margin:0 0 15px;border-radius:23px;background:linear-gradient(145deg,#19191e,#111114);border:2px solid rgba(var(--yr),.65);box-shadow:0 0 17px rgba(var(--yr),.09)}.dx-admin-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px}.dx-admin-section-head h2{font-size:19px;margin-top:3px}.dx-admin-section-head>a{display:flex;align-items:center;gap:3px;color:var(--y);font-size:11px;font-weight:800;white-space:nowrap}.dx-admin-count{font-size:10px;color:var(--y);padding:6px 9px;border:1px solid rgba(var(--yr),.5);border-radius:99px;background:rgba(var(--yr),.08)}
+.dx-admin-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dx-admin-tool{position:relative;min-height:116px;padding:13px;border-radius:18px;background:#111115;border:1.8px solid rgba(var(--yr),.65);display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:5px;box-shadow:inset 0 0 15px rgba(var(--yr),.035),0 0 10px rgba(var(--yr),.07);transition:transform .15s,border-color .15s}.dx-admin-tool:active{transform:scale(.97)}.dx-admin-tool>span{width:37px;height:37px;border-radius:12px;display:grid;place-items:center;background:rgba(var(--yr),.14);color:var(--y);margin-bottom:4px}.dx-admin-tool b{font-size:13px}.dx-admin-tool small{font-size:10px;color:var(--muted)}.dx-admin-tool>i{position:absolute;right:11px;top:15px;color:var(--y)}.dx-admin-tool.tool-1{border-color:#35d98b}.dx-admin-tool.tool-1>span{color:#35d98b;background:rgba(53,217,139,.14)}.dx-admin-tool.tool-2{border-color:#ff648e}.dx-admin-tool.tool-2>span{color:#ff648e;background:rgba(255,100,142,.14)}.dx-admin-tool.tool-3{border-color:#55a8ff}.dx-admin-tool.tool-3>span{color:#55a8ff;background:rgba(85,168,255,.14)}.dx-admin-tool.tool-4{border-color:#b58aff}.dx-admin-tool.tool-4>span{color:#b58aff;background:rgba(181,138,255,.14)}
+.dx-admin-row{display:flex;align-items:center;gap:11px;padding:11px 2px;border-bottom:1px solid #303039}.dx-admin-row:last-child{border-bottom:0;padding-bottom:2px}.dx-admin-row-icon,.dx-admin-row-avatar{width:40px;height:40px;flex:none;border-radius:13px;display:grid;place-items:center;background:rgba(var(--yr),.13);color:var(--y);font-weight:900}.dx-admin-row .grow{flex:1;min-width:0}.dx-admin-row b{display:block;font-size:13px}.dx-admin-row small{display:block;color:var(--muted);font-size:10px;margin-top:3px}.dx-admin-row strong{font-size:12px;color:var(--y)}.dx-admin-row .dx-admin-debt{color:#ff7186}
+.dx-admin-list{padding-bottom:12px}.dx-admin-welcome,.dx-admin-section,.dx-admin-metric,.dx-admin-tool{transition:box-shadow .2s,border-color .2s}
+@media(max-width:370px){.dx-admin-metrics{gap:6px}.dx-admin-metric{padding:10px 7px}.dx-admin-tools{gap:8px}.dx-admin-tool{padding:11px;min-height:108px}}
+
+
+/* Guía de inicio para clientes */
+.dx-guide-overlay{position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,.82);backdrop-filter:blur(8px);display:flex;align-items:center;justify-content:center;padding:18px}
+.dx-guide-box{width:min(100%,430px);max-height:88vh;overflow:auto;background:linear-gradient(150deg,#202024,#09090b);border:2px solid var(--y);border-radius:23px;padding:20px;box-shadow:0 0 28px rgba(var(--yr),.28),0 18px 60px #000}
+.dx-guide-box h2{font-size:23px;margin:5px 0 6px;color:#fff}.dx-guide-box>p{color:#d0d0d6;font-size:13px;margin:0 0 15px}
+.dx-guide-step{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid rgba(255,255,255,.1)}
+.dx-guide-num{flex:0 0 31px;height:31px;border-radius:10px;display:grid;place-items:center;background:var(--y);color:var(--on);font-weight:950}
+.dx-guide-step b{display:block;color:#fff;font-size:13px}.dx-guide-step small{display:block;color:#c7c7ce;font-size:12px;line-height:1.4;margin-top:3px}
+.dx-guide-actions{display:flex;gap:9px;margin-top:15px}.dx-guide-actions button{flex:1;min-height:46px}
+.dx-guide-link{display:block;text-align:center;color:var(--y);font-size:12px;font-weight:800;margin-top:12px}
+
+
+/* ===== Biblioteca de ejercicios Definition GYM X ===== */
+.dx-lib-hero{padding:18px;border:1.5px solid var(--y);border-radius:22px;background:linear-gradient(145deg,#202018,#111114);margin-bottom:14px}.dx-lib-hero h2{font-size:21px;margin:5px 0}.dx-lib-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.dx-lib-card{background:#17171c;border:1px solid var(--line);border-radius:17px;overflow:hidden}.dx-lib-card .media{height:120px;background:#0e0e11;display:grid;place-items:center;color:var(--y);font-size:38px;overflow:hidden}.dx-lib-card .media img{width:100%;height:100%;object-fit:cover}.dx-lib-card .body{padding:11px}.dx-lib-card b{display:block;font-size:13px;margin-bottom:4px}.dx-lib-card small{color:var(--muted);font-size:10px}.dx-lib-tags{display:flex;gap:5px;flex-wrap:wrap;margin:7px 0}.dx-lib-tags span{font-size:9px;border:1px solid rgba(var(--yr),.4);color:var(--y);border-radius:99px;padding:3px 7px}.dx-lib-actions{display:flex;gap:6px;margin-top:8px}.dx-lib-actions>*{flex:1}.dx-lib-detail-media{width:100%;max-height:310px;object-fit:contain;background:#0b0b0d;border-radius:17px;border:1px solid var(--line);margin-bottom:13px}.dx-lib-step{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.dx-lib-step:last-child{border:0}.dx-lib-empty{padding:22px;text-align:center;border:1px dashed #444;border-radius:16px;color:var(--muted)}
+
+</style>
+
+<style id="dx-client-visibility-fixes">
+/* Correcciones de visibilidad y navegación del portal cliente */
+body.portal{padding-bottom:calc(124px + env(safe-area-inset-bottom)) !important}
+body.portal #app{padding-bottom:calc(130px + env(safe-area-inset-bottom)) !important;overflow:visible}
+body.portal .dx-primary-btn,body.portal .dx-outline-btn,body.portal .dx-complete-btn{position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;visibility:visible;opacity:1;min-height:44px;text-decoration:none;line-height:1.25}
+body.portal .dx-complete-btn{display:flex;width:100%;border:2px solid var(--y);box-shadow:0 0 13px rgba(var(--yr),.24);cursor:pointer}
+body.portal .dx-shortcuts-v2{grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+body.portal .dx-shortcuts-v2 a{min-width:0;min-height:84px;padding:10px 5px;color:#fff !important;text-decoration:none;visibility:visible;opacity:1;border:2px solid rgba(var(--yr),.78);overflow-wrap:anywhere}
+body.portal .dx-shortcuts-v2 a b{display:block;color:#fff;font-size:11px;line-height:1.2}
+body.portal .dx-shortcuts-v2 a small{display:block;color:#d0d0d6;font-size:9px;line-height:1.2}
+body.portal .dx-outline-btn{flex:none;color:var(--y) !important;border:2px solid rgba(var(--yr),.9);font-size:10px;padding:7px 9px}
+body.portal .dx-bottom-nav{z-index:999;min-height:58px;padding-bottom:max(7px,env(safe-area-inset-bottom));border:2px solid rgba(var(--yr),.82);box-shadow:0 0 0 1px rgba(var(--yr),.12),0 0 18px rgba(var(--yr),.2),0 8px 28px rgba(0,0,0,.7)}
+body.portal .dx-bottom-nav a{min-width:44px;min-height:46px;color:#f0f0f4 !important;text-decoration:none}
+body.portal .dx-bottom-nav a.active{color:var(--y) !important}
+body.portal .dx-bottom-nav a.center{color:var(--on) !important}
+body.portal .dx-bottom-nav a span{display:block;white-space:nowrap;font-size:9px}
+body.portal a:focus-visible,body.portal button:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@media(max-width:360px){body.portal .dx-shortcuts-v2{gap:6px}body.portal .dx-shortcuts-v2 a{min-height:78px;padding:8px 3px}body.portal .dx-shortcuts-v2 b{font-size:10px}body.portal .dx-outline-btn{font-size:9px;padding:6px}}
 </style>
 </head>
 <body>
@@ -508,6 +643,7 @@ async function cargarCliente(){
   clienteInfo = {id:j.id, consentimiento:!!j.consentimiento, pendiente:!!(j.cliente && j.cliente.pendiente)};
   db = {clientes:[j.cliente], cat:j.catalogo || CAT0()};
   asegurarAvisos();
+  asegurarBiblioteca();
 }
 async function cargarAccesos(){
   const [a, c] = await Promise.all([
@@ -526,7 +662,9 @@ async function sincronizarAdmin(){
     db = {clientes:cl.map(r => r.data), cat:(cat[0] && cat[0].data) || CAT0()};
     snap = {}; db.clientes.forEach(c => snap[c.id] = JSON.stringify(c)); catSnap = JSON.stringify(db.cat);
     try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
-    if (asegurarAvisos()) guardarDB();
+    const avisosChanged=asegurarAvisos();
+    const bibliotecaChanged=asegurarBiblioteca();
+    if (avisosChanged || bibliotecaChanged) guardarDB();
   }
   await cargarAccesos();
   tSol = Date.now();
@@ -1044,7 +1182,42 @@ function imprimirQRCliente(id){
   const w = window.open('', '_blank');
   if (!w){ alert('Permite las ventanas emergentes para imprimir el código QR.'); return; }
   w.document.write(`<!doctype html><html lang="es"><head><meta charset="utf-8"><title>QR - ${esc(c.nombre)}</title>
-    <style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#fff;font-family:sans-serif}img{max-width:340px;width:90%;height:auto}@media print{body{min-height:auto;padding-top:24px}}</style>
+    <style>body{margin:0;display:grid;place-items:center;min-height:100vh;background:#fff;font-family:sans-serif}img{max-width:340px;width:90%;height:auto}@media print{body{min-height:auto;padding-top:24px}}
+/* ===== Pantalla de cliente: formato Definition X ===== */
+.dx-home-title{font-size:clamp(25px,6vw,30px);font-weight:950;letter-spacing:-.045em;margin:7px 0 1px}
+.dx-home-sub{font-size:13px;color:#c7c7ce;margin:0 0 13px}
+.dx-priority{position:relative;overflow:hidden;border-radius:20px;padding:14px;margin:10px 0;background:radial-gradient(ellipse at 88% 40%,rgba(var(--yr),.22),transparent 42%),linear-gradient(130deg,#19191d,#080809 80%);border:1px solid rgba(var(--yr),.65);box-shadow:0 0 18px rgba(var(--yr),.13),inset 0 0 20px rgba(255,255,255,.025)}
+.dx-priority:first-of-type:after{content:"🏋️";position:absolute;right:12px;top:47px;font-size:72px;opacity:.15;filter:drop-shadow(0 0 12px var(--y));pointer-events:none}
+.dx-priority:first-of-type>*{position:relative;z-index:1}
+.dx-priority .dx-label{background:var(--y);color:var(--on);border-radius:9px;padding:5px 9px;font-size:10px;font-weight:950;letter-spacing:.04em}
+.dx-priority .ej{max-width:78%;padding:7px 0;border:0;background:transparent}
+.dx-priority .ej b{font-size:15px}
+.dx-priority .btn{width:auto;min-width:150px;padding:9px 15px;margin-top:8px;border-radius:12px}
+.dx-meal-wrap{padding:13px 14px}
+.dx-meal-wrap .dx-label{display:block;color:var(--y);margin-bottom:7px}
+.dx-meal-wrap .comida{padding:7px 0;border-top:1px solid rgba(255,255,255,.08)}
+.dx-meal-wrap .comida small{font-size:10px}
+.dx-meal-wrap .comida div{font-size:12px}
+.dx-meal-wrap:after{content:"🥗";position:absolute;right:15px;top:24px;font-size:35px;opacity:.8}
+.dx-meal-wrap{position:relative;padding-right:65px}
+.dx-meal-wrap .comida{max-width:100%}
+.dx-shortcuts{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:10px 0}
+.dx-shortcuts a{min-height:69px;border-radius:15px;padding:8px 3px;background:linear-gradient(145deg,#1c1c20,#0b0b0d);box-shadow:0 4px 13px rgba(0,0,0,.25);font-size:10px}
+.dx-shortcuts a .ic{width:23px;height:23px;filter:drop-shadow(0 0 5px rgba(var(--yr),.45))}
+.dx-motivation{position:relative;padding:12px 14px 12px 48px;border-radius:16px;background:linear-gradient(110deg,rgba(var(--yr),.14),#111113 75%);box-shadow:0 0 14px rgba(var(--yr),.08)}
+.dx-motivation:before{content:"🏆";position:absolute;left:13px;top:15px;font-size:25px}
+.dx-motivation b{font-size:10px}
+.dx-motivation p{font-size:13px;line-height:1.35;margin:4px 0 0}
+.dx-colors{text-align:center;padding:13px}
+.dx-colors .sec{justify-content:center}
+.dx-swatches{display:flex;justify-content:space-around;gap:8px;margin-top:10px}
+.dx-swatch{border:0;background:transparent;color:var(--text);display:flex;flex-direction:column;align-items:center;gap:5px;font:inherit;font-size:10px;cursor:pointer;padding:3px}
+.dx-swatch i{display:block;width:27px;height:27px;border-radius:50%;box-shadow:0 0 12px currentColor;border:2px solid rgba(255,255,255,.8)}
+.dx-swatch.on i{outline:2px solid white;outline-offset:3px;transform:scale(1.08)}
+.dx-swatch span{font-weight:700}
+.dx-priority .video{font-size:11px}
+@media(min-width:600px){.dx-priority:first-of-type{padding:18px 20px}.dx-shortcuts a{min-height:78px}.dx-priority:first-of-type:after{font-size:90px;right:30px}}
+</style>
     </head><body><img id="qrimg" src="${dataUrl}" alt="QR de ${esc(c.nombre)}"><script>document.getElementById('qrimg').onload=function(){window.focus();window.print();};<\/script></body></html>`);
   w.document.close();
 }
@@ -1478,8 +1651,11 @@ function hsl2rgb(h, s, l){
   return [0, 8, 4].map(n => Math.round(f(n) * 255));
 }
 const colorDeDia = d => { const k = (T.colorDia || {})[d]; return ACENTOS[k] ? k : COLOR_DIA[d]; };
+let portalIdActivo = null;
 function colorActivo(){
   const portal = document.body.classList.contains('portal');
+  const clienteTema = portalIdActivo ? find(portalIdActivo) : null;
+  if (portal && clienteTema && ACENTOS[clienteTema.colorCliente]) return clienteTema.colorCliente;
   if (portal && ACENTOS[T.colorCliente]) return T.colorCliente;
   if ((portal || T.porDia !== false)) return colorDeDia(new Date().getDay());
   return ACENTOS[T.acento] ? T.acento : 'oro';
@@ -1583,6 +1759,54 @@ const instalarCard = () => esApp()
       <p class="muted"><b>Android (Chrome):</b> menú ⋮ → “Instalar aplicación”.<br><b>iPhone (Safari):</b> Compartir → “Añadir a pantalla de inicio”.<br><b>Computadora (Chrome o Edge):</b> ícono de instalar al final de la barra de direcciones.</p>`}
     </div>`;
 
+/* ================= Biblioteca de ejercicios Definition GYM X ================= */
+const EJERCICIOS_INICIALES = () => [
+ {id:'sentadilla',nombre:'Sentadilla',grupo:'Piernas y glúteos',equipo:'Peso corporal / barra',musculos:'Cuádriceps, glúteos y core',series:'3–4',reps:'10–12',descanso:'60–90 s',nivel:'Principiante',pasos:['Coloca los pies aproximadamente al ancho de los hombros.','Lleva la cadera hacia atrás y flexiona las rodillas de forma controlada.','Mantén el pecho estable y las rodillas alineadas con los pies.','Empuja el suelo para volver a la posición inicial.'],errores:['Dejar que las rodillas colapsen hacia adentro.','Levantar los talones o perder el control del tronco.'],consejo:'Usa un rango de movimiento que puedas controlar sin dolor.',activo:true},
+ {id:'peso-muerto',nombre:'Peso muerto',grupo:'Espalda y cadena posterior',equipo:'Barra',musculos:'Glúteos, isquiotibiales, espalda y core',series:'3–4',reps:'8–10',descanso:'90–120 s',nivel:'Intermedio',pasos:['Coloca la barra cerca de las piernas y afirma los pies.','Flexiona cadera y rodillas para tomar la barra.','Mantén la espalda estable y el abdomen firme.','Extiende cadera y rodillas para subir; baja con control.'],errores:['Redondear la espalda.','Alejar la barra del cuerpo.','Hacer rebotes al bajar.'],consejo:'Prioriza la técnica y aumenta la carga gradualmente.',activo:true},
+ {id:'sentadilla-sumo',nombre:'Sentadilla sumo',grupo:'Piernas y glúteos',equipo:'Mancuerna',musculos:'Aductores, glúteos y cuádriceps',series:'3',reps:'12',descanso:'60–90 s',nivel:'Principiante',pasos:['Separa los pies más que el ancho de hombros y gira ligeramente las puntas hacia afuera.','Sujeta la mancuerna frente al cuerpo si corresponde.','Desciende flexionando cadera y rodillas, con el torso estable.','Empuja el suelo y vuelve arriba sin bloquear bruscamente las rodillas.'],errores:['Dejar que las rodillas se metan hacia adentro.','Redondear el torso.'],consejo:'Ajusta la apertura de los pies a tu movilidad.',activo:true},
+ {id:'hip-thrust',nombre:'Hip thrust',grupo:'Glúteos',equipo:'Banco y barra',musculos:'Glúteo mayor e isquiotibiales',series:'4',reps:'10–12',descanso:'60–90 s',nivel:'Intermedio',pasos:['Apoya la parte alta de la espalda en un banco firme.','Coloca los pies apoyados y la carga sobre la cadera protegida.','Eleva la cadera hasta alinear hombros, cadera y rodillas.','Aprieta glúteos arriba sin arquear la zona lumbar y baja controladamente.'],errores:['Hiperextender la espalda al subir.','Colocar los pies demasiado lejos o demasiado cerca.'],consejo:'Mantén la barbilla ligeramente recogida y controla la pelvis.',activo:true},
+ {id:'prensa',nombre:'Prensa de piernas',grupo:'Piernas',equipo:'Máquina de prensa',musculos:'Cuádriceps, glúteos e isquiotibiales',series:'3–4',reps:'10–15',descanso:'60–90 s',nivel:'Principiante',pasos:['Ajusta el asiento y apoya toda la espalda.','Coloca los pies en la plataforma a una anchura cómoda.','Desbloquea el seguro y baja la plataforma sin despegar la pelvis.','Empuja para extender las piernas sin bloquear las rodillas.'],errores:['Bajar tanto que la pelvis se despegue.','Bloquear las rodillas al extender.'],consejo:'No sacrifiques el control por usar más peso.',activo:true},
+ {id:'extension-rodillas',nombre:'Extensión de rodillas',grupo:'Cuádriceps',equipo:'Máquina',musculos:'Cuádriceps',series:'3',reps:'12–15',descanso:'45–60 s',nivel:'Principiante',pasos:['Ajusta el respaldo y el rodillo por encima del empeine.','Alinea la rodilla con el eje de la máquina.','Extiende las rodillas sin impulso.','Regresa lentamente hasta el ángulo cómodo.'],errores:['Usar impulso.','Dejar caer el peso al bajar.'],consejo:'Elige una carga que te permita controlar ambas fases.',activo:true},
+ {id:'curl-femoral',nombre:'Curl femoral acostado',grupo:'Isquiotibiales',equipo:'Máquina',musculos:'Isquiotibiales',series:'3',reps:'10–15',descanso:'45–60 s',nivel:'Principiante',pasos:['Ajusta el rodillo justo por encima de los talones.','Alinea las rodillas con el eje de la máquina.','Flexiona las rodillas llevando los talones hacia los glúteos.','Baja lentamente sin soltar la tensión.'],errores:['Levantar la cadera del banco.','Dar impulso con el cuerpo.'],consejo:'Mantén la pelvis apoyada durante todo el recorrido.',activo:true},
+ {id:'abduccion',nombre:'Abducción de cadera',grupo:'Glúteos',equipo:'Máquina',musculos:'Glúteo medio y menor',series:'3',reps:'15–20',descanso:'45–60 s',nivel:'Principiante',pasos:['Ajusta los apoyos por fuera de las rodillas.','Siéntate con la espalda estable.','Abre las piernas contra la resistencia sin rebotar.','Regresa lentamente sin dejar que las placas choquen.'],errores:['Usar impulso del tronco.','Abrir más allá del rango cómodo.'],consejo:'Controla el regreso y evita balancearte.',activo:true},
+ {id:'remo-polea',nombre:'Remo sentado en polea',grupo:'Espalda',equipo:'Polea',musculos:'Dorsales, romboides y bíceps',series:'3–4',reps:'10–12',descanso:'60–90 s',nivel:'Principiante',pasos:['Siéntate con el torso erguido y toma el agarre.','Inicia el movimiento llevando los hombros atrás y abajo.','Lleva el agarre hacia el abdomen sin balancear el torso.','Extiende los brazos lentamente manteniendo el control.'],errores:['Encoger los hombros.','Inclinarse hacia atrás para mover la carga.'],consejo:'Piensa en mover los codos hacia atrás, no en tirar solo con las manos.',activo:true},
+ {id:'press-pecho',nombre:'Press de pecho',grupo:'Pecho',equipo:'Máquina o mancuernas',musculos:'Pectoral, tríceps y deltoides anterior',series:'3–4',reps:'8–12',descanso:'60–90 s',nivel:'Principiante',pasos:['Ajusta el asiento para que los agarres queden a la altura del pecho.','Apoya la espalda y afirma los pies.','Empuja al frente sin bloquear bruscamente los codos.','Regresa lentamente hasta un rango cómodo.'],errores:['Arquear excesivamente la espalda.','Bajar demasiado si molesta el hombro.'],consejo:'Mantén muñecas alineadas y hombros estables.',activo:true}
+];
+function asegurarBiblioteca(){
+ if(!db.cat) db.cat=CAT0();
+ if(!Array.isArray(db.cat.ejercicios)){db.cat.ejercicios=EJERCICIOS_INICIALES();return true;}
+ let changed=false; EJERCICIOS_INICIALES().forEach(base=>{if(!db.cat.ejercicios.some(e=>e.id===base.id)){db.cat.ejercicios.push(base);changed=true;}}); return changed;
+}
+function ejercicioPorId(id){return (db.cat.ejercicios||[]).find(e=>e.id===id);}
+let filtroBiblioteca='Todos';
+function vistaBiblioteca(){
+ if(esCliente()) return topbar('Biblioteca de ejercicios','#/portal/'+(clienteInfo?.id||''))+renderBiblioteca(false);
+ const grupos=['Todos',...new Set((db.cat.ejercicios||[]).map(e=>e.grupo))];
+ return topbar('Biblioteca de ejercicios','#/')+`<div class="dx-lib-hero"><span class="dx-kicker">DEFINITION GYM X</span><h2>Tu biblioteca de entrenamiento</h2><p class="muted">Organiza ejercicios, añade demostraciones GIF y asígnalos a las rutinas de tus clientes.</p><button class="btn sm" style="margin-top:12px" onclick="nuevoEjercicio()">${ic('plus','sm')}Crear ejercicio</button></div><div class="card"><label>Filtrar por grupo muscular<select onchange="filtroBiblioteca=this.value;route()">${grupos.map(g=>`<option ${g===filtroBiblioteca?'selected':''}>${esc(g)}</option>`).join('')}</select></label><p class="muted" style="margin-top:8px">${(db.cat.ejercicios||[]).filter(e=>e.activo!==false).length} ejercicios activos</p></div>${renderBiblioteca(true)}`;
+}
+function renderBiblioteca(admin){
+ const arr=(db.cat.ejercicios||[]).filter(e=>e.activo!==false && (!admin||filtroBiblioteca==='Todos'||e.grupo===filtroBiblioteca));
+ if(!arr.length)return '<div class="dx-lib-empty">No hay ejercicios en esta categoría.</div>';
+ return `<div class="dx-lib-grid">${arr.map(e=>`<article class="dx-lib-card"><a href="#/ejercicio/${e.id}"><div class="media">${urlOk(e.gif)?`<img src="${esc(e.gif)}" alt="Demostración de ${esc(e.nombre)}" loading="lazy">`:'🏋️'}</div></a><div class="body"><b>${esc(e.nombre)}</b><small>${esc(e.grupo)} · ${esc(e.equipo)}</small><div class="dx-lib-tags"><span>${esc(e.series||'—')} series</span><span>${esc(e.reps||'—')} reps</span></div><div class="dx-lib-actions"><a class="btn sm" href="#/ejercicio/${e.id}">Ver ficha</a>${admin?`<button class="btn sm ghost" onclick="editarEjercicio('${e.id}')">Editar</button>`:''}</div></div></article>`).join('')}</div>`;
+}
+function vistaEjercicio(id){
+ const e=ejercicioPorId(id); if(!e)return topbar('Ejercicio','#/biblioteca')+vacio('dumb','No encontramos este ejercicio.');
+ const back=esCliente()?'#/portal/'+(clienteInfo?.id||''):'#/biblioteca';
+ return topbar(e.nombre,back)+`${urlOk(e.gif)?`<img class="dx-lib-detail-media" src="${esc(e.gif)}" alt="Demostración animada de ${esc(e.nombre)}">`:`<div class="dx-lib-hero" style="text-align:center;font-size:44px">🏋️</div>`}<div class="card"><div class="dx-lib-tags"><span>${esc(e.grupo)}</span><span>${esc(e.equipo)}</span><span>${esc(e.nivel||'')}</span></div><h2 style="font-size:20px;margin:5px 0 8px">${esc(e.nombre)}</h2><p class="muted">Músculos trabajados: ${esc(e.musculos||'—')}</p><div class="stats" style="margin-top:14px"><div><b>${esc(e.series||'—')}</b><span>Series</span></div><div><b>${esc(e.reps||'—')}</b><span>Repeticiones</span></div><div><b>${esc(e.descanso||'—')}</b><span>Descanso</span></div></div></div><div class="card"><div class="sec">${ic('list')}Cómo realizarlo</div>${(e.pasos||[]).map((x,i)=>`<div class="dx-lib-step"><b>${i+1}.</b> ${esc(x)}</div>`).join('')}</div><div class="card"><div class="sec">${ic('alert')}Errores comunes</div>${(e.errores||[]).map(x=>`<div class="dx-lib-step">• ${esc(x)}</div>`).join('')||'<p class="muted">Sin errores añadidos.</p>'}<p class="muted" style="margin-top:12px"><b>Consejo:</b> ${esc(e.consejo||'Prioriza una ejecución controlada.')}</p></div>${!esCliente()?`<button class="btn block ghost" onclick="editarEjercicio('${e.id}')">Editar ejercicio</button>`:''}`;
+}
+function nuevoEjercicio(){editarEjercicio(null);}
+function editarEjercicio(id){
+ const e=id?ejercicioPorId(id):{nombre:'',grupo:'Piernas',equipo:'Peso corporal',musculos:'',series:'3',reps:'10–12',descanso:'60–90 s',nivel:'Principiante',gif:'',pasos:[],errores:[],consejo:'',activo:true}; if(!e)return;
+ const val=(k)=>esc(e[k]||'');
+ $('#app').innerHTML=topbar(id?'Editar ejercicio':'Nuevo ejercicio','#/biblioteca')+`<form class="card" onsubmit="guardarEjercicio(event,'${id||''}')"><label>Nombre del ejercicio<input id="ej_nombre" required value="${val('nombre')}"></label><div class="grid2"><label>Grupo muscular<input id="ej_grupo" required value="${val('grupo')}"></label><label>Equipo<input id="ej_equipo" value="${val('equipo')}"></label></div><label>Músculos trabajados<input id="ej_musculos" value="${val('musculos')}"></label><div class="grid2"><label>Series<input id="ej_series" value="${val('series')}"></label><label>Repeticiones<input id="ej_reps" value="${val('reps')}"></label></div><div class="grid2"><label>Descanso<input id="ej_descanso" value="${val('descanso')}"></label><label>Nivel<input id="ej_nivel" value="${val('nivel')}"></label></div><label>URL pública del GIF demostrativo<input id="ej_gif" type="url" inputmode="url" value="${val('gif')}" placeholder="https://.../ejercicio.gif"><small class="muted">Usa un GIF propio alojado en una dirección HTTPS. La ficha funciona sin GIF mientras preparas la animación Mini yo.</small></label><label>Pasos de ejecución (uno por línea)<textarea id="ej_pasos" rows="5">${esc((e.pasos||[]).join('\n'))}</textarea></label><label>Errores comunes (uno por línea)<textarea id="ej_errores" rows="4">${esc((e.errores||[]).join('\n'))}</textarea></label><label>Consejo técnico<textarea id="ej_consejo">${val('consejo')}</textarea></label><label><input id="ej_activo" type="checkbox" ${e.activo!==false?'checked':''} style="width:auto"> Ejercicio activo</label><button class="btn block" type="submit">Guardar ejercicio</button></form>`;
+}
+function guardarEjercicio(ev,id){
+ ev.preventDefault(); const e=id?ejercicioPorId(id):{id:'ej-'+uid(),activo:true};
+ Object.assign(e,{nombre:$('#ej_nombre').value.trim(),grupo:$('#ej_grupo').value.trim(),equipo:$('#ej_equipo').value.trim(),musculos:$('#ej_musculos').value.trim(),series:$('#ej_series').value.trim(),reps:$('#ej_reps').value.trim(),descanso:$('#ej_descanso').value.trim(),nivel:$('#ej_nivel').value.trim(),gif:$('#ej_gif').value.trim(),pasos:$('#ej_pasos').value.split('\n').map(x=>x.trim()).filter(Boolean),errores:$('#ej_errores').value.split('\n').map(x=>x.trim()).filter(Boolean),consejo:$('#ej_consejo').value.trim(),activo:$('#ej_activo').checked});
+ if(!id)db.cat.ejercicios.push(e); guardarDB(); location.hash='#/biblioteca';
+}
+function agregarEjercicioBiblioteca(id){const c=find(id),sel=$('#lib_pick_'+id),e=sel&&ejercicioPorId(sel.value);if(!c||!e)return alert('Selecciona un ejercicio de la biblioteca.');asegurarPlan(c);(c.rutina[diaEd]=c.rutina[diaEd]||[]).push({id:uid(),libId:e.id,n:e.nombre,s:(e.series||'3')+' x '+(e.reps||'10–12'),v:'',x:e.grupo});guardarDB();conservarScroll(route);}
+
 /* ================= rutas ================= */
 const TABS = [['','home','Inicio'],['clientes','users','Clientes'],['nuevo','plus','Nuevo'],['pagos','wallet','Pagos'],['horarios','cal','Horarios']];
 function route(){
@@ -1596,13 +1820,14 @@ function route(){
     }
   }
   let parts = (location.hash || '#/').split('/');
-  if (hayNube() && esCliente() && !(parts[1] === 'portal' && parts[2] === clienteInfo.id)){
+  if (hayNube() && esCliente() && !(parts[1] === 'portal' && parts[2] === clienteInfo.id) && !['biblioteca','ejercicio'].includes(parts[1])){
     history.replaceState(null, '', '#/portal/' + clienteInfo.id); parts = ['#', 'portal', clienteInfo.id];
   }
   const a = parts[1] || '', b = parts[2];
   const map = {'':vistaHome, clientes:vistaLista, nuevo:()=>vistaForm(), cliente:()=>vistaFicha(b), plan:()=>vistaPlan(b), editar:()=>vistaForm(find(b)),
-    avisos:vistaAvisos, aviso:()=>vistaAviso(b), pagos:vistaPagos, horarios:vistaHorarios, planes:vistaPlanes, ajustes:vistaAjustes, portal:()=>vistaPortal(b), personalizar:vistaPersonalizar};
+    avisos:vistaAvisos, aviso:()=>vistaAviso(b), biblioteca:vistaBiblioteca, ejercicio:()=>vistaEjercicio(b), pagos:vistaPagos, horarios:vistaHorarios, planes:vistaPlanes, ajustes:vistaAjustes, portal:()=>vistaPortal(b), personalizar:vistaPersonalizar};
   document.body.classList.toggle('portal', a === 'portal');
+  portalIdActivo = a === 'portal' ? b : null;
   aplicarTema();
   $('#app').innerHTML = (map[a] || vistaHome)();
   $('#tabbar').innerHTML = TABS.map(([r,i,l]) => `<a href="#/${r}" class="${r === a ? 'on' : ''}">${ic(i)}${l}</a>`).join('');
@@ -1642,37 +1867,31 @@ function rechazar(id){
 function vistaHome(){
   const ym = hoy().slice(0,7);
   const act = db.clientes.filter(c => c.activo && planDe(c).auto).length;
+  const total = db.clientes.length;
   let mes = 0; db.clientes.forEach(c => c.pagos.forEach(p => { if ((p.fecha || '').startsWith(ym)) mes += Number(p.monto); }));
   const deben = db.clientes.map(c => ({c, k:cuenta(c)})).filter(x => x.k.saldo > 0).sort((a,b) => b.k.saldo - a.k.saldo);
   const deuda = deben.reduce((s,x) => s + x.k.saldo, 0);
   const codigo = ['D','L','M','X','J','V','S'][new Date().getDay()];
   const hoyEntr = db.clientes.filter(c => c.activo && c.dias.includes(codigo)).sort((a,b) => (a.hora||'').localeCompare(b.hora||''));
-  const tiles = [['#/clientes','users','Clientes',0],['#/nuevo','plus','Nuevo cliente',1],['#/pagos','wallet','Pagos y deudas',0],
-    ['#/horarios','cal','Horarios',0],['#/planes','clip','Planes y dietas',0],['#/ajustes','sliders','Ajustes',0]];
+  const tiles = [['#/clientes','users','Clientes','Gestiona tus alumnos'],['#/nuevo','plus','Nuevo cliente','Registrar persona'],['#/pagos','wallet','Pagos y deudas','Control de cobros'],['#/horarios','cal','Horarios','Agenda semanal'],['#/planes','clip','Planes y dietas','Rutinas y nutrición'],['#/biblioteca','dumb','Biblioteca','Ejercicios y demostraciones'],['#/ajustes','sliders','Ajustes','Configura tu app']];
   return `
-  <div class="hero"><a class="edit-btn" href="#/personalizar">${ic('palette','sm')}Editar app</a><small>${esc(T.negocio)}</small><h1>Hola, ${esc(T.nombre)}</h1>
-    <div class="stats">
-      <div><b>${act}</b><span>Clientes con plan</span></div>
-      <div><b>${money(mes)}</b><span>Cobrado este mes</span></div>
-      <div><b>${money(deuda)}</b><span>Por cobrar</span></div>
-    </div></div>
+  <header class="dx-admin-header"><div class="dx-brand-mini"><span class="dx-brand-mark">H</span><div><b>HÉCTOR</b><small>TU ENTRENADOR PERSONAL</small></div></div><a href="#/personalizar" class="dx-admin-profile" aria-label="Personalizar">${ic('palette')}</a></header>
+  <section class="dx-admin-welcome"><div class="dx-eyebrow">PANEL DE ADMINISTRACIÓN · DEFINITION GYM X</div><h1>¡Hola, ${esc(T.nombre)}! <span>💪</span></h1><p>Tu centro de control. Aquí tienes el resumen de tu negocio.</p><a href="#/personalizar" class="dx-admin-edit">${ic('sliders','sm')} Personalizar aplicación</a></section>
+  <section class="dx-admin-metrics"><div class="dx-admin-metric gold"><span>${ic('users')}</span><b>${act}</b><small>Clientes con plan</small><em>${total} registrados</em></div><div class="dx-admin-metric green"><span>${ic('wallet')}</span><b>${money(mes)}</b><small>Cobrado este mes</small><em>Ingresos registrados</em></div><div class="dx-admin-metric pink"><span>${ic('alert')}</span><b>${money(deuda)}</b><small>Por cobrar</small><em>${deben.length} cuentas pendientes</em></div></section>
   ${nubeChip()}
   ${solicitudesCard()}
   ${instalarEvt && !esApp() ? `<div class="banner" style="justify-content:space-between">${ic('down','sm')}<span style="flex:1">Instala la app en tu dispositivo</span><button class="btn sm" onclick="instalar()">Instalar</button></div>` : ''}
-  <div class="grid">${tiles.map(t => `<a class="tile" href="${t[0]}"><span class="bubble" ${t[3] ? 'style="background:var(--y);color:var(--on)"' : ''}>${ic(t[1],'lg')}</span>${t[2]}</a>`).join('')}</div>
-
+  <section class="dx-admin-section"><div class="dx-admin-section-head"><div><span class="dx-kicker">GESTIÓN DEL GIMNASIO</span><h2>Accesos rápidos</h2></div><span class="dx-admin-count">${total} clientes</span></div><div class="dx-admin-tools">${tiles.map((t,i) => `<a class="dx-admin-tool tool-${i}" href="${t[0]}"><span>${ic(t[1],'lg')}</span><b>${t[2]}</b><small>${t[3]}</small><i>${ic('chev','sm')}</i></a>`).join('')}</div></section>
   ${escanerQRCard()}
-
   ${avisosFila()}
-
   ${medidasHomeCard()}
-
-  <div class="card"><div class="sec">${ic('clock')}Entrenan hoy<a class="more" href="#/horarios">Ver semana</a></div>
-    ${hoyEntr.map(c => `<a class="mov" href="#/cliente/${c.id}"><span class="dot in" style="background:rgba(var(--yr),.14);color:var(--y)">${ic('dumb','sm')}</span><div class="grow"><b>${esc(c.nombre)}</b><small>${esc(planDe(c).nombre)}</small></div><b>${esc(c.hora || '')}</b></a>`).join('') || vacio('cal','Nadie tiene entrenamiento hoy.')}
-  </div>
-  <div class="card"><div class="sec">${ic('wallet')}Por cobrar<a class="more" href="#/pagos">Ver todo</a></div>
-    ${deben.slice(0,4).map(({c,k}) => `<a class="mov" href="#/cliente/${c.id}"><span class="avatar" style="width:34px;height:34px;border-radius:12px;font-size:13px">${ini(c.nombre)}</span><div class="grow"><b>${esc(c.nombre)}</b></div><b style="color:var(--bad)">${money(k.saldo)}</b></a>`).join('') || vacio('check','Todos están al día.')}
-  </div>`;
+  <section class="dx-admin-section dx-admin-list"><div class="dx-admin-section-head"><div><span class="dx-kicker">AGENDA DE HOY</span><h2>Entrenan hoy</h2></div><a href="#/horarios">Ver semana ${ic('chev','sm')}</a></div>
+    ${hoyEntr.map(c => `<a class="dx-admin-row" href="#/cliente/${c.id}"><span class="dx-admin-row-icon">${ic('dumb')}</span><div class="grow"><b>${esc(c.nombre)}</b><small>${esc(planDe(c).nombre)}</small></div><strong>${esc(c.hora || '')}</strong></a>`).join('') || vacio('cal','Nadie tiene entrenamiento hoy.')}
+  </section>
+  <section class="dx-admin-section dx-admin-list"><div class="dx-admin-section-head"><div><span class="dx-kicker">SEGUIMIENTO DE CUENTAS</span><h2>Pagos pendientes</h2></div><a href="#/pagos">Ver todos ${ic('chev','sm')}</a></div>
+    ${deben.slice(0,5).map(({c,k}) => `<a class="dx-admin-row" href="#/cliente/${c.id}"><span class="dx-admin-row-avatar">${ini(c.nombre)}</span><div class="grow"><b>${esc(c.nombre)}</b><small>${esc(planDe(c).nombre)}</small></div><strong class="dx-admin-debt">${money(k.saldo)}</strong></a>`).join('') || vacio('check','¡Excelente! Todos están al día.')}
+  </section>
+  <nav class="dx-bottom-nav" aria-label="Navegación del administrador"><a class="active" href="#/">${ic('home')}<span>Inicio</span></a><a href="#/clientes">${ic('users')}<span>Clientes</span></a><a class="center" href="#/nuevo" aria-label="Nuevo cliente">${ic('plus')}</a><a href="#/pagos">${ic('wallet')}<span>Pagos</span></a><a href="#/ajustes">${ic('user')}<span>Perfil</span></a></nav>`;
 }
 
 /* ================= lista ================= */
@@ -1879,58 +2098,91 @@ function toggleActivo(id){
 function eliminar(id){ if(!confirm('¿Eliminar este cliente y todo su historial?'))return; db.clientes=db.clientes.filter(c=>c.id!==id); guardarDB(); location.hash='#/clientes'; }
 
 /* ================= portal del cliente ================= */
-const colorCard = () => `<div class="card"><div class="sec">${ic('palette')}Color de tu app</div>
-  <div class="sws">
-    <button type="button" class="sw wide ${T.colorCliente === 'dia' ? 'on' : ''}" data-k="dia" onclick="setTema('colorCliente','dia')"><i style="background:${conicDia()}"></i>Cambia cada día</button>
-    ${Object.entries(ACENTOS).map(([k, a]) => `<button type="button" class="sw ${T.colorCliente === k ? 'on' : ''}" data-k="${k}" onclick="setTema('colorCliente','${k}')"><i style="background:${rgbA(k)}"></i>${a.n}</button>`).join('')}
+const colorCard = id => { const cliente = find(id); return `<div class="card dx-colors"><div class="sec">${ic('palette')}Elige tu color favorito</div>
+  <div class="dx-swatches">
+    ${[['oro','Amarillo'],['esmeralda','Verde'],['azul','Azul'],['rosa','Rosado'],['morado','Morado']].map(([k,n]) => `<button type="button" class="dx-swatch ${(cliente && cliente.colorCliente ? cliente.colorCliente : T.colorCliente) === k ? 'on' : ''}" aria-label="${n}" title="${n}" onclick="setColorCliente('${id}','${k}')"><i style="background:${rgbA(k)}"></i><span>${n}</span></button>`).join('')}
   </div>
-  <p class="muted" style="margin-top:10px">Elige el que más te guste. Se guarda en este dispositivo.</p></div>`;
+  <p class="muted" style="margin-top:8px">Tu elección se guarda en tu perfil.</p></div>`; };
+function setColorCliente(id,k){ const c=find(id); if(!c || !ACENTOS[k]) return; c.colorCliente=k; guardarDB(); aplicarTema(); conservarScroll(route); }
+function guiaRapidaCliente(id){
+  const key='definition-x-guia-vista-'+id;
+  let vista=false; try{ vista=localStorage.getItem(key)==='1'; }catch(e){}
+  if(vista) return '';
+  return `<div class="dx-guide-overlay" id="dx-guide" role="dialog" aria-modal="true" aria-labelledby="dx-guide-title">
+    <div class="dx-guide-box"><div class="dx-eyebrow">BIENVENIDO A DEFINITION GYM X</div><h2 id="dx-guide-title">¡Tu aplicación, paso a paso! 👋</h2><p>En menos de un minuto aprenderás dónde consultar todo lo que tu entrenador prepara para ti.</p>
+      <div class="dx-guide-step"><span class="dx-guide-num">1</span><div><b>Inicio y mensaje del entrenador</b><small>Al entrar verás tu saludo, el mensaje motivador y el estado de tu plan.</small></div></div>
+      <div class="dx-guide-step"><span class="dx-guide-num">2</span><div><b>Rutina de hoy</b><small>Consulta tus ejercicios, series, repeticiones y videos. Cuando termines, pulsa “Marcar rutina como completada”.</small></div></div>
+      <div class="dx-guide-step"><span class="dx-guide-num">3</span><div><b>Nutrición</b><small>Revisa tus comidas del día: desayuno, almuerzo, merienda y cena. Esta sección es para consultar tu plan.</small></div></div>
+      <div class="dx-guide-step"><span class="dx-guide-num">4</span><div><b>Tu progreso y tus pagos</b><small>Más abajo puedes revisar asistencia, medidas, evolución e historial de pagos.</small></div></div>
+      <div class="dx-guide-step"><span class="dx-guide-num">5</span><div><b>Menú inferior y perfil</b><small>Usa Inicio, Rutina, Nutrición y Perfil para moverte por la aplicación. En Perfil puedes cambiar el color.</small></div></div>
+      <div class="dx-guide-actions"><button type="button" class="btn block" onclick="cerrarGuiaCliente('${id}')">¡Entendido, comenzar!</button></div>
+      <button type="button" class="dx-guide-link" onclick="cerrarGuiaCliente('${id}')">Cerrar guía</button>
+    </div></div>`;
+}
+function cerrarGuiaCliente(id){
+  try{localStorage.setItem('definition-x-guia-vista-'+id,'1');}catch(e){}
+  const el=document.getElementById('dx-guide'); if(el) el.remove();
+}
+function abrirGuiaCliente(id){
+  const c=find(id); if(!c) return;
+  const existente=document.getElementById('dx-guide'); if(existente) existente.remove();
+  const html=guiaRapidaClienteForzada(id); document.body.insertAdjacentHTML('beforeend',html);
+}
+function guiaRapidaClienteForzada(id){
+  const key='definition-x-guia-vista-'+id;
+  try{localStorage.removeItem(key);}catch(e){}
+  return guiaRapidaCliente(id);
+}
+
 function vistaPortal(id){
   const c = find(id); if (!c) return topbar('Cliente','#/clientes') + vacio('users','Cliente no encontrado.');
   const k = cuenta(c), pl = planDe(c), sem = semana(c), pc = proximoCobro(c);
-  const d = codigoHoy(), ex = ((c.rutina || {})[d] || []).filter(e => e.n);
+  const d = codigoHoy(), ex = ((c.rutina || {})[d] || []).filter(e => e.n), cm = (c.comidas || {})[d] || {};
+  const comidas = COMIDAS.filter(([key]) => cm[key]);
   const keyDone = 'definition-x-rutina-'+c.id+'-'+hoy();
   const done = localStorage.getItem(keyDone) === '1';
   const mensajeDia = (db.cat && db.cat.mensajesDia && db.cat.mensajesDia[d]) || ({L:'¡Comienza la semana con energía! Hoy es una nueva oportunidad para avanzar.',M:'La constancia se construye con pequeñas decisiones. ¡Sigue!',X:'Mitad de semana: mantén el enfoque en tu salud.',J:'No te rindas. Tu esfuerzo de hoy cuenta.',V:'Termina la semana con orgullo por lo que estás construyendo.',S:'Dedícate tiempo. Tu bienestar también es una prioridad.',D:'Recupérate, hidrátate y prepárate para una nueva semana.'}[d]);
-  return `${esCliente() ? '' : `<div class="banner">${ic('eye','sm')}<span>Así lo verá ${esc(c.nombre.split(' ')[0])}. <a href="#/cliente/${c.id}" style="text-decoration:underline">Volver a la ficha</a></span></div>`}
-  <div class="dx-home-title">¡Hola, <span>${esc(c.nombre.split(' ')[0])}!</span> 💪</div>
-  <div class="dx-home-sub">Tu bienestar es una inversión. Vamos por tus objetivos.</div>
-  <div class="dx-priority"><span class="dx-label">TU RUTINA DE HOY · ${nombreDia(d).toUpperCase()}</span>
-    ${ex.length ? ex.map(e => `<div class="ej"><div class="fila"><b>${esc(e.n)}</b>${e.s ? `<span class="chip y">${esc(e.s)}</span>` : ''}</div>${e.x ? `<div class="muted" style="margin-top:4px">${esc(e.x)}</div>` : ''}${urlOk(e.v) ? `<a class="video" href="${esc(e.v)}" target="_blank" rel="noopener noreferrer">${ic('eye','sm')}Ver video</a>` : ''}</div>`).join('') : `<p class="muted">${tieneRutina(c,d) ? 'Tu entrenador aún no ha cargado ejercicios para hoy.' : 'Hoy no tienes ejercicios asignados. Consulta tu planificación.'}</p>`}
-    <button type="button" class="btn block ${done?'ghost':''}" onclick="marcarRutinaCompletada('${c.id}')">${done ? '✓ Rutina completada' : 'Marcar rutina como completada'}</button>
-    <p id="dx_done_msg" class="muted" style="text-align:center;margin-top:7px">${done ? '¡Excelente trabajo! Sigue cuidando de ti.' : 'Cuando termines tu entrenamiento, márcalo aquí.'}</p>
-  </div>
-  <div class="dx-priority dx-meal-wrap"><span class="dx-label">TUS COMIDAS DE HOY</span>
-    ${diaPortalCard(c)}
-  </div>
-  <div class="card"><div class="saldo"><div><div class="muted">Estado de tu plan</div><div class="big ${k.saldo > 0 ? 'bad' : 'ok'}">${k.saldo > 0 ? money(k.saldo) : 'Al día'}</div></div>
-    <div style="text-align:right"><div class="muted">Próximo cobro</div><b>${pc ? fdate(pc) : '—'}</b></div></div>
-    ${pl.auto ? `<div class="muted" style="margin-top:9px">Semana ${Math.min(sem,12)} de 12</div><div class="bar"><i style="width:${Math.min(100,sem/12*100)}%"></i></div>` : ''}</div>
-  <div class="dx-shortcuts">
-    <a href="#/portal/${c.id}">${ic('dumb')}Mi plan</a>
-    <a href="#/avisos">${ic('users')}Referidos</a>
-    <a href="#/portal/${c.id}">${ic('cal')}Asistencia</a>
-    <a href="#/portal/${c.id}">${ic('chart')}Progreso</a>
-    <a href="#/portal/${c.id}">${ic('wallet')}Pagos</a>
-    <a href="#/avisos">${ic('bell')}Avisos</a>
-  </div>
-  <div class="dx-motivation"><b>★ MENSAJE DEL ENTRENADOR · ${nombreDia(d).toUpperCase()}</b><p>${esc(mensajeDia)}</p></div>
-  ${asistenciaCard(c, false)}
-  ${avisosPortal(c, k, pc)}
-  <div class="card"><div class="sec">${ic('dumb')}Tu plan de entrenamiento</div>
-    <div class="info">${ic('clip')}<div><small>Plan</small><b>${esc(pl.nombre)}</b></div></div>
-    <div class="info">${ic('cal')}<div><small>Días y hora</small><div class="chips" style="margin-top:4px">${c.dias.map(x => `<span class="chip y">${(DIAS.find(y => y[0] === x) || [x,x])[1]}</span>`).join('') || '—'}${c.hora ? `<span class="chip">${esc(c.hora)}</span>` : ''}</div></div></div>
-    ${c.notaPlan ? `<div class="info">${ic('note')}<div><small>Notas de tu entrenador</small>${esc(c.notaPlan)}</div></div>` : ''}</div>
-  <div class="card"><div class="sec">${ic('chart')}Tu progreso</div>${grafica(c.medidas)}${cambioPeso(c.medidas)}${medidasPortal(c)}</div>
-  <div class="card"><div class="sec">${ic('wallet')}Tus pagos</div>${movs(c, false)}</div>
-  ${colorCard()}
-  ${esCliente() ? cuentaCliente() : ''}`;
+  const diasRutina = ex.length ? `${ex.length} ejercicio${ex.length===1?'':'s'} · ${ex[0].s ? esc(ex[0].s)+' series' : 'Plan de hoy'}` : 'Tu entrenador actualizará tu rutina';
+  return `${esCliente() ? '' : `<div class="banner">${ic('eye','sm')}<span>Vista previa de ${esc(c.nombre.split(' ')[0])}. <a href="#/cliente/${c.id}" style="text-decoration:underline">Volver a su ficha</a></span></div>`}
+  <header class="dx-app-header"><div class="dx-brand-mini"><span class="dx-brand-mark">H</span><div><b>HÉCTOR</b><small>TU ENTRENADOR PERSONAL</small></div></div><div class="dx-head-actions"><a href="#/avisos" aria-label="Avisos">${ic('mega')}</a><a href="#/personalizar" class="dx-avatar">${esc(ini(c.nombre))}</a></div></header>
+  <section class="dx-greeting" id="top"><div class="dx-eyebrow">DEFINITION GYM X · ${nombreDia(d).toUpperCase()}</div><h1>¡Hola, ${esc(c.nombre.split(' ')[0])}! <span>💪</span></h1><p>Vamos por tus objetivos.</p></section>
+  <section class="dx-coach-message"><div class="dx-trophy">${ic('target','lg')}</div><div><b>MENSAJE DEL ENTRENADOR</b><p>${esc(mensajeDia)}</p></div><span class="dx-message-arrow">${ic('chev')}</span></section>
+  <section class="dx-workout-card" id="rutina"><div class="dx-workout-copy"><span class="dx-kicker">TU RUTINA DE HOY</span><h2>${esc(ex.length ? (c.rutina[d][0].grupo || 'Entrenamiento del día') : 'Tu entrenamiento')}</h2><p>${diasRutina}</p><p class="dx-reps">${ex.length && ex[0].x ? esc(ex[0].x) : 'Disciplina hoy, resultados mañana.'}</p><a class="dx-primary-btn" href="#/plan/${c.id}">Ver rutina ${ic('chev','sm')}</a></div><div class="dx-workout-art" aria-hidden="true"><span>🏋️‍♀️</span></div></section>
+  <section class="dx-meal-card" id="nutricion"><div class="dx-meal-icon">${ic('leaf','lg')}</div><div class="dx-meal-copy"><span class="dx-kicker">TUS COMIDAS DE HOY</span><b>${comidas.length ? 'Plan nutricional disponible' : 'Tu alimentación diaria'}</b><small>${comidas.length ? comidas.map(([key,label])=>label).join(' · ') : 'Desayuno · Almuerzo · Merienda · Cena'}</small></div><div class="dx-meal-art" aria-hidden="true">🥗</div><a class="dx-card-hit" href="#/plan/${c.id}" aria-label="Ver alimentación"></a></section>
+  <section class="dx-status-card"><div class="dx-status-icon">${ic(k.saldo>0?'wallet':'check','lg')}</div><div class="dx-status-copy"><b>${k.saldo > 0 ? 'Tu plan tiene un balance pendiente' : 'Tu Plan está al Día'}</b><small>${pc ? 'Próximo pago: '+fdate(pc) : 'Consulta aquí el estado de tu plan'}</small></div><a href="#/portal/${c.id}" onclick="document.getElementById('pago-detalle')?.scrollIntoView({behavior:'smooth'});return false" class="dx-outline-btn">Ver detalles ${ic('chev','sm')}</a></section>
+  <section class="dx-shortcuts-v2" aria-label="Accesos rápidos">
+    <a href="#/plan/${c.id}">${ic('dumb')}<b>Plan</b><small>Entrenamiento</small></a>
+    <a href="#/avisos" aria-label="Información para referidos">${ic('users')}<b>Referidos</b><small>Consulta información</small></a>
+    <a href="#/portal/${c.id}" onclick="document.getElementById('asistencia')?.scrollIntoView({behavior:'smooth'});return false">${ic('cal')}<b>Asistencia</b><small>Mis visitas</small></a>
+    <a href="#/portal/${c.id}" onclick="document.getElementById('progreso')?.scrollIntoView({behavior:'smooth'});return false">${ic('chart')}<b>Progreso</b><small>Mis medidas</small></a>
+    <a href="#/portal/${c.id}" onclick="document.getElementById('pago-detalle')?.scrollIntoView({behavior:'smooth'});return false">${ic('wallet')}<b>Pagos</b><small>Mi historial</small></a>
+    <a href="#/avisos">${ic('mega')}<b>Avisos</b><small>Información</small></a>
+    <a href="#/biblioteca">${ic('dumb')}<b>Ejercicios</b><small>Biblioteca</small></a>
+  </section>
+  <section class="dx-section-card"><div class="dx-section-heading"><div><span class="dx-kicker">TU DÍA</span><h3>Entrenamiento de hoy</h3></div><span class="dx-day-tag">${nombreDia(d)}</span></div>
+    ${ex.map(e=>`<div class="dx-exercise-row"><span class="dx-exercise-icon">${ic('dumb')}</span><div><b>${esc(e.n)}</b><small>${e.s?esc(e.s)+' series':''}${e.x?' · '+esc(e.x):''}</small>${e.libId && ejercicioPorId(e.libId) ? `<a class="video" href="#/ejercicio/${e.libId}">${ic('eye','sm')}Ver demostración y técnica</a>` : ''}${urlOk(e.v)?`<a class="video" href="${esc(e.v)}" target="_blank" rel="noopener noreferrer">${ic('eye','sm')} Ver demostración</a>`:''}</div></div>`).join('') || `<p class="muted">${tieneRutina(c,d)?'Tu entrenador aún no ha cargado ejercicios para hoy.':'Hoy no tienes ejercicios asignados. Aprovecha para recuperarte.'}</p>`}
+    <button type="button" class="dx-complete-btn ${done?'is-done':''}" onclick="marcarRutinaCompletada('${c.id}')">${done?'✓ Rutina completada':'Marcar rutina como completada'}</button><p id="dx_done_msg" class="muted dx-done-note">${done?'¡Excelente trabajo! Sigue cuidando de ti.':'Marca tu rutina cuando termines de entrenar.'}</p>
+  </section>
+  <section class="dx-section-card dx-food-list"><div class="dx-section-heading"><div><span class="dx-kicker">ALIMENTACIÓN</span><h3>Comidas de hoy</h3></div><a href="#/plan/${c.id}">Ver plan</a></div>
+    ${comidas.length ? comidas.map(([key,label])=>`<div class="dx-food-row"><span>${ic('leaf','sm')}</span><div><small>${label}</small><p>${esc(cm[key])}</p></div></div>`).join('')+(cm.nota?`<p class="muted">${esc(cm.nota)}</p>`:'') : '<p class="muted">Tu entrenador aún no ha cargado la alimentación de hoy.</p>'}
+  </section>
+  <section class="dx-section-card" id="asistencia"><div class="dx-section-heading"><div><span class="dx-kicker">CONSTANCIA</span><h3>Mi asistencia</h3></div></div>${asistenciaCard(c,false)}</section>
+  <section class="dx-section-card" id="progreso"><div class="dx-section-heading"><div><span class="dx-kicker">TU TRANSFORMACIÓN</span><h3>Progreso y medidas</h3></div></div>${grafica(c.medidas)}${cambioPeso(c.medidas)}${medidasPortal(c)}</section>
+  <section class="dx-section-card" id="pago-detalle"><div class="dx-section-heading"><div><span class="dx-kicker">TU CUENTA</span><h3>Estado de pagos</h3></div><span class="pill ${k.saldo>0?'bad':'ok'}">${k.saldo>0?'Pendiente':'Al día'}</span></div><div class="dx-payment-summary"><div><small>Balance</small><b>${money(k.saldo)}</b></div><div><small>Próximo pago</small><b>${pc?fdate(pc):'—'}</b></div><div><small>Plan</small><b>${esc(pl.nombre)}</b></div></div>${movs(c,false)}</section>
+  ${avisosPortal(c,k,pc)}
+  ${colorCard(c.id)}
+  ${esCliente() ? cuentaCliente() : ''}
+  ${esCliente() ? guiaRapidaCliente(c.id) : ''}
+  ${esCliente() ? `<button type="button" class="dx-guide-link" onclick="abrirGuiaCliente('${c.id}')">Ver guía rápida de la aplicación</button>` : ''}
+  <nav class="dx-bottom-nav" aria-label="Navegación principal"><a class="active" href="#/portal/${c.id}" onclick="document.getElementById('top')?.scrollIntoView({behavior:'smooth'});return false">${ic('home')}<span>Inicio</span></a><a href="#/portal/${c.id}" onclick="document.getElementById('rutina')?.scrollIntoView({behavior:'smooth'});return false">${ic('dumb')}<span>Rutina</span></a><a class="center" href="#/plan/${c.id}" aria-label="Abrir planificación">${ic('plus')}</a><a href="#/portal/${c.id}" onclick="document.getElementById('nutricion')?.scrollIntoView({behavior:'smooth'});return false">${ic('utensils')}<span>Nutrición</span></a><a href="#/portal/${c.id}" onclick="document.getElementById('color-cliente')?.scrollIntoView({behavior:'smooth'});return false">${ic('user')}<span>Perfil</span></a></nav>`;
 }
 function marcarRutinaCompletada(id){
   const key='definition-x-rutina-'+id+'-'+hoy();
-  localStorage.setItem(key,'1');
-  const b=document.querySelector('.dx-priority .btn'); if(b){b.textContent='✓ Rutina completada';b.classList.add('ghost');}
-  const m=document.getElementById('dx_done_msg'); if(m)m.textContent='¡Excelente trabajo! Sigue cuidando de ti.';
+  try{ localStorage.setItem(key,'1'); }catch(e){}
+  const b=document.querySelector('.dx-complete-btn');
+  if(b){ b.textContent='✓ Rutina completada'; b.classList.add('is-done'); b.disabled=true; }
+  const m=document.getElementById('dx_done_msg');
+  if(m) m.textContent='¡Excelente trabajo! Sigue cuidando de ti.';
 }
 /* ================= rutina y alimentación por día ================= */
 const COMIDAS = [['desayuno','Desayuno'],['almuerzo','Almuerzo'],['merienda','Merienda'],['cena','Cena']];
@@ -1957,7 +2209,7 @@ function vistaPlan(id){
         <label>Nota<input value="${esc(e.x)}" placeholder="Pausa abajo" onchange="edEj('${id}','${e.id}','x',this.value)"></label></div>
       <label>Link de video (opcional)<input type="url" inputmode="url" value="${esc(e.v)}" placeholder="https://youtube.com/..." onchange="edEj('${id}','${e.id}','v',this.value)"></label>
       <button type="button" class="btn sm danger" onclick="delEj('${id}','${e.id}')">${ic('trash','sm')}Quitar</button></div>`).join('') || '<p class="muted" style="margin-bottom:10px">Sin ejercicios: el cliente verá este día como descanso.</p>'}
-    <button type="button" class="btn block ghost" onclick="addEj('${id}')">${ic('plus','sm')}Agregar ejercicio</button>
+    <label style="margin-top:12px">Añadir desde la biblioteca<select id="lib_pick_${id}"><option value="">Selecciona un ejercicio…</option>${(db.cat.ejercicios||[]).filter(x=>x.activo!==false).map(x=>`<option value="${x.id}">${esc(x.nombre)} · ${esc(x.grupo)}</option>`).join('')}</select></label><button type="button" class="btn block" style="margin-top:8px" onclick="agregarEjercicioBiblioteca('${id}')">${ic('plus','sm')}Añadir ejercicio seleccionado</button><button type="button" class="btn block ghost" onclick="addEj('${id}')">${ic('plus','sm')}Agregar ejercicio manual</button>
     ${otros.length ? `<label style="margin-top:14px">Copiar la rutina de otro día<select onchange="copiarRutina('${id}',this.value)"><option value="">Elegir día…</option>${otros.map(([d, n]) => `<option value="${d}">${n}</option>`).join('')}</select></label>` : ''}</div>
   <div class="card"><div class="sec">${ic('leaf')}Alimentación del ${nombreDia(diaEd).toLowerCase()}</div>
     ${COMIDAS.map(([k, n]) => `<label>${n}<textarea class="ta" placeholder="Ej: 2 huevos revueltos, 1 tajada de aguacate, café sin azúcar" onchange="edComida('${id}','${k}',this.value)">${esc(cm[k] || '')}</textarea></label>`).join('')}
@@ -1993,7 +2245,7 @@ function diaPortalCard(c){
     ${selDias(d, 'setDiaPort')}
     <div class="muted" style="margin:-4px 0 10px;font-weight:700">${nombreDia(d)}${d === codigoHoy() ? ' · hoy' : ''}</div>
     <div class="sec" style="font-size:14px">${ic('dumb','sm')}Rutina</div>
-    ${ex.map(e => `<div class="ej"><div class="fila"><b>${esc(e.n)}</b>${e.s ? `<span class="chip y">${esc(e.s)}</span>` : ''}</div>${e.x ? `<div class="muted" style="margin-top:4px">${esc(e.x)}</div>` : ''}${urlOk(e.v) ? `<a class="video" href="${esc(e.v)}" target="_blank" rel="noopener noreferrer">${ic('eye','sm')}Ver video</a>` : ''}</div>`).join('') || `<p class="muted">${tieneRutina(c, d) || !Object.keys(c.rutina || {}).length ? 'Tu entrenador aún no ha cargado tu rutina.' : 'Día de descanso. Aprovecha para recuperar.'}</p>`}
+    ${ex.map(e => `<div class="ej"><div class="fila"><b>${esc(e.n)}</b>${e.s ? `<span class="chip y">${esc(e.s)}</span>` : ''}</div>${e.x ? `<div class="muted" style="margin-top:4px">${esc(e.x)}</div>` : ''}${e.libId && ejercicioPorId(e.libId) ? `<a class="video" href="#/ejercicio/${e.libId}">${ic('eye','sm')}Ver demostración y técnica</a>` : ''}${urlOk(e.v) ? `<a class="video" href="${esc(e.v)}" target="_blank" rel="noopener noreferrer">${ic('eye','sm')}Ver video</a>` : ''}</div>`).join('') || `<p class="muted">${tieneRutina(c, d) || !Object.keys(c.rutina || {}).length ? 'Tu entrenador aún no ha cargado tu rutina.' : 'Día de descanso. Aprovecha para recuperar.'}</p>`}
     <div class="sec" style="font-size:14px;margin-top:16px">${ic('leaf','sm')}Alimentación</div>
     ${comidas.length || cm.nota ? comidas.map(([k, n]) => `<div class="comida"><small>${n}</small><div>${esc(cm[k])}</div></div>`).join('') + (cm.nota ? `<div class="comida"><small>Nota del día</small><div>${esc(cm.nota)}</div></div>` : '') : '<p class="muted">Tu entrenador aún no ha cargado tu alimentación de este día.</p>'}</div>`;
 }
@@ -2256,7 +2508,7 @@ function vistaAjustes(){
     <button class="btn block danger" onclick="borrarTodo()">Borrar todos los datos</button></div>`;
 }
 function exportar(){ const b=new Blob([JSON.stringify({...db, tema:T},null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download='respaldo-gym-'+hoy()+'.json'; a.click(); }
-function importar(el){ const f=el.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.clientes||!d.cat) throw 0; const tm=d.tema; delete d.tema; db=d; asegurarAvisos(); guardarDB(); if(tm){ T={...T0, ideas:[], ...tm}; guardarTema(); aplicarTema(); } route(); }catch(e){ alert('Archivo no válido'); } }; r.readAsText(f); }
+function importar(el){ const f=el.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{ try{ const d=JSON.parse(r.result); if(!d.clientes||!d.cat) throw 0; const tm=d.tema; delete d.tema; db=d; asegurarAvisos(); asegurarBiblioteca(); guardarDB(); if(tm){ T={...T0, ideas:[], ...tm}; guardarTema(); aplicarTema(); } route(); }catch(e){ alert('Archivo no válido'); } }; r.readAsText(f); }
 function borrarTodo(){ if(!confirm('¿Borrar TODOS los clientes y pagos? No se puede deshacer.'))return; db={clientes:[],cat:CAT0()}; guardarDB(); route(); }
 function quitarDemo(){ db.clientes=db.clientes.filter(c=>!String(c.id).startsWith('demo')); guardarDB(); route(); }
 function cargarDemo(){
@@ -2277,6 +2529,7 @@ function cargarDemo(){
 }
 
 { const f = $('#fab'); f.href = waUrl('18292665369'); if (ES_ANDROID) f.removeAttribute('target'); }
+asegurarBiblioteca();
 arrancar();
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
