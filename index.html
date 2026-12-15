@@ -146,7 +146,10 @@ th{color:var(--y);font-weight:700}
 .cal-day.hoy{box-shadow:inset 0 0 0 2px var(--y);color:var(--text)}
 .cal-day.static{cursor:default}
 .qr-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;background:#ffffff;color:#111113;border-radius:16px;padding:16px;margin-top:12px}
-.qr-wrap canvas{width:196px;height:196px;image-rendering:pixelated}
+.qr-wrap canvas{width:240px;height:240px;max-width:100%;image-rendering:pixelated}
+.asq-ico{width:76px;height:76px;margin:4px auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(34,197,94,.14);color:var(--ok);box-shadow:0 0 22px rgba(34,197,94,.25)}
+.asq-ico .ic{width:38px;height:38px}
+.aviso-flot{position:fixed;left:50%;bottom:92px;transform:translateX(-50%);z-index:80;width:calc(100% - 32px);max-width:430px;padding:12px 14px;border-radius:14px;background:#111113;color:#fff;border:1px solid var(--y);font-size:13px;font-weight:700;line-height:1.4;box-shadow:0 8px 28px rgba(0,0,0,.5)}
 .qr-code-txt{font-size:11px;font-weight:700;letter-spacing:.04em;color:#444}
 .qr-actions{display:flex;gap:8px;width:100%;margin-top:4px}
 .qr-actions button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;border-radius:11px;font-size:12.5px;font-weight:800;cursor:pointer;font-family:inherit;border:1px solid #d4d4d8;background:#f4f4f5;color:#111113}
@@ -722,7 +725,8 @@ window.addEventListener('online', () => { if (hayNube() && esAdmin()) programarS
 /* ---------- pantallas de acceso ---------- */
 function pintar(html){ document.body.classList.add('portal'); $('#tabbar').innerHTML = ''; $('#app').innerHTML = html; window.scrollTo(0, 0); }
 function vistaEntrar(){
-  pintar(`<div class="dx-welcome">
+  const vieneDeQR = /^#\/asistencia\//.test(location.hash || '');
+  pintar(`${vieneDeQR ? `<div class="banner" style="display:block;margin-top:6px">${ic('qr','sm')} Para registrar la asistencia entra como <b>Administrador</b>.</div>` : ''}<div class="dx-welcome">
     <div class="logo-login">
       ${ic('dumb','lg')}
       <div class="dx-mark"><div class="dx-head">HÉCTOR</div>
@@ -744,6 +748,7 @@ function vistaEntrar(){
   <div id="lg_nuevo"><p class="muted" style="text-align:center;margin-bottom:10px">¿Eres cliente nuevo?</p>
     <button type="button" class="btn block ghost" onclick="vistaRegistro()">${ic('plus','sm')}Crear mi cuenta</button>
     <p class="muted" style="text-align:center;margin-top:14px">¿Ya eres cliente y no tienes tu código? Pídeselo a ${esc(T.nombre)} por WhatsApp.</p></div>`);
+  if (vieneDeQR){ $('#lg_rol').value = 'admin'; cambiarRolLogin(); }
 }
 function cambiarRolLogin(){
   const adm = $('#lg_rol').value === 'admin';
@@ -752,6 +757,7 @@ function cambiarRolLogin(){
 async function entrar(ev){
   ev.preventDefault();
   const adm = $('#lg_rol').value === 'admin', err = $('#lg_err'), btn = $('#lg_btn');
+  const destinoQR = adm && /^#\/asistencia\/[^\/]+$/.test(location.hash || '') ? location.hash : '';
   err.hidden = true; btn.disabled = true; btn.textContent = 'Entrando…';
   try{
     if (adm) await loginAdmin($('#lg_e').value.trim(), $('#lg_p').value);
@@ -760,7 +766,7 @@ async function entrar(ev){
     err.textContent = e.message || 'No se pudo entrar.'; err.hidden = false;
     btn.disabled = false; btn.innerHTML = ic('user','sm') + 'Entrar'; return;
   }
-  history.replaceState(null, '', location.pathname + location.search);
+  history.replaceState(null, '', location.pathname + location.search + destinoQR);
   arrancar();
 }
 async function cerrarSesion(){
@@ -773,7 +779,7 @@ async function cerrarSesion(){
       catch(e){ if (!confirm('Hay cambios que aún no se subieron a la nube y se perderían al salir. ¿Salir de todos modos?')) return; }
     }
     try{ localStorage.removeItem(KEY); }catch(e){}
-    ses = null; guardarSes(); snap = {}; catSnap = ''; accesos = {}; consents = {}; db = {clientes:[], cat:CAT0()};
+    ses = null; guardarSes(); snap = {}; catSnap = ''; accesos = {}; consents = {}; db = {clientes:[], cat:CAT0()}; syncAdminListo = false;
   }
   history.replaceState(null, '', location.pathname + location.search);
   route();
@@ -925,12 +931,14 @@ async function arrancar(){
     }
     return route();
   }
+  syncAdminListo = false;
   route();
   try{ await sincronizarAdmin(); estadoNube = 'ok'; }
   catch(e){
     if (e.sesion){ ses = null; guardarSes(); return route(); }
     estadoNube = sinRed(e) ? 'offline' : 'error';
   }
+  syncAdminListo = true;
   route();
 }
 
@@ -955,138 +963,126 @@ const obj2opts = (o, sel) => Object.entries(o).map(([k,v]) => `<option value="${
 const DIAS_META_ASIST = 28;
 const ASISTENCIAS_META_ASIST = 12;
 let mesCalVista = {};
-let camStream = null, camTimer = null;
+let camStream = null, camTimer = null, ultQRLeido = '', tQRLeido = 0;
 
+const URL_APP_FIJA = 'https://marte665-lab.github.io/hector-tu-entrenador-personal/';
+function urlBaseApp(){
+  try{
+    if (/^https?:$/.test(location.protocol) && !/^(localhost|127\.|10\.|192\.168\.)/.test(location.hostname))
+      return location.origin + location.pathname.replace(/index\.html$/, '');
+  }catch(e){}
+  return URL_APP_FIJA;
+}
+/* El QR guarda un enlace: la cámara del celular lo abre y la app registra la asistencia */
 function payloadQRCliente(c){
-  return `ASIST|CLI|${String(c.id).toUpperCase()}`;
+  return urlBaseApp() + '#/asistencia/' + encodeURIComponent(String(c.id));
 }
 
+/* Generador de códigos QR estándar (modo bytes/UTF-8, versiones 1 a 10, corrección de errores automática).
+   Devuelve una matriz de 0 y 1 lista para dibujar. Los lectores de cámara del celular lo leen directo. */
 function construirMatrizQR(texto){
-  const raw = String(texto || 'ASIST|CLI|0').toUpperCase();
-  const bytes = [];
-  for (let i = 0; i < raw.length && i < 28; i++){
-    const code = raw.charCodeAt(i);
-    bytes.push(code < 256 ? code : 63);
-  }
-
-  const exp = new Uint8Array(512), log = new Uint8Array(256);
-  let x = 1;
-  for (let i = 0; i < 255; i++){
-    exp[i] = x; log[x] = i;
-    x <<= 1; if (x & 0x100) x ^= 0x11d;
-  }
-  for (let i = 255; i < 512; i++) exp[i] = exp[i - 255];
-  const gfMul = (a, b) => (a && b) ? exp[log[a] + log[b]] : 0;
-  const rsGen = ecLen => {
-    let poly = [1];
-    for (let i = 0; i < ecLen; i++){
-      const nxt = new Array(poly.length + 1).fill(0);
-      for (let j = 0; j < poly.length; j++){
-        nxt[j] ^= poly[j];
-        nxt[j + 1] ^= gfMul(poly[j], exp[i]);
-      }
-      poly = nxt;
-    }
-    return poly;
-  };
-  const rsEncode = (data, ecLen) => {
-    const gen = rsGen(ecLen), out = new Array(ecLen).fill(0);
-    for (let i = 0; i < data.length; i++){
-      const factor = data[i] ^ out[0];
-      out.shift(); out.push(0);
-      for (let j = 0; j < ecLen; j++) out[j] ^= gfMul(gen[j], factor);
-    }
-    return out;
-  };
-
-  const v3 = bytes.length > 18;
-  const size = v3 ? 29 : 25;
-  const dataCap = v3 ? 55 : 34;
-  const ecLen = v3 ? 15 : 10;
+  const ECC_PB = [[7,10,15,20,26,18,20,24,30,18],[10,16,26,18,24,16,18,22,22,26],[13,22,18,26,18,24,18,22,20,24],[17,28,22,16,22,28,26,26,24,28]];
+  const ECC_NB = [[1,1,1,1,1,2,2,2,2,4],[1,1,1,2,2,4,4,4,5,5],[1,1,2,2,4,4,6,6,8,8],[1,1,2,4,4,4,5,6,8,8]];
+  const ECC_FMT = [1,0,3,2];
+  const datos = Array.from(new TextEncoder().encode(String(texto == null ? '' : texto)));
+  const rawMods = v => { let r = (16 * v + 128) * v + 64; if (v >= 2){ const na = Math.floor(v / 7) + 2; r -= (25 * na - 10) * na - 55; if (v >= 7) r -= 36; } return r; };
+  const dataCw = (v, e) => Math.floor(rawMods(v) / 8) - ECC_PB[e][v - 1] * ECC_NB[e][v - 1];
+  const bitsLong = v => 4 + (v < 10 ? 8 : 16) + 8 * datos.length;
+  let ver = 0;
+  for (let v = 1; v <= 10; v++){ if (bitsLong(v) <= dataCw(v, 0) * 8){ ver = v; break; } }
+  if (!ver) throw new Error('Texto demasiado largo para el QR');
+  let ecl = 0;
+  for (let e = 1; e <= 3; e++){ if (bitsLong(ver) <= dataCw(ver, e) * 8) ecl = e; }
 
   const bits = [];
-  const pushBits = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >> i) & 1); };
-  pushBits(0b0100, 4);
-  pushBits(bytes.length, 8);
-  bytes.forEach(b => pushBits(b, 8));
-  while (bits.length < dataCap * 8 && bits.length < (bytes.length * 8 + 16)) bits.push(0);
-  while (bits.length % 8 !== 0) bits.push(0);
+  const put = (val, n) => { for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1); };
+  put(4, 4); put(datos.length, ver < 10 ? 8 : 16); datos.forEach(b => put(b, 8));
+  const cap = dataCw(ver, ecl) * 8;
+  put(0, Math.min(4, cap - bits.length));
+  while (bits.length % 8) bits.push(0);
+  for (let p = 0xEC; bits.length < cap; p ^= 0xEC ^ 0x11) put(p, 8);
+  const dw = [];
+  for (let i = 0; i < bits.length; i += 8){ let w = 0; for (let j = 0; j < 8; j++) w = (w << 1) | bits[i + j]; dw.push(w); }
 
-  const dataWords = [];
-  for (let i = 0; i < bits.length && dataWords.length < dataCap; i += 8){
-    let w = 0;
-    for (let j = 0; j < 8; j++) w = (w << 1) | (bits[i + j] || 0);
-    dataWords.push(w);
+  const gmul = (a, b) => { let z = 0; for (let i = 7; i >= 0; i--){ z = (z << 1) ^ ((z >>> 7) * 0x11D); z ^= ((b >>> i) & 1) * a; } return z; };
+  const rsDiv = deg => { const r = new Array(deg).fill(0); r[deg - 1] = 1; let root = 1; for (let i = 0; i < deg; i++){ for (let j = 0; j < r.length; j++){ r[j] = gmul(r[j], root); if (j + 1 < r.length) r[j] ^= r[j + 1]; } root = gmul(root, 2); } return r; };
+  const rsRem = (d, div) => { const r = div.map(() => 0); d.forEach(b => { const f = b ^ r.shift(); r.push(0); div.forEach((c, i) => { r[i] ^= gmul(c, f); }); }); return r; };
+
+  const nb = ECC_NB[ecl][ver - 1], el = ECC_PB[ecl][ver - 1], raw = Math.floor(rawMods(ver) / 8);
+  const nShort = nb - raw % nb, shortLen = Math.floor(raw / nb), div = rsDiv(el), blocks = [];
+  for (let i = 0, k = 0; i < nb; i++){
+    const dat = dw.slice(k, k + shortLen - el + (i < nShort ? 0 : 1)); k += dat.length;
+    const ecc = rsRem(dat, div); if (i < nShort) dat.push(0); blocks.push(dat.concat(ecc));
   }
-  const pads = [0xEC, 0x11];
-  let pi = 0;
-  while (dataWords.length < dataCap){ dataWords.push(pads[pi++ % 2]); }
+  const cw = [];
+  for (let i = 0; i < blocks[0].length; i++) blocks.forEach((b, j) => { if (i !== shortLen - el || j >= nShort) cw.push(b[i]); });
 
-  const codewords = dataWords.concat(rsEncode(dataWords, ecLen));
-  const stream = [];
-  codewords.forEach(cw => { for (let i = 7; i >= 0; i--) stream.push((cw >> i) & 1); });
-
-  const mat = Array.from({length:size}, () => new Int8Array(size));
-  const isFunc = Array.from({length:size}, () => new Uint8Array(size));
-
-  const putFinder = (r0, c0) => {
-    for (let r = -1; r <= 7; r++){
-      for (let c = -1; c <= 7; c++){
-        const rr = r0 + r, cc = c0 + c;
-        if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
-        const on = (r >= 0 && r <= 6 && (c === 0 || c === 6)) ||
-                   (c >= 0 && c <= 6 && (r === 0 || r === 6)) ||
-                   (r >= 2 && r <= 4 && c >= 2 && c <= 4);
-        mat[rr][cc] = on ? 1 : 0;
-        isFunc[rr][cc] = 1;
-      }
-    }
+  const size = ver * 4 + 17;
+  const mod = Array.from({length:size}, () => new Array(size).fill(0));
+  const fn = Array.from({length:size}, () => new Array(size).fill(false));
+  const set = (x, y, v) => { mod[y][x] = v ? 1 : 0; fn[y][x] = true; };
+  for (let i = 0; i < size; i++){ set(6, i, i % 2 === 0); set(i, 6, i % 2 === 0); }
+  const finder = (x, y) => { for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++){ const d = Math.max(Math.abs(dx), Math.abs(dy)), xx = x + dx, yy = y + dy; if (xx >= 0 && xx < size && yy >= 0 && yy < size) set(xx, yy, d !== 2 && d !== 4); } };
+  finder(3, 3); finder(size - 4, 3); finder(3, size - 4);
+  let pos = [];
+  if (ver > 1){
+    const na = Math.floor(ver / 7) + 2, step = Math.ceil((ver * 4 + 4) / (na * 2 - 2)) * 2;
+    pos = [6]; for (let p = size - 7; pos.length < na; p -= step) pos.splice(1, 0, p);
+  }
+  pos.forEach((px, i) => pos.forEach((py, j) => {
+    if ((i === 0 && j === 0) || (i === 0 && j === pos.length - 1) || (i === pos.length - 1 && j === 0)) return;
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) set(px + dx, py + dy, Math.max(Math.abs(dx), Math.abs(dy)) !== 1);
+  }));
+  const formato = m => {
+    const d = (ECC_FMT[ecl] << 3) | m; let r = d;
+    for (let i = 0; i < 10; i++) r = (r << 1) ^ ((r >>> 9) * 0x537);
+    const b = ((d << 10) | r) ^ 0x5412, g = i => ((b >>> i) & 1) === 1;
+    for (let i = 0; i <= 5; i++) set(8, i, g(i));
+    set(8, 7, g(6)); set(8, 8, g(7)); set(7, 8, g(8));
+    for (let i = 9; i < 15; i++) set(14 - i, 8, g(i));
+    for (let i = 0; i < 8; i++) set(size - 1 - i, 8, g(i));
+    for (let i = 8; i < 15; i++) set(8, size - 15 + i, g(i));
+    set(8, size - 8, true);
   };
-  putFinder(0, 0);
-  putFinder(0, size - 7);
-  putFinder(size - 7, 0);
-
-  for (let i = 8; i < size - 8; i++){
-    const v = (i % 2 === 0) ? 1 : 0;
-    mat[6][i] = v; isFunc[6][i] = 1;
-    mat[i][6] = v; isFunc[i][6] = 1;
+  formato(0);
+  if (ver >= 7){
+    let r = ver; for (let i = 0; i < 12; i++) r = (r << 1) ^ ((r >>> 11) * 0x1F25);
+    const b = (ver << 12) | r;
+    for (let i = 0; i < 18; i++){ const v = ((b >>> i) & 1) === 1, a = size - 11 + i % 3, c = Math.floor(i / 3); set(a, c, v); set(c, a, v); }
   }
-  mat[size - 8][8] = 1; isFunc[size - 8][8] = 1;
-
-  for (let i = 0; i < 9; i++){
-    if (!isFunc[8][i]){ mat[8][i] = 0; isFunc[8][i] = 1; }
-    if (!isFunc[i][8]){ mat[i][8] = 0; isFunc[i][8] = 1; }
+  let k = 0;
+  for (let right = size - 1; right >= 1; right -= 2){
+    if (right === 6) right = 5;
+    for (let vert = 0; vert < size; vert++) for (let j = 0; j < 2; j++){
+      const x = right - j, up = ((right + 1) & 2) === 0, y = up ? size - 1 - vert : vert;
+      if (!fn[y][x] && k < cw.length * 8){ mod[y][x] = (cw[k >>> 3] >>> (7 - (k & 7))) & 1; k++; }
+    }
   }
-  for (let i = 0; i < 8; i++){
-    if (!isFunc[8][size - 1 - i]){ mat[8][size - 1 - i] = 0; isFunc[8][size - 1 - i] = 1; }
-    if (!isFunc[size - 1 - i][8]){ mat[size - 1 - i][8] = 0; isFunc[size - 1 - i][8] = 1; }
-  }
-
-  let idx = 0, dir = -1;
-  for (let col = size - 1; col >= 1; col -= 2){
-    if (col === 6) col = 5;
-    for (let k = 0; k < size; k++){
-      const r = dir === -1 ? (size - 1 - k) : k;
-      for (let dc = 0; dc < 2; dc++){
-        const c = col - dc;
-        if (isFunc[r][c]) continue;
-        let bit = stream[idx++] || 0;
-        if ((r + c) % 2 === 0) bit ^= 1;
-        mat[r][c] = bit ? 1 : 0;
+  const masks = [(x,y)=>(x+y)%2===0,(x,y)=>y%2===0,(x,y)=>x%3===0,(x,y)=>(x+y)%3===0,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2===0,(x,y)=>x*y%2+x*y%3===0,(x,y)=>(x*y%2+x*y%3)%2===0,(x,y)=>((x+y)%2+x*y%3)%2===0];
+  const aplicar = m => { for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) if (!fn[y][x] && masks[m](x, y)) mod[y][x] ^= 1; };
+  const penal = () => {
+    let p = 0;
+    for (let t = 0; t < 2; t++){
+      const g = (a, b) => t ? mod[b][a] : mod[a][b];
+      for (let a = 0; a < size; a++){
+        let run = 1, hist = '';
+        for (let b = 0; b < size; b++){
+          hist += g(a, b);
+          if (b > 0){ if (g(a, b) === g(a, b - 1)) run++; else { if (run >= 5) p += 3 + run - 5; run = 1; } }
+        }
+        if (run >= 5) p += 3 + run - 5;
+        const re = /10111010000|00001011101/g; let m; while ((m = re.exec(hist))){ p += 40; re.lastIndex = m.index + 1; }
       }
     }
-    dir = -dir;
-  }
-
-  const fmtBits = [1,1,1,0,1,1,0,0,0,0,0,0,1,0,1];
-  const p1 = [[8,0],[8,1],[8,2],[8,3],[8,4],[8,5],[8,7],[8,8],[7,8],[5,8],[4,8],[3,8],[2,8],[1,8],[0,8]];
-  const p2 = [[size-1,8],[size-2,8],[size-3,8],[size-4,8],[size-5,8],[size-6,8],[size-7,8],[8,size-8],[8,size-7],[8,size-6],[8,size-5],[8,size-4],[8,size-3],[8,size-2],[8,size-1]];
-  for (let i = 0; i < 15; i++){
-    const b = fmtBits[i];
-    const [r1, c1] = p1[i]; mat[r1][c1] = b;
-    const [r2, c2] = p2[i]; mat[r2][c2] = b;
-  }
-  return mat;
+    for (let y = 0; y < size - 1; y++) for (let x = 0; x < size - 1; x++){ const c = mod[y][x]; if (c === mod[y][x + 1] && c === mod[y + 1][x] && c === mod[y + 1][x + 1]) p += 3; }
+    let dark = 0; mod.forEach(r => r.forEach(c => { dark += c; }));
+    p += Math.floor(Math.abs(dark * 20 - size * size * 10) / (size * size)) * 10;
+    return p;
+  };
+  let mejor = 0, mejorP = Infinity;
+  for (let m = 0; m < 8; m++){ aplicar(m); formato(m); const p = penal(); if (p < mejorP){ mejorP = p; mejor = m; } aplicar(m); }
+  aplicar(mejor); formato(mejor);
+  return mod;
 }
 
 function dibujarQRCanvas(canvasId, texto){
@@ -1094,8 +1090,8 @@ function dibujarQRCanvas(canvasId, texto){
   if (!cv) return;
   const mat = construirMatrizQR(texto);
   const n = mat.length;
-  const quiet = 3;
-  const scale = 8;
+  const quiet = 4;
+  const scale = 10;
   const px = (n + quiet * 2) * scale;
   cv.width = px; cv.height = px;
   const ctx = cv.getContext('2d');
@@ -1158,8 +1154,11 @@ function generarTarjetaQRPNG(c){
 
   // Pie con código legible
   ctx.fillStyle = '#3f3f46';
-  ctx.font = 'bold 18px monospace';
-  ctx.fillText(payload, W / 2, oy + qrSize + 34);
+  ctx.font = 'bold 19px sans-serif';
+  ctx.fillText('Escanéalo con la cámara del celular', W / 2, oy + qrSize + 30);
+  ctx.fillStyle = '#71717a';
+  ctx.font = '15px sans-serif';
+  ctx.fillText('Control de asistencia', W / 2, oy + qrSize + 54);
 
   return cv.toDataURL('image/png');
 }
@@ -1335,30 +1334,85 @@ function marcarAsistenciaFecha(id, fechaStr, viaQR){
   return true;
 }
 
+/* ---------- asistencia por QR: el enlace del QR abre #/asistencia/<id> ---------- */
+let syncAdminListo = false, ultAsistQR = null;
+function idDeCodigoQR(raw){
+  const t = String(raw || '').trim();
+  const m = t.match(/#\/asistencia(?:-ok)?\/([^\/?#\s]+)/i);
+  let id = m ? m[1] : t;
+  const p = id.split('|');
+  if (p.length >= 3 && p[0].toUpperCase() === 'ASIST' && p[1].toUpperCase() === 'CLI') id = p[2];
+  try{ id = decodeURIComponent(id); }catch(e){}
+  return id;
+}
+const clientePorCodigo = raw => { const id = String(idDeCodigoQR(raw)).toLowerCase(); return db.clientes.find(x => String(x.id).toLowerCase() === id); };
+function avisoFlotante(msg){
+  const d = document.createElement('div'); d.className = 'aviso-flot'; d.setAttribute('role', 'status'); d.textContent = msg;
+  document.body.appendChild(d); setTimeout(() => d.remove(), 7000);
+}
 function procesarCodigoQRLeido(rawText){
-  const limpio = String(rawText || '').trim().toUpperCase();
-  const partes = limpio.split('|');
-  let targetId = '';
-  if (partes.length >= 3 && partes[0] === 'ASIST' && partes[1] === 'CLI'){
-    targetId = partes[2].toLowerCase();
-  } else {
-    targetId = limpio.toLowerCase();
-  }
-  const c = db.clientes.find(x => String(x.id).toLowerCase() === targetId);
-  if (!c){
-    alert(`Código QR no reconocido: ${limpio}`);
-    return false;
-  }
-  const ac = asegurarAsistencia(c);
-  if (!ac.activo){
-    if (confirm(`${c.nombre} tiene el control de asistencia apagado. ¿Activar y registrar asistencia de hoy?`)){
-      ac.activo = true;
-    } else {
-      return false;
-    }
-  }
+  const c = clientePorCodigo(rawText);
+  if (!c){ alert('Código QR no reconocido: ' + String(rawText || '').trim().slice(0, 60)); return false; }
   detenerCamaraQR();
-  return marcarAsistenciaFecha(c.id, hoy(), true);
+  const destino = '#/asistencia/' + encodeURIComponent(c.id);
+  if (location.hash === destino) route(); else location.hash = destino;
+  return true;
+}
+function pantallaAsist(cuerpo){
+  return topbar('Control de asistencia', '#/') + cuerpo;
+}
+function vistaAsistQR(raw){
+  if (!esAdmin()) return pantallaAsist('<div class="card" style="text-align:center"><p class="muted">Este código es solo para que tu entrenador registre tu asistencia.</p></div>');
+  if (!syncAdminListo) return pantallaAsist('<div class="card" style="text-align:center"><p class="muted">Buscando al cliente…</p></div>');
+  const c = clientePorCodigo(raw);
+  if (!c) return pantallaAsist(`<div class="card" style="text-align:center;border-color:var(--bad)"><div class="sec" style="justify-content:center">${ic('qr')}Código no reconocido</div>
+    <p class="muted" style="line-height:1.5">No encontré a ningún cliente con este código. Puede ser un QR viejo, de un cliente que ya no está, o falta conexión para traer tus clientes.</p>
+    <div class="actions" style="justify-content:center"><a class="btn sm" href="#/">Ir al inicio</a></div></div>`);
+  if (c.pendiente) return pantallaAsist(`<div class="card" style="text-align:center"><p class="muted">${esc(c.nombre)} todavía no está aprobado. Apruébalo primero desde su ficha.</p><div class="actions" style="justify-content:center"><a class="btn sm" href="#/cliente/${c.id}">Abrir ficha</a></div></div>`);
+  const ac = asegurarAsistencia(c);
+  if (!ac.activo) return pantallaAsist(`<div class="card" style="text-align:center"><div class="sec" style="justify-content:center">${ic('cal')}${esc(c.nombre)}</div>
+    <p class="muted" style="line-height:1.5;margin-bottom:12px">Su control de asistencia está apagado. ¿Lo activo y registro la asistencia de hoy?</p>
+    <div class="actions" style="justify-content:center"><button class="btn" onclick="activarYRegistrarQR('${c.id}')">${ic('check','sm')}Activar y registrar hoy</button><a class="btn ghost" href="#/">Cancelar</a></div></div>`);
+  const f = hoy(); let estado = 'ya';
+  if (!ac.attendances.includes(f)){
+    ac.attendances.push(f); ac.attendances.sort(); estado = 'nuevo';
+    guardarDB(); enviarAGoogleSheets(c, 'asistencia_qr', f, true);
+  }
+  ultAsistQR = {id:c.id, estado};
+  history.replaceState(null, '', '#/asistencia-ok/' + encodeURIComponent(c.id));
+  return vistaAsistOk(c.id);
+}
+function vistaAsistOk(raw){
+  if (!esAdmin()) return pantallaAsist('');
+  const c = clientePorCodigo(raw);
+  if (!c) return pantallaAsist('<div class="card"><p class="muted">No encontré a ese cliente.</p><a class="btn sm" href="#/">Ir al inicio</a></div>');
+  const st = estadoAsistenciaCliente(c), f = hoy(), registrada = asegurarAsistencia(c).attendances.includes(f);
+  const estado = !registrada ? 'falta' : (ultAsistQR && ultAsistQR.id === c.id ? ultAsistQR.estado : 'ya');
+  const titulo = estado === 'nuevo' ? 'ASISTENCIA REGISTRADA' : estado === 'ya' ? 'YA ESTABA REGISTRADA HOY' : 'SIN ASISTENCIA HOY';
+  return pantallaAsist(`<div class="card" style="text-align:center;border-color:${registrada ? 'var(--ok)' : 'var(--y)'}">
+      <div class="asq-ico">${ic(registrada ? 'check' : 'qr')}</div>
+      <div style="font-size:12px;font-weight:900;letter-spacing:.08em;color:${registrada ? 'var(--ok)' : 'var(--y)'}">${titulo}</div>
+      <div style="font-size:25px;font-weight:900;margin:6px 0">${esc(c.nombre)}</div>
+      <div class="muted">Hoy ${fdate(f)} · Asistencias del ciclo: <b style="color:var(--y)">${st.count} / ${ASISTENCIAS_META_ASIST}</b></div>
+      <div class="bar" style="margin-top:12px"><i style="width:${st.listos ? 100 : st.pct}%"></i></div>
+      ${st.listos ? '<div class="chip y" style="margin-top:10px">🎁 10% OFF LISTO</div>' : ''}
+    </div>
+    <div class="actions">
+      ${registrada ? `<a class="btn" href="#/cliente/${c.id}">Ver ficha</a><button class="btn ghost" onclick="quitarAsistHoy('${c.id}')">Deshacer</button>` : `<button class="btn" onclick="location.hash='#/asistencia/${encodeURIComponent(c.id)}'">${ic('check','sm')}Registrar hoy</button>`}
+      <a class="btn ghost" href="#/">Escanear otro</a>
+    </div>`);
+}
+function activarYRegistrarQR(id){
+  const c = find(id); if (!c) return;
+  const ac = asegurarAsistencia(c); ac.activo = true; if (!ac.cycleStartDate) ac.cycleStartDate = hoy();
+  guardarDB(); route();
+}
+function quitarAsistHoy(id){
+  const c = find(id); if (!c) return;
+  if (!confirm(`¿Quitar la asistencia de hoy de ${c.nombre}?`)) return;
+  const ac = asegurarAsistencia(c), i = ac.attendances.indexOf(hoy());
+  if (i >= 0){ ac.attendances.splice(i, 1); guardarDB(); enviarAGoogleSheets(c, 'asistencia_quitada', hoy(), true); }
+  ultAsistQR = null; route();
 }
 
 async function iniciarCamaraQR(){
@@ -1386,7 +1440,10 @@ async function iniciarCamaraQR(){
         try{
           const codes = await detector.detect(vid);
           if (codes && codes.length && codes[0].rawValue){
-            procesarCodigoQRLeido(codes[0].rawValue);
+            const crudo = codes[0].rawValue;
+            if (crudo === ultQRLeido && Date.now() - tQRLeido < 4000) return;
+            ultQRLeido = crudo; tQRLeido = Date.now();
+            procesarCodigoQRLeido(crudo);
           }
         }catch(e){}
       }, 450);
@@ -1480,7 +1537,7 @@ function escanerQRCard(){
     </div>
     <div class="grid2" style="margin-top:12px;align-items:end">
       <label style="margin-bottom:0">Código QR manual
-        <input id="qr_manual_in" placeholder="ASIST|CLI|..." autocapitalize="characters">
+        <input id="qr_manual_in" placeholder="Pega el enlace o código del QR" autocapitalize="none">
       </label>
       <button type="button" class="btn sm ghost" onclick="procesarCodigoQRLeido(document.getElementById('qr_manual_in').value)">Registrar QR</button>
     </div>
@@ -1532,7 +1589,7 @@ function asistenciaCard(c, esAdminVista){
         <div class="qr-wrap">
           <b style="font-size:14px">Código QR de ${esc(c.nombre)}</b>
           <canvas id="${qrId}" data-qr="${esc(qrPayload)}" aria-label="Código QR de asistencia"></canvas>
-          <span class="qr-code-txt">${esc(qrPayload)}</span>
+          <span class="qr-code-txt">Escanéalo con la cámara del celular</span>
           <div class="qr-actions">
             <button type="button" class="primary" onclick="descargarQRCliente('${c.id}')">${ic('down','sm')}Descargar PNG</button>
             <button type="button" onclick="imprimirQRCliente('${c.id}')">${ic('print','sm')}Imprimir</button>
@@ -1821,11 +1878,12 @@ function route(){
   }
   let parts = (location.hash || '#/').split('/');
   if (hayNube() && esCliente() && !(parts[1] === 'portal' && parts[2] === clienteInfo.id) && !['biblioteca','ejercicio'].includes(parts[1])){
+    if (parts[1] === 'asistencia' || parts[1] === 'asistencia-ok') setTimeout(() => avisoFlotante('Ese código es para que tu entrenador registre tu asistencia. Muéstraselo cuando llegues al gym.'), 400);
     history.replaceState(null, '', '#/portal/' + clienteInfo.id); parts = ['#', 'portal', clienteInfo.id];
   }
   const a = parts[1] || '', b = parts[2];
   const map = {'':vistaHome, clientes:vistaLista, nuevo:()=>vistaForm(), cliente:()=>vistaFicha(b), plan:()=>vistaPlan(b), editar:()=>vistaForm(find(b)),
-    avisos:vistaAvisos, aviso:()=>vistaAviso(b), biblioteca:vistaBiblioteca, ejercicio:()=>vistaEjercicio(b), pagos:vistaPagos, horarios:vistaHorarios, planes:vistaPlanes, ajustes:vistaAjustes, portal:()=>vistaPortal(b), personalizar:vistaPersonalizar};
+    avisos:vistaAvisos, aviso:()=>vistaAviso(b), biblioteca:vistaBiblioteca, ejercicio:()=>vistaEjercicio(b), pagos:vistaPagos, horarios:vistaHorarios, planes:vistaPlanes, ajustes:vistaAjustes, portal:()=>vistaPortal(b), personalizar:vistaPersonalizar, asistencia:()=>vistaAsistQR(b), 'asistencia-ok':()=>vistaAsistOk(b)};
   document.body.classList.toggle('portal', a === 'portal');
   portalIdActivo = a === 'portal' ? b : null;
   aplicarTema();
