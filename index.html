@@ -432,6 +432,138 @@ body.portal .dx-bottom-nav a span{display:block;white-space:nowrap;font-size:9px
 body.portal a:focus-visible,body.portal button:focus-visible{outline:3px solid #fff;outline-offset:3px}
 @media(max-width:360px){body.portal .dx-shortcuts-v2{gap:6px}body.portal .dx-shortcuts-v2 a{min-height:78px;padding:8px 3px}body.portal .dx-shortcuts-v2 b{font-size:10px}body.portal .dx-outline-btn{font-size:9px;padding:6px}}
 </style>
+<style id="nx-neon">
+/* ===== Diseño neón: portal del cliente, figuras de ejercicios, aviso corto y panel inferior ===== */
+.fg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 4px rgba(var(--yr),.85))}
+.fg .l{fill:none;stroke:var(--y);stroke-width:4.4;stroke-linecap:round;stroke-linejoin:round}
+.fg .far{opacity:.45}.fg .t{stroke-width:6.6}
+.fg .h{fill:var(--bg);stroke:var(--y);stroke-width:2.6}
+.fg .pd{fill:#fff}.fg .pl{fill:none;stroke:#fff;stroke-width:2.4}
+.fg .gr{stroke:rgba(255,255,255,.25);stroke-width:1}.fg .st{stroke:rgba(255,255,255,.4);stroke-width:2.4;stroke-linecap:round}
+.nx-demo{width:100%;height:100%}
+.dx-lib-card .media .nx-demo{height:100%;padding:6px}
+.nx-demo.big{height:210px;margin-bottom:12px;border:1px solid rgba(var(--yr),.35);border-radius:18px;background:#08080a;padding:8px}
+#nx-snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:200;display:flex;align-items:center;gap:12px;max-width:min(440px,calc(100% - 28px));width:max-content;padding:12px 14px;border-radius:14px;background:#17171b;color:#fff;border:1px solid rgba(var(--yr),.65);box-shadow:0 8px 28px rgba(0,0,0,.6);font-size:13.5px;font-weight:650;line-height:1.35;transition:opacity .22s,transform .22s}
+#nx-snack.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#nx-snack button{background:none;border:0;color:var(--y);font:inherit;font-weight:900;padding:4px 6px;letter-spacing:.02em}
+#nx-sheet-bg{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,0);transition:background .22s;display:flex;align-items:flex-end;justify-content:center}
+#nx-sheet-bg.on{background:rgba(0,0,0,.62)}
+#nx-sheet{width:100%;max-width:520px;background:#0e0e11;border:1.5px solid rgba(var(--yr),.55);border-bottom:0;border-radius:24px 24px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .24s ease;max-height:86vh;overflow:auto;box-shadow:0 -10px 40px rgba(var(--yr),.18)}
+#nx-sheet-bg.on #nx-sheet{transform:none}
+.nx-grip{width:44px;height:5px;border-radius:3px;background:#3a3a42;margin:0 auto 10px}
+#nx-sheet h3{font-size:16px;margin:0 0 12px;text-align:center}
+.nx-act{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 12px;margin-bottom:8px;border-radius:14px;border:1px solid #26262c;background:#141418;color:#fff;font:inherit;min-height:56px}
+.nx-act>.ic:first-child{color:var(--y);width:24px;height:24px}
+.nx-act span{flex:1}.nx-act b{display:block;font-size:14px}.nx-act small{color:#9a9aa3;font-size:12px}
+body.sheet-on{overflow:hidden}
+
+body.nx{background:#000;padding-bottom:calc(120px + env(safe-area-inset-bottom)) !important}
+body.nx:before{content:'';position:fixed;inset:3px;z-index:1500;pointer-events:none;border:1.5px solid rgba(var(--yr),.9);border-radius:30px;box-shadow:0 0 16px rgba(var(--yr),.5),inset 0 0 22px rgba(var(--yr),.2)}
+body.nx #app{max-width:460px;padding:max(18px,env(safe-area-inset-top)) 18px 0 !important;overflow:visible}
+body.nx .wa{bottom:calc(98px + env(safe-area-inset-bottom));right:16px;width:46px;height:46px;z-index:60}
+body.nx .wa svg{width:25px;height:25px}
+body.nx .banner{margin:0 0 10px}
+.nx-head{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.nx-brand{flex:1;min-width:0;font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nx-brand .ic{color:var(--y);fill:var(--y);width:14px;height:14px;stroke-width:1.4}
+.nx-bell{position:relative;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);color:#fff}
+.nx-bell i{position:absolute;top:-3px;right:-3px;min-width:17px;height:17px;border-radius:9px;background:var(--y);color:var(--on);font:900 10px/17px system-ui;text-align:center;font-style:normal;padding:0 4px}
+.nx-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(145deg,rgba(var(--yr),.4),#111);border:2px solid var(--y);font-weight:900;font-size:14px;box-shadow:0 0 12px rgba(var(--yr),.55)}
+.nx-avatar.big{width:64px;height:64px;font-size:22px}
+.nx-hi h1{font-size:31px;font-weight:900;letter-spacing:-.8px;margin:6px 0 0}
+.nx-hi h1 span{font-size:27px}
+.nx-hi p{color:#e8e8ee;font-size:14.5px;margin:2px 0 14px}
+.nx-card{position:relative;display:block;border:1.5px solid rgba(var(--yr),.6);border-radius:20px;background:linear-gradient(135deg,rgba(var(--yr),.13),rgba(10,10,12,.97) 60%),#08080a;box-shadow:0 0 18px rgba(var(--yr),.16),inset 0 0 20px rgba(var(--yr),.05);margin:0 0 11px;color:#fff}
+.nx-pad{padding:14px 15px}
+.nx-pill{display:inline-block;background:rgba(var(--yr),.9);color:var(--on);border-radius:8px;padding:4px 9px;font-size:10.5px;font-weight:900;letter-spacing:.03em}
+.nx-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;border:0;background:var(--y);color:var(--on);border-radius:12px;padding:10px 18px;font:inherit;font-weight:900;font-size:14px;margin-top:10px;box-shadow:0 0 18px rgba(var(--yr),.5)}
+.nx-btn.nx-full{display:flex;width:100%;padding:14px;border-radius:15px;margin:6px 0 4px;font-size:15px}
+.nx-btn.is-done{background:transparent;color:var(--ok);border:2px solid var(--ok);box-shadow:none}
+.nx-btn .ic{fill:var(--on);stroke:var(--on);width:13px;height:13px}
+.nx-rutina{padding:16px;min-height:162px;overflow:hidden;background:radial-gradient(circle at 82% 42%,rgba(var(--yr),.3),transparent 56%),linear-gradient(135deg,rgba(var(--yr),.1),#09090b 62%)}
+.nx-rtxt{position:relative;z-index:2;width:56%}
+.nx-rutina h2,.nx-rhead h2{font-size:22px;font-weight:900;line-height:1.08;margin:9px 0 6px;letter-spacing:-.4px}
+.nx-rutina p,.nx-rhead p{font-size:13px;color:#ececf0;margin:0 0 2px}
+.nx-hero-fig{position:absolute;right:-2px;top:4px;bottom:-2px;width:50%;z-index:1;display:flex;align-items:center;justify-content:center}
+.nx-hero-fig.rest{color:var(--y)}.nx-hero-fig.rest .ic{width:86px;height:86px;filter:drop-shadow(0 0 12px var(--y));stroke-width:1.4}
+.nx-comidas{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;min-height:84px;overflow:hidden}
+.nx-ico{flex:none;color:var(--y)}.nx-ico .ic{width:34px;height:34px;stroke-width:1.6;filter:drop-shadow(0 0 6px rgba(var(--yr),.7))}
+.nx-comidas>div{flex:1;min-width:0}
+.nx-comidas small{display:block;color:var(--y);font-weight:900;font-size:10.5px;letter-spacing:.03em}
+.nx-comidas b{display:block;font-size:15px;margin:2px 0}
+.nx-comidas em{display:block;font-style:normal;color:#c9c9d0;font-size:11px}
+.nx-bowl{flex:none;width:82px}.nx-bowl svg{width:100%;display:block}
+.nx-estado{display:flex;align-items:center;gap:12px;padding:12px 13px}
+.nx-check{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:#22c55e;color:#04210f}
+.nx-check .ic{width:20px;height:20px;stroke-width:3}
+.nx-estado.debe .nx-check{background:var(--bad);color:#2a0606}
+.nx-estado>div{flex:1;min-width:0}
+.nx-estado b{display:block;font-size:14px}.nx-estado b em{font-style:normal;color:var(--y)}
+.nx-estado small{display:block;color:#c9c9d0;font-size:11.5px;margin-top:2px}
+.nx-mini{flex:none;display:inline-flex;align-items:center;gap:3px;border:1.5px solid var(--y);border-radius:10px;color:var(--y);font-size:11.5px;font-weight:800;padding:6px 8px;white-space:nowrap}
+.nx-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 0 11px}
+.nx-tiles .nx-card{margin:0;min-height:78px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center;font-size:11.5px;font-weight:800;line-height:1.15;border-radius:15px;padding:8px 4px;border-color:rgba(var(--yr),.32);background:#0b0b0d;box-shadow:none}
+.nx-tiles .ic{width:27px;height:27px;color:var(--y);filter:drop-shadow(0 0 5px rgba(var(--yr),.6))}
+.nx-msg{display:flex;align-items:center;gap:12px;padding:12px 14px}
+.nx-msg>div{flex:1;min-width:0}
+.nx-msg small{display:block;color:var(--y);font-weight:800;font-size:12px}
+.nx-msg b{display:block;font-size:13.5px;line-height:1.35;margin-top:2px}
+.nx-trofeo{flex:none;color:var(--y)}.nx-trofeo .ic{width:34px;height:34px;filter:drop-shadow(0 0 7px rgba(var(--yr),.7))}
+.nx-msg>.ic{color:var(--y);flex:none}
+body.portal .tabbar.nxbar{display:flex;left:0;right:0;transform:none;bottom:0;width:auto;max-width:none;border-radius:0;border:0;border-top:1px solid rgba(var(--yr),.35);background:rgba(0,0,0,.97);padding:6px max(6px,calc(50% - 222px)) calc(8px + env(safe-area-inset-bottom));align-items:flex-end;gap:0;z-index:70;backdrop-filter:none}
+.tabbar.nxbar a,.tabbar.nxbar button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:#cfcfd6;font:700 10.5px system-ui;padding:6px 0;border:0;background:none;border-radius:0;min-height:46px}
+.tabbar.nxbar .ic{width:24px;height:24px}
+.tabbar.nxbar a.on{color:var(--y)}.tabbar.nxbar a.on .ic{filter:drop-shadow(0 0 6px var(--y))}
+.tabbar.nxbar .mid{flex:0 0 60px;width:60px;height:60px;min-height:60px;border-radius:50%;background:var(--y);color:var(--on);margin:-24px 4px 0;justify-content:center;box-shadow:0 0 0 5px #000,0 0 24px rgba(var(--yr),.75)}
+.tabbar.nxbar .mid .ic{width:30px;height:30px;stroke-width:2.8}
+.nx-page{margin:2px 0 12px}.nx-page h1{font-size:28px;font-weight:900;letter-spacing:-.6px}.nx-page small{color:#c9c9d0;font-size:13px}
+body.nx .dsel{margin:0 0 12px}
+body.nx .dsel button{border-radius:12px;background:#0b0b0d;border:1.5px solid rgba(var(--yr),.28);color:#e8e8ee}
+body.nx .dsel button.on{background:var(--y);border-color:var(--y);color:var(--on);box-shadow:0 0 14px rgba(var(--yr),.5)}
+body.nx .dsel button.hoy:not(.on){border-color:var(--y);color:var(--y)}
+.nx-rhead{padding:15px 16px}
+.nx-bar{height:8px;border-radius:5px;background:#1b1b20;margin:12px 0 5px;overflow:hidden}.nx-bar i{display:block;height:100%;background:var(--y);box-shadow:0 0 10px var(--y);border-radius:5px;transition:width .3s}
+.nx-sub{color:#b9b9c2;font-size:12px}
+.nx-ej{display:flex;align-items:center;gap:12px;padding:10px 12px 10px 10px}
+.nx-ej.hecho{opacity:.62;border-color:rgba(34,197,94,.55)}
+.nx-ejfig{flex:0 0 104px;height:104px;border-radius:14px;background:#08080a;border:1px solid rgba(var(--yr),.25);overflow:hidden;padding:3px}
+.nx-ejfig img{width:100%;height:100%;object-fit:cover;border-radius:11px}
+.nx-ejtxt{flex:1;min-width:0}
+.nx-ejtxt small{color:var(--y);font-weight:900;font-size:10px;letter-spacing:.04em}
+.nx-ejtxt b{display:block;font-size:15px;margin:1px 0 4px;line-height:1.2}
+.nx-chip{display:inline-block;border:1px solid rgba(var(--yr),.6);color:var(--y);border-radius:8px;padding:2px 8px;font-size:12px;font-weight:800}
+.nx-ejtxt p{font-size:12px;color:#c9c9d0;margin:5px 0 0}
+.nx-ejlinks{display:flex;gap:12px;margin-top:6px}.nx-ejlinks a{display:inline-flex;align-items:center;gap:4px;color:var(--y);font-size:12px;font-weight:800}
+.nx-tick{flex:none;width:42px;height:42px;border-radius:50%;border:2px solid rgba(255,255,255,.25);background:transparent;color:#555;display:grid;place-items:center}
+.nx-tick .ic{width:22px;height:22px;stroke-width:3}
+.nx-ej.hecho .nx-tick{background:#22c55e;border-color:#22c55e;color:#04210f}
+.nx-comida{display:flex;gap:13px;padding:14px}.nx-comida>div{flex:1;min-width:0}
+.nx-comida small{color:var(--y);font-weight:900;font-size:11px;letter-spacing:.04em}
+.nx-comida p{font-size:14px;line-height:1.45;margin:3px 0 0}
+.nx-emo{font-size:28px;line-height:1;flex:none}
+.nx-vacio{text-align:center;padding:30px 18px;color:#c9c9d0}.nx-vacio .ic{color:var(--y);width:38px;height:38px;margin-bottom:8px}
+.nx-tabs{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.nx-tabs a{flex:1;text-align:center;padding:9px 6px;border-radius:12px;border:1.5px solid rgba(var(--yr),.28);background:#0b0b0d;font-size:12.5px;font-weight:800;color:#e8e8ee;white-space:nowrap}
+.nx-tabs a.on{background:var(--y);color:var(--on);border-color:var(--y);box-shadow:0 0 14px rgba(var(--yr),.5)}
+.nx-sec{display:flex;align-items:center;gap:8px;font-weight:900;font-size:15px;margin-bottom:10px}.nx-sec .ic{color:var(--y)}
+.nx-tag{margin-left:auto;font-size:11px;font-weight:900;border-radius:8px;padding:3px 9px;border:1px solid #444;color:#ddd}.nx-tag.ok{border-color:#22c55e;color:#4ade80}.nx-tag.bad{border-color:var(--bad);color:var(--bad)}
+.nx-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.nx-stats div{background:#0b0b0d;border:1px solid rgba(var(--yr),.25);border-radius:13px;padding:10px 6px;text-align:center}
+.nx-stats small{display:block;color:#b9b9c2;font-size:11px}.nx-stats b{display:block;font-size:15px;margin-top:3px;color:#fff;overflow-wrap:anywhere}
+.nx-asist .card{background:transparent;border:0;box-shadow:none;padding:0;margin:0}
+.nx-movs .mov{border-color:#222}
+.nx-avisos .card{background:linear-gradient(135deg,rgba(var(--yr),.1),#09090b 60%);border:1.5px solid rgba(var(--yr),.5);border-radius:18px;box-shadow:0 0 14px rgba(var(--yr),.12)}
+.nx-perfil{display:flex;align-items:center;gap:14px;padding:16px}
+.nx-perfil b{display:block;font-size:19px}.nx-perfil small{display:block;color:#c9c9d0;margin:2px 0 6px}.nx-perfil .nx-tag{margin-left:0;display:inline-block}
+.nx-sw{display:flex;justify-content:space-between;gap:6px;margin:6px 0 10px}
+.nx-sw button{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;border:0;background:none;color:#e8e8ee;font:700 11px system-ui;padding:6px 0}
+.nx-sw i{width:34px;height:34px;border-radius:50%;border:2px solid rgba(255,255,255,.85)}
+.nx-sw .on i{outline:2px solid #fff;outline-offset:3px;transform:scale(1.1)}
+.nx-link{display:block;margin:8px auto 4px;background:none;border:0;color:var(--y);font:700 13px system-ui;text-decoration:underline}
+body.nx .card{background:linear-gradient(135deg,rgba(var(--yr),.08),#09090b 60%);border:1.5px solid rgba(var(--yr),.4);border-radius:18px}
+body.nx .btn.danger{margin-top:4px}
+@media(min-width:560px){body.nx:before{inset:6px}}
+</style>
 </head>
 <body>
 <div id="app"></div>
@@ -476,7 +608,17 @@ const P = {
   mega:'<path d="M4 10.2v3.6a1 1 0 0 0 1 1h2.2l5.3 4V5.2l-5.3 4H5a1 1 0 0 0-1 1z"/><path d="M16 9.2a4 4 0 0 1 0 5.6M18.6 6.6a7.7 7.7 0 0 1 0 10.8"/>',
   palette:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.5-1.2-2.7 0-.9.8-1.5 1.7-1.5H17a3.5 3.5 0 0 0 3.5-3.5C20.5 6.5 16.8 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.2" cy="7.6" r="1"/><circle cx="14.2" cy="7.6" r="1"/>',
   qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM17 17h3v3h-3zM14 20h3"/>',
-  print:'<path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="6" rx="1"/>'
+  print:'<path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="6" rx="1"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>',
+  trophy:'<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>',
+  utensils:'<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>',
+  alert:'<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+  crown:'<path d="m2 4 3 12h14l3-12-6 7-4-7-4 7-6-7zm3 16h14"/>',
+  gift:'<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/>',
+  share:'<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  play:'<path d="M7 4l13 8-13 8z" fill="currentColor"/>',
+  list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>'
 };
 const ic = (n, c = '') => `<svg class="ic ${c}" viewBox="0 0 24 24">${P[n] || ''}</svg>`;
 
@@ -723,7 +865,7 @@ function programarSync(){
 window.addEventListener('online', () => { if (hayNube() && esAdmin()) programarSync(); });
 
 /* ---------- pantallas de acceso ---------- */
-function pintar(html){ document.body.classList.add('portal'); $('#tabbar').innerHTML = ''; $('#app').innerHTML = html; window.scrollTo(0, 0); }
+function pintar(html){ document.body.classList.add('portal'); document.body.classList.remove('nx'); $('#tabbar').className = 'tabbar'; $('#tabbar').innerHTML = ''; $('#app').innerHTML = html; window.scrollTo(0, 0); }
 function vistaEntrar(){
   const vieneDeQR = /^#\/asistencia\//.test(location.hash || '');
   pintar(`${vieneDeQR ? `<div class="banner" style="display:block;margin-top:6px">${ic('qr','sm')} Para registrar la asistencia entra como <b>Administrador</b>.</div>` : ''}<div class="dx-welcome">
@@ -1346,10 +1488,6 @@ function idDeCodigoQR(raw){
   return id;
 }
 const clientePorCodigo = raw => { const id = String(idDeCodigoQR(raw)).toLowerCase(); return db.clientes.find(x => String(x.id).toLowerCase() === id); };
-function avisoFlotante(msg){
-  const d = document.createElement('div'); d.className = 'aviso-flot'; d.setAttribute('role', 'status'); d.textContent = msg;
-  document.body.appendChild(d); setTimeout(() => d.remove(), 7000);
-}
 function procesarCodigoQRLeido(rawText){
   const c = clientePorCodigo(rawText);
   if (!c){ alert('Código QR no reconocido: ' + String(rawText || '').trim().slice(0, 60)); return false; }
@@ -1730,7 +1868,8 @@ const lumi = ([r,g,b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 
 const sobreColor = rgb => { const L = lumi(rgb); return (L + .05) / .0565 >= 1.05 / (L + .05) ? '#17130a' : '#ffffff'; };
 function aplicarTema(){
   const a = ACENTOS[colorActivo()], f = FONDOS[T.fondo] || FONDOS.negro, L = Number(T.brillo) || 48;
-  const c1 = hsl2rgb(a.h, a.s, L), c2 = hsl2rgb(a.h, a.s, Math.max(L - 9, 20));
+  const nx = document.body.classList.contains('nx'), nc = nx ? NEON[neonActivo()].c : null;
+  const c1 = nc || hsl2rgb(a.h, a.s, L), c2 = nc ? nc.map(v => Math.round(v * .8)) : hsl2rgb(a.h, a.s, Math.max(L - 9, 20));
   const r = document.documentElement.style;
   r.setProperty('--y', `rgb(${c1})`); r.setProperty('--y2', `rgb(${c2})`); r.setProperty('--yr', c1.join(','));
   r.setProperty('--on', sobreColor(c1));
@@ -1844,18 +1983,18 @@ function vistaBiblioteca(){
 function renderBiblioteca(admin){
  const arr=(db.cat.ejercicios||[]).filter(e=>e.activo!==false && (!admin||filtroBiblioteca==='Todos'||e.grupo===filtroBiblioteca));
  if(!arr.length)return '<div class="dx-lib-empty">No hay ejercicios en esta categoría.</div>';
- return `<div class="dx-lib-grid">${arr.map(e=>`<article class="dx-lib-card"><a href="#/ejercicio/${e.id}"><div class="media">${urlOk(e.gif)?`<img src="${esc(e.gif)}" alt="Demostración de ${esc(e.nombre)}" loading="lazy">`:'🏋️'}</div></a><div class="body"><b>${esc(e.nombre)}</b><small>${esc(e.grupo)} · ${esc(e.equipo)}</small><div class="dx-lib-tags"><span>${esc(e.series||'—')} series</span><span>${esc(e.reps||'—')} reps</span></div><div class="dx-lib-actions"><a class="btn sm" href="#/ejercicio/${e.id}">Ver ficha</a>${admin?`<button class="btn sm ghost" onclick="editarEjercicio('${e.id}')">Editar</button>`:''}</div></div></article>`).join('')}</div>`;
+ return `<div class="dx-lib-grid">${arr.map(e=>`<article class="dx-lib-card"><a href="#/ejercicio/${e.id}"><div class="media">${demoEjercicio(e)}</div></a><div class="body"><b>${esc(e.nombre)}</b><small>${esc(e.grupo)} · ${esc(e.equipo)}</small><div class="dx-lib-tags"><span>${esc(e.series||'—')} series</span><span>${esc(e.reps||'—')} reps</span></div><div class="dx-lib-actions"><a class="btn sm" href="#/ejercicio/${e.id}">Ver ficha</a>${admin?`<button class="btn sm ghost" onclick="editarEjercicio('${e.id}')">Editar</button>`:''}</div></div></article>`).join('')}</div>`;
 }
 function vistaEjercicio(id){
  const e=ejercicioPorId(id); if(!e)return topbar('Ejercicio','#/biblioteca')+vacio('dumb','No encontramos este ejercicio.');
  const back=esCliente()?'#/portal/'+(clienteInfo?.id||''):'#/biblioteca';
- return topbar(e.nombre,back)+`${urlOk(e.gif)?`<img class="dx-lib-detail-media" src="${esc(e.gif)}" alt="Demostración animada de ${esc(e.nombre)}">`:`<div class="dx-lib-hero" style="text-align:center;font-size:44px">🏋️</div>`}<div class="card"><div class="dx-lib-tags"><span>${esc(e.grupo)}</span><span>${esc(e.equipo)}</span><span>${esc(e.nivel||'')}</span></div><h2 style="font-size:20px;margin:5px 0 8px">${esc(e.nombre)}</h2><p class="muted">Músculos trabajados: ${esc(e.musculos||'—')}</p><div class="stats" style="margin-top:14px"><div><b>${esc(e.series||'—')}</b><span>Series</span></div><div><b>${esc(e.reps||'—')}</b><span>Repeticiones</span></div><div><b>${esc(e.descanso||'—')}</b><span>Descanso</span></div></div></div><div class="card"><div class="sec">${ic('list')}Cómo realizarlo</div>${(e.pasos||[]).map((x,i)=>`<div class="dx-lib-step"><b>${i+1}.</b> ${esc(x)}</div>`).join('')}</div><div class="card"><div class="sec">${ic('alert')}Errores comunes</div>${(e.errores||[]).map(x=>`<div class="dx-lib-step">• ${esc(x)}</div>`).join('')||'<p class="muted">Sin errores añadidos.</p>'}<p class="muted" style="margin-top:12px"><b>Consejo:</b> ${esc(e.consejo||'Prioriza una ejecución controlada.')}</p></div>${!esCliente()?`<button class="btn block ghost" onclick="editarEjercicio('${e.id}')">Editar ejercicio</button>`:''}`;
+ return topbar(e.nombre,back)+`${demoEjercicio(e,'big')}<div class="card"><div class="dx-lib-tags"><span>${esc(e.grupo)}</span><span>${esc(e.equipo)}</span><span>${esc(e.nivel||'')}</span></div><h2 style="font-size:20px;margin:5px 0 8px">${esc(e.nombre)}</h2><p class="muted">Músculos trabajados: ${esc(e.musculos||'—')}</p><div class="stats" style="margin-top:14px"><div><b>${esc(e.series||'—')}</b><span>Series</span></div><div><b>${esc(e.reps||'—')}</b><span>Repeticiones</span></div><div><b>${esc(e.descanso||'—')}</b><span>Descanso</span></div></div></div><div class="card"><div class="sec">${ic('list')}Cómo realizarlo</div>${(e.pasos||[]).map((x,i)=>`<div class="dx-lib-step"><b>${i+1}.</b> ${esc(x)}</div>`).join('')}</div><div class="card"><div class="sec">${ic('alert')}Errores comunes</div>${(e.errores||[]).map(x=>`<div class="dx-lib-step">• ${esc(x)}</div>`).join('')||'<p class="muted">Sin errores añadidos.</p>'}<p class="muted" style="margin-top:12px"><b>Consejo:</b> ${esc(e.consejo||'Prioriza una ejecución controlada.')}</p></div>${!esCliente()?`<button class="btn block ghost" onclick="editarEjercicio('${e.id}')">Editar ejercicio</button>`:''}`;
 }
 function nuevoEjercicio(){editarEjercicio(null);}
 function editarEjercicio(id){
  const e=id?ejercicioPorId(id):{nombre:'',grupo:'Piernas',equipo:'Peso corporal',musculos:'',series:'3',reps:'10–12',descanso:'60–90 s',nivel:'Principiante',gif:'',pasos:[],errores:[],consejo:'',activo:true}; if(!e)return;
  const val=(k)=>esc(e[k]||'');
- $('#app').innerHTML=topbar(id?'Editar ejercicio':'Nuevo ejercicio','#/biblioteca')+`<form class="card" onsubmit="guardarEjercicio(event,'${id||''}')"><label>Nombre del ejercicio<input id="ej_nombre" required value="${val('nombre')}"></label><div class="grid2"><label>Grupo muscular<input id="ej_grupo" required value="${val('grupo')}"></label><label>Equipo<input id="ej_equipo" value="${val('equipo')}"></label></div><label>Músculos trabajados<input id="ej_musculos" value="${val('musculos')}"></label><div class="grid2"><label>Series<input id="ej_series" value="${val('series')}"></label><label>Repeticiones<input id="ej_reps" value="${val('reps')}"></label></div><div class="grid2"><label>Descanso<input id="ej_descanso" value="${val('descanso')}"></label><label>Nivel<input id="ej_nivel" value="${val('nivel')}"></label></div><label>URL pública del GIF demostrativo<input id="ej_gif" type="url" inputmode="url" value="${val('gif')}" placeholder="https://.../ejercicio.gif"><small class="muted">Usa un GIF propio alojado en una dirección HTTPS. La ficha funciona sin GIF mientras preparas la animación Mini yo.</small></label><label>Pasos de ejecución (uno por línea)<textarea id="ej_pasos" rows="5">${esc((e.pasos||[]).join('\n'))}</textarea></label><label>Errores comunes (uno por línea)<textarea id="ej_errores" rows="4">${esc((e.errores||[]).join('\n'))}</textarea></label><label>Consejo técnico<textarea id="ej_consejo">${val('consejo')}</textarea></label><label><input id="ej_activo" type="checkbox" ${e.activo!==false?'checked':''} style="width:auto"> Ejercicio activo</label><button class="btn block" type="submit">Guardar ejercicio</button></form>`;
+ $('#app').innerHTML=topbar(id?'Editar ejercicio':'Nuevo ejercicio','#/biblioteca')+`<form class="card" onsubmit="guardarEjercicio(event,'${id||''}')"><label>Nombre del ejercicio<input id="ej_nombre" required value="${val('nombre')}"></label><div class="grid2"><label>Grupo muscular<input id="ej_grupo" required value="${val('grupo')}"></label><label>Equipo<input id="ej_equipo" value="${val('equipo')}"></label></div><label>Músculos trabajados<input id="ej_musculos" value="${val('musculos')}"></label><div class="grid2"><label>Series<input id="ej_series" value="${val('series')}"></label><label>Repeticiones<input id="ej_reps" value="${val('reps')}"></label></div><div class="grid2"><label>Descanso<input id="ej_descanso" value="${val('descanso')}"></label><label>Nivel<input id="ej_nivel" value="${val('nivel')}"></label></div><label>URL pública del GIF demostrativo<input id="ej_gif" type="url" inputmode="url" value="${val('gif')}" placeholder="https://.../ejercicio.gif"><small class="muted">Usa un GIF propio alojado en una dirección HTTPS. Si lo dejas vacío, la app muestra una animación automática del ejercicio.</small></label><label>Pasos de ejecución (uno por línea)<textarea id="ej_pasos" rows="5">${esc((e.pasos||[]).join('\n'))}</textarea></label><label>Errores comunes (uno por línea)<textarea id="ej_errores" rows="4">${esc((e.errores||[]).join('\n'))}</textarea></label><label>Consejo técnico<textarea id="ej_consejo">${val('consejo')}</textarea></label><label><input id="ej_activo" type="checkbox" ${e.activo!==false?'checked':''} style="width:auto"> Ejercicio activo</label><button class="btn block" type="submit">Guardar ejercicio</button></form>`;
 }
 function guardarEjercicio(ev,id){
  ev.preventDefault(); const e=id?ejercicioPorId(id):{id:'ej-'+uid(),activo:true};
@@ -1883,12 +2022,15 @@ function route(){
   }
   const a = parts[1] || '', b = parts[2];
   const map = {'':vistaHome, clientes:vistaLista, nuevo:()=>vistaForm(), cliente:()=>vistaFicha(b), plan:()=>vistaPlan(b), editar:()=>vistaForm(find(b)),
-    avisos:vistaAvisos, aviso:()=>vistaAviso(b), biblioteca:vistaBiblioteca, ejercicio:()=>vistaEjercicio(b), pagos:vistaPagos, horarios:vistaHorarios, planes:vistaPlanes, ajustes:vistaAjustes, portal:()=>vistaPortal(b), personalizar:vistaPersonalizar, asistencia:()=>vistaAsistQR(b), 'asistencia-ok':()=>vistaAsistOk(b)};
+    avisos:vistaAvisos, aviso:()=>vistaAviso(b), biblioteca:vistaBiblioteca, ejercicio:()=>vistaEjercicio(b), pagos:vistaPagos, horarios:vistaHorarios, planes:vistaPlanes, ajustes:vistaAjustes, portal:()=>vistaPortal(b, parts[3], parts[4]), personalizar:vistaPersonalizar, asistencia:()=>vistaAsistQR(b), 'asistencia-ok':()=>vistaAsistOk(b)};
+  cerrarSheet(true);
   document.body.classList.toggle('portal', a === 'portal');
+  document.body.classList.toggle('nx', a === 'portal');
   portalIdActivo = a === 'portal' ? b : null;
   aplicarTema();
   $('#app').innerHTML = (map[a] || vistaHome)();
-  $('#tabbar').innerHTML = TABS.map(([r,i,l]) => `<a href="#/${r}" class="${r === a ? 'on' : ''}">${ic(i)}${l}</a>`).join('');
+  $('#tabbar').className = a === 'portal' ? 'tabbar nxbar' : 'tabbar';
+  $('#tabbar').innerHTML = a === 'portal' ? navPortal(b, parts[3] || '') : TABS.map(([r,i,l]) => `<a href="#/${r}" class="${r === a ? 'on' : ''}">${ic(i)}${l}</a>`).join('');
   renderizarTodosLosQR();
   window.scrollTo(0,0);
   revisarSolicitudes();
@@ -2156,12 +2298,6 @@ function toggleActivo(id){
 function eliminar(id){ if(!confirm('¿Eliminar este cliente y todo su historial?'))return; db.clientes=db.clientes.filter(c=>c.id!==id); guardarDB(); location.hash='#/clientes'; }
 
 /* ================= portal del cliente ================= */
-const colorCard = id => { const cliente = find(id); return `<div class="card dx-colors"><div class="sec">${ic('palette')}Elige tu color favorito</div>
-  <div class="dx-swatches">
-    ${[['oro','Amarillo'],['esmeralda','Verde'],['azul','Azul'],['rosa','Rosado'],['morado','Morado']].map(([k,n]) => `<button type="button" class="dx-swatch ${(cliente && cliente.colorCliente ? cliente.colorCliente : T.colorCliente) === k ? 'on' : ''}" aria-label="${n}" title="${n}" onclick="setColorCliente('${id}','${k}')"><i style="background:${rgbA(k)}"></i><span>${n}</span></button>`).join('')}
-  </div>
-  <p class="muted" style="margin-top:8px">Tu elección se guarda en tu perfil.</p></div>`; };
-function setColorCliente(id,k){ const c=find(id); if(!c || !ACENTOS[k]) return; c.colorCliente=k; guardarDB(); aplicarTema(); conservarScroll(route); }
 function guiaRapidaCliente(id){
   const key='definition-x-guia-vista-'+id;
   let vista=false; try{ vista=localStorage.getItem(key)==='1'; }catch(e){}
@@ -2192,56 +2328,357 @@ function guiaRapidaClienteForzada(id){
   return guiaRapidaCliente(id);
 }
 
-function vistaPortal(id){
-  const c = find(id); if (!c) return topbar('Cliente','#/clientes') + vacio('users','Cliente no encontrado.');
-  const k = cuenta(c), pl = planDe(c), sem = semana(c), pc = proximoCobro(c);
-  const d = codigoHoy(), ex = ((c.rutina || {})[d] || []).filter(e => e.n), cm = (c.comidas || {})[d] || {};
-  const comidas = COMIDAS.filter(([key]) => cm[key]);
-  const keyDone = 'definition-x-rutina-'+c.id+'-'+hoy();
-  const done = localStorage.getItem(keyDone) === '1';
-  const mensajeDia = (db.cat && db.cat.mensajesDia && db.cat.mensajesDia[d]) || ({L:'¡Comienza la semana con energía! Hoy es una nueva oportunidad para avanzar.',M:'La constancia se construye con pequeñas decisiones. ¡Sigue!',X:'Mitad de semana: mantén el enfoque en tu salud.',J:'No te rindas. Tu esfuerzo de hoy cuenta.',V:'Termina la semana con orgullo por lo que estás construyendo.',S:'Dedícate tiempo. Tu bienestar también es una prioridad.',D:'Recupérate, hidrátate y prepárate para una nueva semana.'}[d]);
-  const diasRutina = ex.length ? `${ex.length} ejercicio${ex.length===1?'':'s'} · ${ex[0].s ? esc(ex[0].s)+' series' : 'Plan de hoy'}` : 'Tu entrenador actualizará tu rutina';
-  return `${esCliente() ? '' : `<div class="banner">${ic('eye','sm')}<span>Vista previa de ${esc(c.nombre.split(' ')[0])}. <a href="#/cliente/${c.id}" style="text-decoration:underline">Volver a su ficha</a></span></div>`}
-  <header class="dx-app-header"><div class="dx-brand-mini"><span class="dx-brand-mark">H</span><div><b>HÉCTOR</b><small>TU ENTRENADOR PERSONAL</small></div></div><div class="dx-head-actions"><a href="#/avisos" aria-label="Avisos">${ic('mega')}</a><a href="#/personalizar" class="dx-avatar">${esc(ini(c.nombre))}</a></div></header>
-  <section class="dx-greeting" id="top"><div class="dx-eyebrow">DEFINITION GYM X · ${nombreDia(d).toUpperCase()}</div><h1>¡Hola, ${esc(c.nombre.split(' ')[0])}! <span>💪</span></h1><p>Vamos por tus objetivos.</p></section>
-  <section class="dx-coach-message"><div class="dx-trophy">${ic('target','lg')}</div><div><b>MENSAJE DEL ENTRENADOR</b><p>${esc(mensajeDia)}</p></div><span class="dx-message-arrow">${ic('chev')}</span></section>
-  <section class="dx-workout-card" id="rutina"><div class="dx-workout-copy"><span class="dx-kicker">TU RUTINA DE HOY</span><h2>${esc(ex.length ? (c.rutina[d][0].grupo || 'Entrenamiento del día') : 'Tu entrenamiento')}</h2><p>${diasRutina}</p><p class="dx-reps">${ex.length && ex[0].x ? esc(ex[0].x) : 'Disciplina hoy, resultados mañana.'}</p><a class="dx-primary-btn" href="#/plan/${c.id}">Ver rutina ${ic('chev','sm')}</a></div><div class="dx-workout-art" aria-hidden="true"><span>🏋️‍♀️</span></div></section>
-  <section class="dx-meal-card" id="nutricion"><div class="dx-meal-icon">${ic('leaf','lg')}</div><div class="dx-meal-copy"><span class="dx-kicker">TUS COMIDAS DE HOY</span><b>${comidas.length ? 'Plan nutricional disponible' : 'Tu alimentación diaria'}</b><small>${comidas.length ? comidas.map(([key,label])=>label).join(' · ') : 'Desayuno · Almuerzo · Merienda · Cena'}</small></div><div class="dx-meal-art" aria-hidden="true">🥗</div><a class="dx-card-hit" href="#/plan/${c.id}" aria-label="Ver alimentación"></a></section>
-  <section class="dx-status-card"><div class="dx-status-icon">${ic(k.saldo>0?'wallet':'check','lg')}</div><div class="dx-status-copy"><b>${k.saldo > 0 ? 'Tu plan tiene un balance pendiente' : 'Tu Plan está al Día'}</b><small>${pc ? 'Próximo pago: '+fdate(pc) : 'Consulta aquí el estado de tu plan'}</small></div><a href="#/portal/${c.id}" onclick="document.getElementById('pago-detalle')?.scrollIntoView({behavior:'smooth'});return false" class="dx-outline-btn">Ver detalles ${ic('chev','sm')}</a></section>
-  <section class="dx-shortcuts-v2" aria-label="Accesos rápidos">
-    <a href="#/plan/${c.id}">${ic('dumb')}<b>Plan</b><small>Entrenamiento</small></a>
-    <a href="#/avisos" aria-label="Información para referidos">${ic('users')}<b>Referidos</b><small>Consulta información</small></a>
-    <a href="#/portal/${c.id}" onclick="document.getElementById('asistencia')?.scrollIntoView({behavior:'smooth'});return false">${ic('cal')}<b>Asistencia</b><small>Mis visitas</small></a>
-    <a href="#/portal/${c.id}" onclick="document.getElementById('progreso')?.scrollIntoView({behavior:'smooth'});return false">${ic('chart')}<b>Progreso</b><small>Mis medidas</small></a>
-    <a href="#/portal/${c.id}" onclick="document.getElementById('pago-detalle')?.scrollIntoView({behavior:'smooth'});return false">${ic('wallet')}<b>Pagos</b><small>Mi historial</small></a>
-    <a href="#/avisos">${ic('mega')}<b>Avisos</b><small>Información</small></a>
-    <a href="#/biblioteca">${ic('dumb')}<b>Ejercicios</b><small>Biblioteca</small></a>
-  </section>
-  <section class="dx-section-card"><div class="dx-section-heading"><div><span class="dx-kicker">TU DÍA</span><h3>Entrenamiento de hoy</h3></div><span class="dx-day-tag">${nombreDia(d)}</span></div>
-    ${ex.map(e=>`<div class="dx-exercise-row"><span class="dx-exercise-icon">${ic('dumb')}</span><div><b>${esc(e.n)}</b><small>${e.s?esc(e.s)+' series':''}${e.x?' · '+esc(e.x):''}</small>${e.libId && ejercicioPorId(e.libId) ? `<a class="video" href="#/ejercicio/${e.libId}">${ic('eye','sm')}Ver demostración y técnica</a>` : ''}${urlOk(e.v)?`<a class="video" href="${esc(e.v)}" target="_blank" rel="noopener noreferrer">${ic('eye','sm')} Ver demostración</a>`:''}</div></div>`).join('') || `<p class="muted">${tieneRutina(c,d)?'Tu entrenador aún no ha cargado ejercicios para hoy.':'Hoy no tienes ejercicios asignados. Aprovecha para recuperarte.'}</p>`}
-    <button type="button" class="dx-complete-btn ${done?'is-done':''}" onclick="marcarRutinaCompletada('${c.id}')">${done?'✓ Rutina completada':'Marcar rutina como completada'}</button><p id="dx_done_msg" class="muted dx-done-note">${done?'¡Excelente trabajo! Sigue cuidando de ti.':'Marca tu rutina cuando termines de entrenar.'}</p>
-  </section>
-  <section class="dx-section-card dx-food-list"><div class="dx-section-heading"><div><span class="dx-kicker">ALIMENTACIÓN</span><h3>Comidas de hoy</h3></div><a href="#/plan/${c.id}">Ver plan</a></div>
-    ${comidas.length ? comidas.map(([key,label])=>`<div class="dx-food-row"><span>${ic('leaf','sm')}</span><div><small>${label}</small><p>${esc(cm[key])}</p></div></div>`).join('')+(cm.nota?`<p class="muted">${esc(cm.nota)}</p>`:'') : '<p class="muted">Tu entrenador aún no ha cargado la alimentación de hoy.</p>'}
-  </section>
-  <section class="dx-section-card" id="asistencia"><div class="dx-section-heading"><div><span class="dx-kicker">CONSTANCIA</span><h3>Mi asistencia</h3></div></div>${asistenciaCard(c,false)}</section>
-  <section class="dx-section-card" id="progreso"><div class="dx-section-heading"><div><span class="dx-kicker">TU TRANSFORMACIÓN</span><h3>Progreso y medidas</h3></div></div>${grafica(c.medidas)}${cambioPeso(c.medidas)}${medidasPortal(c)}</section>
-  <section class="dx-section-card" id="pago-detalle"><div class="dx-section-heading"><div><span class="dx-kicker">TU CUENTA</span><h3>Estado de pagos</h3></div><span class="pill ${k.saldo>0?'bad':'ok'}">${k.saldo>0?'Pendiente':'Al día'}</span></div><div class="dx-payment-summary"><div><small>Balance</small><b>${money(k.saldo)}</b></div><div><small>Próximo pago</small><b>${pc?fdate(pc):'—'}</b></div><div><small>Plan</small><b>${esc(pl.nombre)}</b></div></div>${movs(c,false)}</section>
-  ${avisosPortal(c,k,pc)}
-  ${colorCard(c.id)}
-  ${esCliente() ? cuentaCliente() : ''}
-  ${esCliente() ? guiaRapidaCliente(c.id) : ''}
-  ${esCliente() ? `<button type="button" class="dx-guide-link" onclick="abrirGuiaCliente('${c.id}')">Ver guía rápida de la aplicación</button>` : ''}
-  <nav class="dx-bottom-nav" aria-label="Navegación principal"><a class="active" href="#/portal/${c.id}" onclick="document.getElementById('top')?.scrollIntoView({behavior:'smooth'});return false">${ic('home')}<span>Inicio</span></a><a href="#/portal/${c.id}" onclick="document.getElementById('rutina')?.scrollIntoView({behavior:'smooth'});return false">${ic('dumb')}<span>Rutina</span></a><a class="center" href="#/plan/${c.id}" aria-label="Abrir planificación">${ic('plus')}</a><a href="#/portal/${c.id}" onclick="document.getElementById('nutricion')?.scrollIntoView({behavior:'smooth'});return false">${ic('utensils')}<span>Nutrición</span></a><a href="#/portal/${c.id}" onclick="document.getElementById('color-cliente')?.scrollIntoView({behavior:'smooth'});return false">${ic('user')}<span>Perfil</span></a></nav>`;
+/* ================= animaciones de ejercicios: figura propia en SVG (sin internet, sin derechos de autor) ================= */
+const FG = (() => {
+  const LT = 24, LTH = 20, LSH = 20, LUA = 13, LFA = 13, G = 90, X0 = 46, N = 14;
+  const rd = d => d * Math.PI / 180, sn = a => Math.sin(rd(a)), cs = a => Math.cos(rd(a));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const sua = t => t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+  const f1 = v => (Math.round(v * 10) / 10);
+  /* cinemática inversa de dos huesos: ángulos medidos desde "hacia abajo"; bend=+1 rodilla adelante, -1 codo atrás */
+  function ik(P0, T, L1, L2, bend){
+    const dx = T[0] - P0[0], dy = T[1] - P0[1];
+    const d = Math.max(Math.abs(L1 - L2) + .05, Math.min(Math.hypot(dx, dy), L1 + L2 - .05));
+    const base = Math.atan2(dx, dy), a = Math.acos((L1 * L1 + d * d - L2 * L2) / (2 * L1 * d)), t1 = base + bend * a;
+    const E = [P0[0] + L1 * Math.sin(t1), P0[1] + L1 * Math.cos(t1)];
+    return [t1 * 180 / Math.PI, Math.atan2(T[0] - E[0], T[1] - E[1]) * 180 / Math.PI];
+  }
+  /* una pose se escribe con ángulos (0 = hacia abajo, + = hacia adelante); tt = inclinación del tronco (0 = recto) */
+  const P = (tt, L, A, o = {}) => ({tt, L, A, ...o});
+  function resolver(p){
+    const q = {tt:p.tt, L:p.L && p.L.slice(), R:(p.R || p.L || [0, 0]).slice(), A:(p.A || [0, 0]).slice(), B:null, H:p.H ? p.H.slice() : null, dx:p.dx || 0, dy:p.dy || 0, front:!!p.front, anch:!p.H};
+    if (p.H && p.LT){ q.L = ik(p.H, p.LT, LTH, LSH, p.lb == null ? 1 : p.lb); q.R = q.L.slice(); }
+    if (!q.L) q.L = [0, 0];
+    if (p.AT){
+      const S = [q.H[0] + LT * sn(q.tt), q.H[1] - LT * cs(q.tt)];
+      q.A = ik(S, p.AT, LUA, LFA, p.ab == null ? -1 : p.ab);
+    }
+    q.B = (p.B || q.A).slice();
+    return q;
+  }
+  function mezclar(a, b, t){
+    const m = (x, y) => x.map((v, i) => lerp(v, y[i], t));
+    return {tt:lerp(a.tt, b.tt, t), L:m(a.L, b.L), R:m(a.R, b.R), A:m(a.A, b.A), B:m(a.B, b.B), H:a.H ? m(a.H, b.H) : null,
+      dx:lerp(a.dx, b.dx, t), dy:lerp(a.dy, b.dy, t), front:a.front, anch:a.anch};
+  }
+  function fk(q){
+    let H = q.H;
+    if (!H) H = [X0 + q.dx - (LTH * sn(q.L[0]) + LSH * sn(q.L[1])), G - q.dy - (LTH * cs(q.L[0]) + LSH * cs(q.L[1]))];
+    const S = [H[0] + LT * sn(q.tt), H[1] - LT * cs(q.tt)];
+    const Hd = [S[0] + 7.6 * sn(q.tt * .55), S[1] - 7.6 * cs(q.tt * .55)];
+    const leg = (a, b, lado) => {
+      const K = [H[0] + LTH * sn(a), H[1] + LTH * cs(a)], A = [K[0] + LSH * sn(b), K[1] + LSH * cs(b)];
+      const dir = q.front ? (lado || 1) * (a >= 0 ? 1 : -1) * (Math.abs(a) < 1 ? 0 : 1) || 1 : 1;
+      return {K, A, T:[A[0] + 5 * dir, A[1]]};
+    };
+    const arm = a => { const E = [S[0] + LUA * sn(a[0]), S[1] + LUA * cs(a[0])]; return {E, W:[E[0] + LFA * sn(a[1]), E[1] + LFA * cs(a[1])]}; };
+    return {H, S, Hd, l1:leg(q.L[0], q.L[1]), l2:leg(q.R[0], q.R[1], -1), a1:arm(q.A), a2:arm(q.B)};
+  }
+  const pt = p => f1(p[0]) + ' ' + f1(p[1]);
+  const cadena = (...ps) => 'M' + ps.map(pt).join(' L');
+  function formas(j){
+    return {
+      far:cadena(j.H, j.l2.K, j.l2.A, j.l2.T), farA:cadena(j.S, j.a2.E, j.a2.W),
+      torso:cadena(j.H, j.S), near:cadena(j.H, j.l1.K, j.l1.A, j.l1.T), nearA:cadena(j.S, j.a1.E, j.a1.W),
+      head:j.Hd, W:j.a1.W, H:j.H, A:j.l1.A, K:j.l1.K
+    };
+  }
+  /* ---------- catálogo ---------- */
+  const st = (...xs) => xs.map(x => [x[0], x[1], x[2], x[3]]);
+  const CAT = {
+    sentadilla:{n:'Sentadilla', pr:'db', k:[P(0, [0, 0], [14, 100]), P(38, [76, -12], [14, 100])]},
+    pesomuerto:{n:'Peso muerto', pr:'bar', k:[P(2, [8, -4], [-4, 0]), P(72, [24, -10], [-34, -18])]},
+    zancada:{n:'Zancada', pr:'db', k:[P(0, [0, 0], [4, 0], {dx:14}), P(2, [80, 0], [4, 0], {dx:14, R:[-16, -78]})]},
+    hipthrust:{vb:'-4 44 108 54', n:'Puente de glúteos', pr:'hip', sc:st([-2, 80, 20, 80], [3, 80, 3, 90], [17, 80, 17, 90]),
+      k:[P(-76, [120, -4], [70, 60]), P(-95, [96, -4], [70, 60])]},
+    prensa:{vb:'-2 36 104 64', n:'Prensa de piernas', pr:'foot', sc:st([6, 82, 26, 70], [22, 66, 56, 90]), k:[
+      P(-52, null, [50, 90], {H:[24, 66], LT:[44, 62], lb:1, B:[50, 90]}), P(-52, null, [50, 90], {H:[24, 66], LT:[58, 44], lb:1, B:[50, 90]})]},
+    extension:{n:'Extensión de rodillas', pr:'none', sc:st([22, 69, 44, 69], [22, 69, 20, 44]),
+      k:[P(-4, [90, 2], [34, 70], {H:[32, 66]}), P(-4, [90, 88], [34, 70], {H:[32, 66]})]},
+    femoral:{vb:'-4 44 108 54', n:'Curl femoral', pr:'none', sc:st([-2, 80, 52, 80], [4, 80, 4, 90], [48, 80, 48, 90]),
+      k:[P(-90, [90, 88], [-80, -100], {H:[34, 76]}), P(-90, [90, 168], [-80, -100], {H:[34, 76]})]},
+    abduccion:{n:'Abducción de cadera', pr:'none', k:[
+      P(0, [3, 3], [32, -26], {R:[-3, -3], B:[-32, 26], front:true, H:[50, 50]}), P(0, [26, 26], [32, -26], {R:[-26, -26], B:[-32, 26], front:true, H:[50, 50]})]},
+    remo:{n:'Remo con mancuerna', pr:'db', k:[P(66, [16, -8], [0, 0]), P(66, [16, -8], [-72, -8])]},
+    presspecho:{vb:'-4 44 108 54', n:'Press de pecho', pr:'bar', sc:st([-2, 84, 38, 84], [4, 84, 4, 90], [34, 84, 34, 90]),
+      k:[P(-92, [118, -4], [22, 178], {H:[31, 80]}), P(-92, [118, -4], [178, 180], {H:[31, 80]})]},
+    curl:{n:'Curl de bíceps', pr:'db', k:[P(0, [0, 0], [4, 2]), P(0, [0, 0], [10, 150])]},
+    flexion:{vb:'-2 40 104 56', n:'Flexiones', pr:'none', k:[null, null]},
+    abdominal:{vb:'-4 44 108 54', n:'Abdominales', pr:'none', k:[
+      P(-90, null, [-120, -70], {H:[36, 85], LT:[54, 90], lb:1}), P(-48, null, [-120, -70], {H:[36, 85], LT:[54, 90], lb:1})]},
+    presshombro:{n:'Press de hombros', pr:'db', k:[P(0, [0, 0], [26, 175]), P(0, [0, 0], [178, 180])]},
+    lateral:{n:'Elevación lateral', pr:'db', k:[P(0, [0, 0], [10, 4], {B:[-10, -4], front:true, H:[50, 50]}), P(0, [0, 0], [88, 92], {B:[-88, -92], front:true, H:[50, 50]})]},
+    triceps:{n:'Extensión de tríceps', pr:'db', k:[P(64, [16, -8], [-84, 8]), P(64, [16, -8], [-84, -86])]},
+    saltos:{n:'Saltos de tijera', pr:'none', k:[P(0, [3, 3], [10, 6], {R:[-3, -3], B:[-10, -6], front:true, H:[50, 51]}), P(0, [24, 24], [150, 168], {R:[-24, -24], B:[-150, -168], front:true, H:[50, 47]})]},
+    talones:{n:'Elevación de talones', pr:'none', k:[P(0, [0, 0], [4, 0]), P(0, [0, 0], [4, 0], {dy:5})]}
+  };
+  /* flexiones: cuerpo recto girando sobre los pies, manos fijas en el suelo */
+  const plank = al => { const F = [8, 87], c = Math.cos(rd(al)), s = Math.sin(rd(al)), ph = -(90 - al);
+    return P(90 - al, [ph, ph], null, {H:[F[0] + 40 * c, F[1] - 40 * s], AT:[72, 88], ab:-1}); };
+  CAT.flexion.k = [plank(20), plank(5)];
+  CAT.flexion.sc = [];
+  const ALIAS = [
+    [/sentadilla|goblet|squat/, 'sentadilla'], [/peso muerto|rumano|deadlift/, 'pesomuerto'], [/zancada|desplante|estocada|lunge/, 'zancada'],
+    [/hip thrust|puente|gl[uú]teo/, 'hipthrust'], [/prensa/, 'prensa'], [/extensi[oó]n de rodilla|cu[aá]driceps/, 'extension'],
+    [/femoral|isquio/, 'femoral'], [/abducci/, 'abduccion'], [/remo|dorsal|jal[oó]n/, 'remo'], [/press de pecho|press banca|pecho|banca/, 'presspecho'],
+    [/flexi[oó]n|push/, 'flexion'], [/abdominal|crunch|core|plancha/, 'abdominal'], [/hombro|militar|arnold/, 'presshombro'],
+    [/lateral|vuelo/, 'lateral'], [/tr[ií]ceps|patada de tr/, 'triceps'], [/curl|b[ií]ceps|biceps/, 'curl'], [/salto|jump|burpee|cardio/, 'saltos'],
+    [/talon|pantorrilla|gemelo/, 'talones'], [/pierna|cuadriceps|nalga/, 'sentadilla'], [/espalda/, 'remo'], [/brazo/, 'curl']
+  ];
+  function idDe(e){
+    if (e && e.a && CAT[e.a]) return e.a;
+    const t = String((e && (e.n || e.nombre)) || '').toLowerCase() + ' ' + String((e && (e.libId || e.id)) || '').toLowerCase() + ' ' + String((e && e.grupo) || '').toLowerCase();
+    for (const [re, id] of ALIAS) if (re.test(t)) return id;
+    return 'sentadilla';
+  }
+  const cache = {};
+  function marcos(id){
+    if (cache[id]) return cache[id];
+    const d = CAT[id] || CAT.sentadilla, a = resolver(d.k[0]), b = resolver(d.k[1]), out = [];
+    for (let i = 0; i <= 2 * N; i++){
+      const u = i <= N ? i / N : (2 * N - i) / N;
+      out.push(formas(fk(mezclar(a, b, sua(u)))));
+    }
+    return cache[id] = out;
+  }
+  let uidn = 0;
+  function svg(id, opt = {}){
+    const d = CAT[id] || CAT.sentadilla, fr = marcos(id), dur = opt.dur || 2.6, f0 = fr[0], n = fr.length;
+    const vals = k => fr.map(f => f[k]).join(';');
+    const anim = (att, k) => `<animate attributeName="${att}" dur="${dur}s" repeatCount="indefinite" calcMode="linear" values="${vals(k)}"/>`;
+    const num = (k, i) => fr.map(f => f2(f[k][i])).join(';');
+    const f2 = v => f1(v);
+    const animC = k => `<animate attributeName="cx" dur="${dur}s" repeatCount="indefinite" values="${num(k, 0)}"/><animate attributeName="cy" dur="${dur}s" repeatCount="indefinite" values="${num(k, 1)}"/>`;
+    const sc = (d.sc || []).map(s => `<line class="st" x1="${s[0]}" y1="${s[1]}" x2="${s[2]}" y2="${s[3]}"/>`).join('');
+    let pr = '';
+    if (d.pr === 'db') pr = `<circle class="pd" r="3.6" cx="${f2(f0.W[0])}" cy="${f2(f0.W[1])}">${animC('W')}</circle>`;
+    if (d.pr === 'bar') pr = `<circle class="pl" r="5.2" cx="${f2(f0.W[0])}" cy="${f2(f0.W[1])}">${animC('W')}</circle>`;
+    if (d.pr === 'hip') pr = `<circle class="pl" r="5.4" cx="${f2(f0.H[0])}" cy="${f2(f0.H[1] - 2)}">${animC('H')}</circle>`;
+    if (d.pr === 'foot') pr = `<path class="pl" d="${platoPie(f0)}">${anim('d', 'plato')}</path>`;
+    return `<svg class="fg" viewBox="${d.vb || '0 -12 100 112'}" role="img" aria-label="Demostración animada: ${esc(d.n)}" xmlns="http://www.w3.org/2000/svg"><line class="gr" x1="2" y1="90.5" x2="98" y2="90.5"/>${sc}
+      <path class="l far" d="${f0.far}">${anim('d', 'far')}</path><path class="l far" d="${f0.farA}">${anim('d', 'farA')}</path>
+      <path class="l t" d="${f0.torso}">${anim('d', 'torso')}</path>
+      <path class="l" d="${f0.near}">${anim('d', 'near')}</path><path class="l" d="${f0.nearA}">${anim('d', 'nearA')}</path>
+      <circle class="h" r="5.3" cx="${f2(f0.head[0])}" cy="${f2(f0.head[1])}">${animC('head')}</circle>${pr}</svg>`;
+  }
+  function platoPie(f){ const a = f.A, k = f.K, dx = a[0] - k[0], dy = a[1] - k[1], m = Math.hypot(dx, dy) || 1, nx = -dy / m * 9, ny = dx / m * 9; return `M${f1(a[0] + nx)} ${f1(a[1] + ny)} L${f1(a[0] - nx)} ${f1(a[1] - ny)}`; }
+  /* el plato de la prensa se calcula por cuadro */
+  Object.keys(CAT).forEach(id => { if (CAT[id].pr === 'foot') marcos(id).forEach(f => { f.plato = platoPie(f); }); });
+  return {CAT, idDe, svg, ids:Object.keys(CAT), marcos};
+})();
+const animDe = e => FG.idDe(e);
+function demoEjercicio(e, cls = ''){
+  if (e && urlOk(e.g || e.gif)) return `<div class="nx-demo ${cls}"><img src="${esc(e.g || e.gif)}" alt="Demostración de ${esc(e.n || e.nombre || '')}" loading="lazy"></div>`;
+  return `<div class="nx-demo ${cls}">${FG.svg(animDe(e))}</div>`;
 }
+
+/* ================= portal del cliente: pantallas con menú inferior (diseño neón) ================= */
+const NEON = {amarillo:{n:'Amarillo', c:[255,196,0]}, verde:{n:'Verde', c:[102,255,26]}, azul:{n:'Azul', c:[36,140,255]}, rosado:{n:'Rosado', c:[255,54,140]}, morado:{n:'Morado', c:[178,82,255]}};
+const neonActivo = () => NEON[T.neon] ? T.neon : 'amarillo';
+function elegirNeon(k){ if (!NEON[k]) return; T.neon = k; guardarTema(); aplicarTema(); conservarScroll(route); snack('Color ' + NEON[k].n.toLowerCase() + ' activado'); }
+const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const fcorta = s => { if (!s) return '—'; const [y, m, d] = s.split('-'); return `${Number(d)} ${MESES[Number(m) - 1]} ${y}`; };
+const fechaLarga = () => { const n = new Date(); return `${SEMANA[n.getDay()]} ${n.getDate()} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][n.getMonth()]}`; };
+
+/* ---------- aviso corto abajo (snackbar), panel que sube (bottom sheet) ---------- */
+let snackT = null;
+function snack(msg, accion, fn){
+  let el = document.getElementById('nx-snack'); if (!el){ el = document.createElement('div'); el.id = 'nx-snack'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); document.body.appendChild(el); }
+  clearTimeout(snackT); window._snackFn = fn || null;
+  el.innerHTML = `<span>${esc(msg)}</span>${accion ? `<button type="button" onclick="const f=window._snackFn;snackOcultar();if(f)f()">${esc(accion)}</button>` : ''}`;
+  el.classList.remove('hide'); el.classList.add('show');
+  snackT = setTimeout(snackOcultar, accion ? 6500 : 3600);
+}
+function snackOcultar(){ const el = document.getElementById('nx-snack'); if (el){ el.classList.remove('show'); el.classList.add('hide'); } }
+const avisoFlotante = snack;
+function abrirSheet(titulo, html){
+  cerrarSheet(true);
+  const bg = document.createElement('div'); bg.id = 'nx-sheet-bg'; bg.onclick = e => { if (e.target === bg) cerrarSheet(); };
+  bg.innerHTML = `<div id="nx-sheet" role="dialog" aria-modal="true" aria-label="${esc(titulo)}"><div class="nx-grip" id="nx-grip"></div><h3>${esc(titulo)}</h3>${html}</div>`;
+  document.body.appendChild(bg); document.body.classList.add('sheet-on');
+  requestAnimationFrame(() => bg.classList.add('on'));
+  const sh = bg.firstChild; let y0 = null, dy = 0;
+  sh.addEventListener('touchstart', e => { if (sh.scrollTop <= 0){ y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; } }, {passive:true});
+  sh.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); sh.style.transform = `translateY(${dy}px)`; }, {passive:true});
+  sh.addEventListener('touchend', () => { if (y0 == null) return; sh.style.transition = ''; sh.style.transform = ''; if (dy > 90) cerrarSheet(); y0 = null; });
+}
+function cerrarSheet(ya){
+  const bg = document.getElementById('nx-sheet-bg'); if (!bg) return;
+  document.body.classList.remove('sheet-on');
+  if (ya) return bg.remove();
+  bg.classList.remove('on'); setTimeout(() => bg.remove(), 220);
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') cerrarSheet(); });
+
+/* ---------- datos del día ---------- */
+function datosDia(c, d){
+  const ex = ((c.rutina || {})[d] || []).filter(e => e.n);
+  let series = '', reps = '';
+  const m = ex[0] && String(ex[0].s || '').match(/(\d+)\s*[x×]\s*([\d–\-]+)/i);
+  if (m){ series = m[1]; reps = m[2]; }
+  const lib = ex[0] && ex[0].libId && ejercicioPorId(ex[0].libId);
+  const nombre = ((c.rutinaNombre || {})[d] || '').trim() || (lib && lib.grupo) || (ex.length ? 'Entrenamiento del día' : '');
+  const cm = (c.comidas || {})[d] || {};
+  return {ex, series, reps, nombre, cm, comidas:COMIDAS.filter(([k]) => cm[k])};
+}
+function mensajeDe(c, d){
+  const p = c.mensaje && c.mensaje.t && String(c.mensaje.t).trim();
+  const g = db.cat && db.cat.mensajesDia && String(db.cat.mensajesDia[d] || '').trim();
+  return p || g || '¡Tú puedes lograrlo!\nDisciplina hoy, resultados mañana.';
+}
+const hechoRutinaKey = id => 'definition-x-rutina-' + id + '-' + hoy();
+const hechoEjKey = (id, eid) => `hector-gym-ej-${id}-${hoy()}-${eid}`;
+const lsGet = k => { try { return localStorage.getItem(k); } catch(e) { return null; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch(e) {} };
+const primerNombre = c => String(c.nombre || '').trim().split(/\s+/)[0] || '';
+const cuentaAvisos = (c, k) => ((db.cat && db.cat.avisos) || []).filter(a => a.activo && (a.tipo !== 'pago' || k.saldo > 0)).length;
+const bowlSVG = `<svg viewBox="0 0 90 64" aria-hidden="true"><ellipse cx="45" cy="56" rx="34" ry="5" fill="rgba(0,0,0,.5)"/><path d="M6 30h78c0 18-15 28-39 28S6 48 6 30z" fill="#17171b" stroke="var(--y)" stroke-width="2.2"/><circle cx="25" cy="25" r="10" fill="#2fbf4a"/><circle cx="40" cy="19" r="11" fill="#45d95f"/><circle cx="56" cy="23" r="10" fill="#2fbf4a"/><circle cx="68" cy="27" r="6.5" fill="#ff9a1f"/><circle cx="15" cy="28" r="5.5" fill="#ff9a1f"/><rect x="30" y="24" width="22" height="9" rx="4.5" fill="#e9b872"/><circle cx="46" cy="13" r="3" fill="#ffd34d"/></svg>`;
+
+/* ---------- barra de abajo ---------- */
+function navPortal(id, sub){
+  const it = (ruta, ico, txt, on) => `<a href="#/portal/${id}${ruta ? '/' + ruta : ''}" class="${on ? 'on' : ''}" ${on ? 'aria-current="page"' : ''}>${ic(ico)}<span>${txt}</span></a>`;
+  return it('', 'home', 'Inicio', !sub) + it('rutina', 'dumb', 'Rutina', sub === 'rutina') +
+    `<button type="button" class="mid" aria-label="Acciones rápidas" onclick="abrirRapido('${id}')">${ic('plus')}</button>` +
+    it('nutricion', 'utensils', 'Nutrición', sub === 'nutricion') + it('perfil', 'user', 'Perfil', sub === 'perfil');
+}
+function abrirRapido(id){
+  const c = find(id); if (!c) return;
+  const k = cuenta(c), d = codigoHoy(), hecha = lsGet(hechoRutinaKey(id)) === '1';
+  const fila = (ico, t, s, accion) => `<button type="button" class="nx-act" onclick="${accion}">${ic(ico)}<span><b>${t}</b><small>${s}</small></span>${ic('chev', 'sm')}</button>`;
+  const wa = txt => waUrl(WA_NUM, txt);
+  abrirSheet('Acciones rápidas',
+    fila('check', hecha ? 'Rutina de hoy completada' : 'Marcar rutina de hoy como completada', hecha ? '¡Buen trabajo!' : 'Cuando termines de entrenar', `cerrarSheet();marcarRutinaCompletada('${id}')`) +
+    fila('dumb', 'Ver mi rutina de hoy', tieneRutina(c, d) ? 'Ejercicios con demostración' : 'Hoy es día de descanso', `cerrarSheet();location.hash='#/portal/${id}/rutina'`) +
+    fila('chart', 'Mi progreso y medidas', 'Peso, medidas y gráfica', `cerrarSheet();location.hash='#/portal/${id}/seguimiento/progreso'`) +
+    fila('wallet', 'Mis pagos', k.saldo > 0 ? 'Saldo pendiente ' + money(k.saldo) : 'Estás al día', `cerrarSheet();location.hash='#/portal/${id}/seguimiento/pagos'`) +
+    fila('msg', 'Escribirle a Héctor', 'Por WhatsApp', `cerrarSheet();window.location.href='${wa('Hola Héctor, soy ' + c.nombre + '.')}'`));
+}
+
+/* ---------- Inicio ---------- */
+function pInicio(c){
+  const id = c.id, k = cuenta(c), pc = proximoCobro(c), d = codigoHoy(), dd_ = datosDia(c, d);
+  const dbg = dd_.ex.length;
+  const tiles = [['rutina','dumb','Plan<br>Entrenamiento'], ['referidos','users','Referidos'], ['seguimiento/asistencia','cal','Asistencia'], ['seguimiento/progreso','chart','Progreso'], ['seguimiento/pagos','wallet','Pagos'], ['avisos','bell','Avisos']];
+  const nAv = cuentaAvisos(c, k);
+  const hero = dbg ? `<div class="nx-hero-fig">${demoEjercicio(dd_.ex[0])}</div>` : `<div class="nx-hero-fig rest">${ic('trophy')}</div>`;
+  const sub1 = dbg ? `${dbg} Ejercicio${dbg === 1 ? '' : 's'}${dd_.series ? ` · ${dd_.series} Series` : ''}` : (Object.keys(c.rutina || {}).length ? 'Descansa, hidrátate y recupérate' : 'Tu entrenador está preparando tu rutina');
+  const sub2 = dbg ? (dd_.reps ? `${esc(dd_.reps)} Repeticiones` : esc(dd_.ex[0].x || '')) : '';
+  return `<header class="nx-head"><div class="nx-brand">Héctor Tu Entrenador Personal ${ic('crown', 'sm')}</div>
+      <a class="nx-bell" href="#/portal/${id}/avisos" aria-label="Avisos">${ic('bell')}${nAv ? `<i>${nAv}</i>` : ''}</a>
+      <a class="nx-avatar" href="#/portal/${id}/perfil" aria-label="Mi perfil">${esc(ini(c.nombre))}</a></header>
+    <section class="nx-hi"><h1>¡Hola, ${esc(primerNombre(c))}! <span>💪</span></h1><p>Vamos por tus objetivos</p></section>
+    <section class="nx-card nx-rutina"><div class="nx-rtxt"><span class="nx-pill">${dbg ? 'TU RUTINA DE HOY' : 'HOY'}</span>
+        <h2>${esc(dd_.nombre || 'Día de descanso')}</h2><p>${sub1}</p>${sub2 ? `<p>${sub2}</p>` : ''}
+        ${dbg ? `<a class="nx-btn" href="#/portal/${id}/rutina">Ver Rutina ${ic('play', 'sm')}</a>` : ''}</div>${hero}</section>
+    <a class="nx-card nx-comidas" href="#/portal/${id}/nutricion"><span class="nx-ico">${ic('utensils', 'lg')}</span>
+      <div><small>TUS COMIDAS DE HOY</small><b>${dd_.comidas.length ? 'Plan Nutricional Disponible' : 'Plan nutricional por cargar'}</b><em>${(dd_.comidas.length ? dd_.comidas.map(x => x[1]) : COMIDAS.map(x => x[1])).join(' · ')}</em></div><span class="nx-bowl">${bowlSVG}</span></a>
+    <section class="nx-card nx-estado ${k.saldo > 0 ? 'debe' : 'ok'}"><span class="nx-check">${ic(k.saldo > 0 ? 'alert' : 'check')}</span>
+      <div><b>${k.saldo > 0 ? `Tienes un saldo de <em>${money(k.saldo)}</em>` : 'Tu <em>Plan</em> está al Día'}</b><small>${pc ? 'Próximo pago: ' + fcorta(pc) : 'Consulta el estado de tu plan'}</small></div>
+      <a class="nx-mini" href="#/portal/${id}/seguimiento/pagos">Ver Detalles ${ic('chev', 'sm')}</a></section>
+    <section class="nx-tiles">${tiles.map(([r, i, t]) => `<a class="nx-card" href="#/portal/${id}/${r}">${ic(i)}<span>${t}</span></a>`).join('')}</section>
+    <a class="nx-card nx-msg" href="#/portal/${id}/avisos"><span class="nx-trofeo">${ic('trophy', 'lg')}</span><div><small>Mensaje del Entrenador</small><b>${esc(mensajeDe(c, d)).replace(/\n/g, '<br>')}</b></div>${ic('chev')}</a>`;
+}
+
+/* ---------- Rutina ---------- */
 function marcarRutinaCompletada(id){
-  const key='definition-x-rutina-'+id+'-'+hoy();
-  try{ localStorage.setItem(key,'1'); }catch(e){}
-  const b=document.querySelector('.dx-complete-btn');
-  if(b){ b.textContent='✓ Rutina completada'; b.classList.add('is-done'); b.disabled=true; }
-  const m=document.getElementById('dx_done_msg');
-  if(m) m.textContent='¡Excelente trabajo! Sigue cuidando de ti.';
+  lsSet(hechoRutinaKey(id), '1');
+  snack('¡Excelente trabajo! Rutina completada 💪');
+  conservarScroll(route);
 }
+function togEj(cid, eid){
+  const k = hechoEjKey(cid, eid), v = lsGet(k) === '1'; lsSet(k, v ? '0' : '1');
+  const c = find(cid), d = diaPort || codigoHoy(); const ex = ((c.rutina || {})[d] || []).filter(e => e.n);
+  conservarScroll(route);
+  if (!v && d === codigoHoy() && ex.every(e => lsGet(hechoEjKey(cid, e.id)) === '1') && lsGet(hechoRutinaKey(cid)) !== '1') snack('¡Terminaste todos los ejercicios!', 'Marcar rutina', () => marcarRutinaCompletada(cid));
+}
+function pRutina(c){
+  const id = c.id, d = diaPort || codigoHoy(), dd_ = datosDia(c, d), esHoy = d === codigoHoy();
+  const hechos = dd_.ex.filter(e => lsGet(hechoEjKey(id, e.id)) === '1').length, pct = dd_.ex.length ? Math.round(hechos * 100 / dd_.ex.length) : 0;
+  const done = lsGet(hechoRutinaKey(id)) === '1';
+  return `<header class="nx-page"><h1>Rutina</h1><small>${nombreDia(d)}${esHoy ? ' · hoy' : ''}</small></header>
+    ${selDias(d, 'setDiaPort')}
+    <section class="nx-card nx-rhead"><span class="nx-pill">${esHoy ? 'TU RUTINA DE HOY' : 'RUTINA DEL ' + nombreDia(d).toUpperCase()}</span><h2>${esc(dd_.nombre || 'Día de descanso')}</h2>
+      ${dd_.ex.length ? `<p>${dd_.ex.length} ejercicio${dd_.ex.length === 1 ? '' : 's'}${dd_.series ? ` · ${dd_.series} series` : ''}${dd_.reps ? ` · ${esc(dd_.reps)} repeticiones` : ''}</p>
+      ${esHoy ? `<div class="nx-bar"><i style="width:${pct}%"></i></div><small class="nx-sub">${hechos} de ${dd_.ex.length} completados</small>` : ''}` : `<p>${tieneRutina(c, d) || !Object.keys(c.rutina || {}).length ? 'Tu entrenador aún no ha cargado tu rutina.' : 'Descansa, hidrátate y recupérate.'}</p>`}</section>
+    ${dd_.ex.map((e, i) => { const ok = esHoy && lsGet(hechoEjKey(id, e.id)) === '1'; const lib = e.libId && ejercicioPorId(e.libId);
+      return `<article class="nx-card nx-ej ${ok ? 'hecho' : ''}"><div class="nx-ejfig">${demoEjercicio(lib && urlOk(lib.gif) ? {...e, g:lib.gif} : e)}</div>
+        <div class="nx-ejtxt"><small>EJERCICIO ${i + 1}</small><b>${esc(e.n)}</b>${e.s ? `<span class="nx-chip">${esc(e.s)}</span>` : ''}${e.x ? `<p>${esc(e.x)}</p>` : ''}
+          <div class="nx-ejlinks">${lib ? `<a href="#/ejercicio/${lib.id}">${ic('eye', 'sm')}Técnica</a>` : ''}${urlOk(e.v) ? `<a href="${esc(e.v)}" target="_blank" rel="noopener noreferrer">${ic('play', 'sm')}Video</a>` : ''}</div></div>
+        ${esHoy ? `<button type="button" class="nx-tick" aria-label="${ok ? 'Quitar' : 'Marcar'} ejercicio ${esc(e.n)} como hecho" aria-pressed="${ok}" onclick="togEj('${id}','${e.id}')">${ic('check')}</button>` : ''}</article>`; }).join('')}
+    ${dd_.ex.length && esHoy ? `<button type="button" class="nx-btn nx-full ${done ? 'is-done' : ''}" ${done ? 'disabled' : ''} onclick="marcarRutinaCompletada('${id}')">${done ? '✓ Rutina completada' : 'Marcar rutina como completada'}</button>` : ''}
+    <p class="nx-sub" style="text-align:center;margin-top:10px">Las animaciones te muestran cómo se hace cada movimiento.</p>`;
+}
+
+/* ---------- Nutrición ---------- */
+function pNutricion(c){
+  const d = diaPort || codigoHoy(), dd_ = datosDia(c, d), esHoy = d === codigoHoy();
+  const ico = {desayuno:'☀️', almuerzo:'🍽️', merienda:'🍎', cena:'🌙'};
+  return `<header class="nx-page"><h1>Nutrición</h1><small>${nombreDia(d)}${esHoy ? ' · hoy' : ''}</small></header>
+    ${selDias(d, 'setDiaPort')}
+    ${dd_.comidas.length || dd_.cm.nota ? dd_.comidas.map(([k, n]) => `<article class="nx-card nx-comida"><span class="nx-emo">${ico[k] || '🍴'}</span><div><small>${n.toUpperCase()}</small><p>${esc(dd_.cm[k]).replace(/\n/g, '<br>')}</p></div></article>`).join('') +
+      (dd_.cm.nota ? `<article class="nx-card nx-comida"><span class="nx-emo">💧</span><div><small>NOTA DEL DÍA</small><p>${esc(dd_.cm.nota).replace(/\n/g, '<br>')}</p></div></article>` : '')
+      : `<section class="nx-card nx-vacio">${ic('utensils', 'lg')}<p>Tu entrenador aún no ha cargado tu alimentación de este día.</p></section>`}`;
+}
+
+/* ---------- Seguimiento ---------- */
+function pSeguimiento(c, tab){
+  const id = c.id, t = ['medidas', 'progreso', 'asistencia', 'pagos'].includes(tab) ? tab : 'progreso', k = cuenta(c), pl = planDe(c), pc = proximoCobro(c);
+  const tabs = [['medidas', 'Medidas'], ['progreso', 'Progreso'], ['asistencia', 'Asistencia'], ['pagos', 'Pagos']];
+  const ms = [...(c.medidas || [])].sort((a, b) => a.fecha.localeCompare(b.fecha)), pesos = ms.filter(m => m.peso !== '' && m.peso != null);
+  let cuerpo = '';
+  if (t === 'progreso'){
+    const ini_ = pesos[0], act = pesos[pesos.length - 1];
+    cuerpo = `<section class="nx-card nx-pad"><div class="nx-sec">${ic('chart')}Evolución del peso</div>${grafica(c.medidas || [])}${cambioPeso(c.medidas || [])}
+      ${pesos.length ? `<div class="nx-stats"><div><small>Inicio</small><b>${esc(ini_.peso)}</b></div><div><small>Actual</small><b>${esc(act.peso)}</b></div><div><small>Cambio</small><b>${pesos.length > 1 ? ((Number(act.peso) - Number(ini_.peso) > 0 ? '+' : '') + (Number(act.peso) - Number(ini_.peso)).toFixed(1)) : '—'}</b></div></div>` : ''}</section>
+      <section class="nx-card nx-pad"><div class="nx-sec">${ic('cal')}Semana ${semana(c) || '—'} del plan</div><p class="nx-sub">Plan ${esc(pl.nombre)}${c.meta && META[c.meta] ? ' · ' + META[c.meta] : ''}</p></section>`;
+  } else if (t === 'medidas'){
+    cuerpo = `<section class="nx-card nx-pad"><div class="nx-sec">${ic('note')}Mis medidas</div>${medidasPortal(c) || '<p class="nx-sub">Aún no tienes medidas registradas. Tu entrenador las anotará en tu próxima evaluación.</p>'}</section>`;
+  } else if (t === 'asistencia'){
+    cuerpo = `<section class="nx-card nx-pad nx-asist">${asistenciaCard(c, false)}</section>`;
+  } else {
+    cuerpo = `<section class="nx-card nx-pad"><div class="nx-sec">${ic('wallet')}Estado de pagos <span class="nx-tag ${k.saldo > 0 ? 'bad' : 'ok'}">${k.saldo > 0 ? 'Pendiente' : 'Al día'}</span></div>
+      <div class="nx-stats"><div><small>Balance</small><b>${money(k.saldo)}</b></div><div><small>Próximo pago</small><b>${pc ? fcorta(pc) : '—'}</b></div><div><small>Plan</small><b>${esc(pl.nombre)}</b></div></div></section>
+      <section class="nx-card nx-pad nx-movs"><div class="nx-sec">${ic('list')}Historial</div>${movs(c, false)}</section>`;
+  }
+  return `<header class="nx-page"><h1>Seguimiento</h1><small>${esc(c.nombre)}</small></header>
+    <div class="nx-tabs" role="tablist">${tabs.map(([k2, n]) => `<a role="tab" aria-selected="${k2 === t}" class="${k2 === t ? 'on' : ''}" href="#/portal/${id}/seguimiento/${k2}">${n}</a>`).join('')}</div>${cuerpo}`;
+}
+
+/* ---------- Avisos y referidos ---------- */
+function pAvisos(c){
+  const k = cuenta(c), pc = proximoCobro(c), html = avisosPortal(c, k, pc);
+  return `<header class="nx-page"><h1>Avisos</h1><small>Lo que tu entrenador quiere que sepas</small></header>
+    <section class="nx-card nx-msg" style="cursor:default"><span class="nx-trofeo">${ic('trophy', 'lg')}</span><div><small>Mensaje del Entrenador</small><b>${esc(mensajeDe(c, codigoHoy())).replace(/\n/g, '<br>')}</b></div></section>
+    <div class="nx-avisos">${html || `<section class="nx-card nx-vacio">${ic('bell', 'lg')}<p>No tienes avisos por ahora.</p></section>`}</div>`;
+}
+function pReferidos(c){
+  const a = avFind('referidos'), k = cuenta(c), pc = proximoCobro(c);
+  const vals = {nombre:primerNombre(c), saldo:money(k.saldo), cobro:pc ? fdate(pc) : 'por confirmar'};
+  return `<header class="nx-page"><h1>Referidos</h1><small>Trae a un amigo y baja tu cuota</small></header>
+    <div class="nx-avisos">${a && a.activo ? avisoCard(a, c, vals) : `<section class="nx-card nx-vacio">${ic('users', 'lg')}<p>Pregúntale a Héctor por el plan de referidos.</p></section>`}</div>`;
+}
+
+/* ---------- Perfil ---------- */
+function pPerfil(c){
+  const id = c.id, pl = planDe(c), e = estado(c);
+  return `<header class="nx-page"><h1>Perfil</h1><small>Tu cuenta y tu app</small></header>
+    <section class="nx-card nx-perfil"><span class="nx-avatar big">${esc(ini(c.nombre))}</span><div><b>${esc(c.nombre)}</b><small>${esc(pl.nombre)}${c.meta && META[c.meta] ? ' · ' + META[c.meta] : ''}</small><span class="nx-tag ${e.k === 'ok' ? 'ok' : e.k === 'bad' ? 'bad' : ''}">${esc(e.t)}</span></div></section>
+    <section class="nx-card nx-pad nx-colores"><div class="nx-sec">${ic('palette')}Elige tu color favorito</div>
+      <div class="nx-sw">${Object.entries(NEON).map(([k, o]) => `<button type="button" class="${neonActivo() === k ? 'on' : ''}" aria-label="${o.n}" aria-pressed="${neonActivo() === k}" onclick="elegirNeon('${k}')"><i style="background:rgb(${o.c});box-shadow:0 0 14px rgba(${o.c},.8)"></i><span>${o.n}</span></button>`).join('')}</div>
+      <p class="nx-sub" style="text-align:center">Se guarda en este celular.</p></section>
+    ${esCliente() ? cuentaCliente() : ''}
+    ${esCliente() ? `<button type="button" class="nx-link" onclick="abrirGuiaCliente('${id}')">Ver guía rápida de la aplicación</button>` : ''}`;
+}
+
+/* ---------- vista principal ---------- */
+function vistaPortal(id, sub, sub2){
+  const c = find(id); if (!c) return topbar('Cliente', '#/clientes') + vacio('users', 'Cliente no encontrado.');
+  const vistas = {rutina:pRutina, nutricion:pNutricion, perfil:pPerfil, avisos:pAvisos, referidos:pReferidos, seguimiento:x => pSeguimiento(x, sub2)};
+  const cuerpo = (vistas[sub] || pInicio)(c);
+  const banner = esCliente() ? '' : `<div class="banner">${ic('eye', 'sm')}<span>Vista previa de ${esc(primerNombre(c))}. <a href="#/cliente/${c.id}" style="text-decoration:underline">Volver a su ficha</a></span></div>`;
+  return banner + cuerpo + (esCliente() ? guiaRapidaCliente(c.id) : '');
+}
+
 /* ================= rutina y alimentación por día ================= */
 const COMIDAS = [['desayuno','Desayuno'],['almuerzo','Almuerzo'],['merienda','Merienda'],['cena','Cena']];
 const codigoHoy = () => ['D','L','M','X','J','V','S'][new Date().getDay()];
@@ -2260,12 +2697,15 @@ function vistaPlan(id){
   return topbar('Rutina y comidas', '#/cliente/' + id, '') + `
   <p class="muted" style="margin:-6px 0 12px">${esc(c.nombre)} lo ve en su página, día por día. Los cambios se guardan solos.</p>
   ${selDias(diaEd, 'setDiaEd')}
+  <div class="card"><label>Nombre de la rutina del ${nombreDia(diaEd).toLowerCase()}<input value="${esc((c.rutinaNombre || {})[diaEd] || '')}" placeholder="Ej: Piernas y Glúteos" onchange="edRutNombre('${id}',this.value)"></label><p class="muted" style="margin-top:6px">Es el título que el cliente ve en su pantalla de inicio.</p></div>
   <div class="card"><div class="sec">${ic('dumb')}Rutina del ${nombreDia(diaEd).toLowerCase()}</div>
     ${ex.map(e => `<div class="ej">
       <label>Ejercicio<input value="${esc(e.n)}" placeholder="Sentadilla con barra" onchange="edEj('${id}','${e.id}','n',this.value)"></label>
       <div class="grid2"><label>Series y repeticiones<input value="${esc(e.s)}" placeholder="4 x 12" onchange="edEj('${id}','${e.id}','s',this.value)"></label>
         <label>Nota<input value="${esc(e.x)}" placeholder="Pausa abajo" onchange="edEj('${id}','${e.id}','x',this.value)"></label></div>
       <label>Link de video (opcional)<input type="url" inputmode="url" value="${esc(e.v)}" placeholder="https://youtube.com/..." onchange="edEj('${id}','${e.id}','v',this.value)"></label>
+      <div class="grid2"><label>Animación<select onchange="edEj('${id}','${e.id}','a',this.value)"><option value="">Automática: ${esc(FG.CAT[animDe(e)].n)}</option>${FG.ids.map(k => `<option value="${k}" ${e.a === k ? 'selected' : ''}>${esc(FG.CAT[k].n)}</option>`).join('')}</select></label>
+        <label>Imagen o GIF (opcional)<input type="url" inputmode="url" value="${esc(e.g || '')}" placeholder="https://…/ejercicio.gif" onchange="edEjG('${id}','${e.id}',this)"></label></div>
       <button type="button" class="btn sm danger" onclick="delEj('${id}','${e.id}')">${ic('trash','sm')}Quitar</button></div>`).join('') || '<p class="muted" style="margin-bottom:10px">Sin ejercicios: el cliente verá este día como descanso.</p>'}
     <label style="margin-top:12px">Añadir desde la biblioteca<select id="lib_pick_${id}"><option value="">Selecciona un ejercicio…</option>${(db.cat.ejercicios||[]).filter(x=>x.activo!==false).map(x=>`<option value="${x.id}">${esc(x.nombre)} · ${esc(x.grupo)}</option>`).join('')}</select></label><button type="button" class="btn block" style="margin-top:8px" onclick="agregarEjercicioBiblioteca('${id}')">${ic('plus','sm')}Añadir ejercicio seleccionado</button><button type="button" class="btn block ghost" onclick="addEj('${id}')">${ic('plus','sm')}Agregar ejercicio manual</button>
     ${otros.length ? `<label style="margin-top:14px">Copiar la rutina de otro día<select onchange="copiarRutina('${id}',this.value)"><option value="">Elegir día…</option>${otros.map(([d, n]) => `<option value="${d}">${n}</option>`).join('')}</select></label>` : ''}</div>
@@ -2279,6 +2719,8 @@ function setDiaEd(d){ diaEd = d; conservarScroll(route); }
 function asegurarPlan(c){ c.rutina = c.rutina || {}; c.comidas = c.comidas || {}; }
 function addEj(id){ const c = find(id); asegurarPlan(c); (c.rutina[diaEd] = c.rutina[diaEd] || []).push({id:uid(), n:'', s:'', v:'', x:''}); guardarDB(); conservarScroll(route); }
 function edEj(id, eid, campo, val){ const c = find(id); asegurarPlan(c); const e = (c.rutina[diaEd] || []).find(x => x.id === eid); if (e){ e[campo] = val.trim(); guardarDB(); } }
+function edRutNombre(id, v){ const c = find(id); asegurarPlan(c); c.rutinaNombre = {...(c.rutinaNombre || {}), [diaEd]:v.trim()}; guardarDB(); }
+function edEjG(id, eid, el){ if (el.value.trim() && !urlOk(el.value)){ el.value = ''; return snack('El enlace debe empezar con https://'); } edEj(id, eid, 'g', el.value); }
 function delEj(id, eid){ const c = find(id); asegurarPlan(c); c.rutina[diaEd] = (c.rutina[diaEd] || []).filter(x => x.id !== eid); guardarDB(); conservarScroll(route); }
 function copiarRutina(id, desde){ if (!desde) return; const c = find(id); asegurarPlan(c); c.rutina[diaEd] = (c.rutina[desde] || []).map(e => ({...e, id:uid()})); guardarDB(); conservarScroll(route); }
 function edComida(id, k, val){ const c = find(id); asegurarPlan(c); c.comidas[diaEd] = {...(c.comidas[diaEd] || {}), [k]:val.trim()}; guardarDB(); }
