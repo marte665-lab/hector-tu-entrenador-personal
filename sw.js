@@ -1,5 +1,5 @@
 /* Héctor Tu Entrenador Personal · service worker: guarda la app para abrirla sin conexión */
-const CACHE = 'hector-entrenador-v14';
+const CACHE = 'hector-entrenador-v15';
 const SHELL = [
   './',
   './index.html',

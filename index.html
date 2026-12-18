@@ -563,6 +563,37 @@ body.nx .dsel button.hoy:not(.on){border-color:var(--y);color:var(--y)}
 body.nx .card{background:linear-gradient(135deg,rgba(var(--yr),.08),#09090b 60%);border:1.5px solid rgba(var(--yr),.4);border-radius:18px}
 body.nx .btn.danger{margin-top:4px}
 @media(min-width:560px){body.nx:before{inset:6px}}
+/* ===== Tema combinado: amarillo laca + negro ónix ===== */
+.nx-sw{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));row-gap:14px}
+.nx-sw span{text-align:center;line-height:1.15}
+body.nx.laca{background:radial-gradient(130% 55% at 50% -8%,#222227 0%,#0c0c0e 52%,#040405 100%) fixed}
+body.nx.laca:before{border:2px solid #ffd60a;box-shadow:0 0 0 2px #050506,0 0 18px rgba(255,214,10,.45),inset 0 0 24px rgba(255,214,10,.1)}
+body.nx.laca .nx-card,body.nx.laca .nx-avisos .card,body.nx.laca.nx .card{background:linear-gradient(180deg,rgba(255,255,255,.08) 0,rgba(255,255,255,0) 36%),linear-gradient(135deg,#17171b,#0a0a0c 70%);border:1.5px solid rgba(255,214,10,.7);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 0 14px rgba(255,214,10,.14)}
+body.nx.laca .nx-tiles .nx-card{background:linear-gradient(180deg,rgba(255,255,255,.09) 0,rgba(255,255,255,0) 48%),#0b0b0d;box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+body.nx.laca .nx-card.nx-rutina{color:#0a0a0c;border:2px solid #0a0a0c;background:radial-gradient(120% 80% at 18% -5%,rgba(255,255,255,.7),rgba(255,255,255,0) 46%),linear-gradient(150deg,#fff25a,#ffd60a 46%,#f0b400);box-shadow:0 0 0 2px #ffd60a,inset 0 2px 0 rgba(255,255,255,.7),inset 0 -10px 22px rgba(160,100,0,.28),0 8px 22px rgba(255,214,10,.28)}
+body.nx.laca .nx-rutina h2,body.nx.laca .nx-rutina p{color:#0a0a0c}
+body.nx.laca .nx-rutina .nx-pill{background:#0a0a0c;color:#ffd60a}
+body.nx.laca .nx-rutina .nx-btn{background:linear-gradient(180deg,#232327,#0a0a0c);color:#ffd60a;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 4px 12px rgba(0,0,0,.35)}
+body.nx.laca .nx-rutina .nx-btn .ic{fill:#ffd60a;stroke:#ffd60a}
+body.nx.laca .nx-rutina .fg{filter:drop-shadow(0 2px 3px rgba(0,0,0,.28))}
+body.nx.laca .nx-rutina .fg .l{stroke:#0a0a0c}
+body.nx.laca .nx-rutina .fg .h{fill:#ffd60a;stroke:#0a0a0c}
+body.nx.laca .nx-rutina .fg .pd{fill:#0a0a0c}
+body.nx.laca .nx-rutina .fg .pl{stroke:#0a0a0c}
+body.nx.laca .nx-rutina .fg .gr,body.nx.laca .nx-rutina .fg .st{stroke:rgba(10,10,12,.4)}
+body.nx.laca .nx-rutina .nx-hero-fig.rest{color:#0a0a0c}
+body.nx.laca .nx-rutina .nx-hero-fig.rest .ic{filter:none}
+body.nx.laca .nx-btn{background:linear-gradient(180deg,#fff25a,#ffd60a 55%,#f0b400);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 16px rgba(255,214,10,.4)}
+body.nx.laca .nx-pill{background:linear-gradient(180deg,#fff25a,#ffd60a);color:#0a0a0c}
+body.nx.laca .nx-avatar{background:linear-gradient(150deg,#fff25a,#ffc800);color:#0a0a0c;border:2px solid #0a0a0c;box-shadow:0 0 0 2px #ffd60a,0 0 12px rgba(255,214,10,.5)}
+body.nx.laca .dsel button,body.nx.laca .nx-tabs a{background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,0) 50%),#0b0b0d;border-color:rgba(255,214,10,.45)}
+body.nx.laca .dsel button.on,body.nx.laca .nx-tabs a.on{background:linear-gradient(180deg,#fff25a,#ffd60a 55%,#f0b400);color:#0a0a0c;border-color:#ffd60a;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 14px rgba(255,214,10,.45)}
+body.portal.laca .tabbar.nxbar{background:linear-gradient(180deg,#232327,#0a0a0c 60%);border-top:2px solid #ffd60a;box-shadow:0 -8px 22px rgba(255,214,10,.14),inset 0 1px 0 rgba(255,255,255,.12)}
+body.portal.laca .tabbar.nxbar .mid{background:linear-gradient(160deg,#fff25a,#ffd60a 55%,#f0b400);color:#0a0a0c;box-shadow:0 0 0 5px #0a0a0c,0 0 0 7px #ffd60a,0 0 22px rgba(255,214,10,.6),inset 0 2px 0 rgba(255,255,255,.7)}
+body.nx.laca .nx-bar i{background:linear-gradient(180deg,#fff25a,#ffd60a)}
+body.nx.laca .wa{background:linear-gradient(160deg,#fff25a,#ffd60a 55%,#f0b400);color:#0a0a0c;border:2px solid #0a0a0c}
+body.nx.laca #nx-snack,body.laca #nx-snack{border-color:#ffd60a}
+
 </style>
 </head>
 <body>
@@ -865,7 +896,7 @@ function programarSync(){
 window.addEventListener('online', () => { if (hayNube() && esAdmin()) programarSync(); });
 
 /* ---------- pantallas de acceso ---------- */
-function pintar(html){ document.body.classList.add('portal'); document.body.classList.remove('nx'); $('#tabbar').className = 'tabbar'; $('#tabbar').innerHTML = ''; $('#app').innerHTML = html; window.scrollTo(0, 0); }
+function pintar(html){ document.body.classList.add('portal'); document.body.classList.remove('nx', 'laca'); $('#tabbar').className = 'tabbar'; $('#tabbar').innerHTML = ''; $('#app').innerHTML = html; window.scrollTo(0, 0); }
 function vistaEntrar(){
   const vieneDeQR = /^#\/asistencia\//.test(location.hash || '');
   pintar(`${vieneDeQR ? `<div class="banner" style="display:block;margin-top:6px">${ic('qr','sm')} Para registrar la asistencia entra como <b>Administrador</b>.</div>` : ''}<div class="dx-welcome">
@@ -1869,6 +1900,7 @@ const sobreColor = rgb => { const L = lumi(rgb); return (L + .05) / .0565 >= 1.0
 function aplicarTema(){
   const a = ACENTOS[colorActivo()], f = FONDOS[T.fondo] || FONDOS.negro, L = Number(T.brillo) || 48;
   const nx = document.body.classList.contains('nx'), nc = nx ? NEON[neonActivo()].c : null;
+  document.body.classList.toggle('laca', nx && neonActivo() === 'laca');
   const c1 = nc || hsl2rgb(a.h, a.s, L), c2 = nc ? nc.map(v => Math.round(v * .8)) : hsl2rgb(a.h, a.s, Math.max(L - 9, 20));
   const r = document.documentElement.style;
   r.setProperty('--y', `rgb(${c1})`); r.setProperty('--y2', `rgb(${c2})`); r.setProperty('--yr', c1.join(','));
@@ -2474,7 +2506,7 @@ function demoEjercicio(e, cls = ''){
 }
 
 /* ================= portal del cliente: pantallas con menú inferior (diseño neón) ================= */
-const NEON = {amarillo:{n:'Amarillo', c:[255,196,0]}, verde:{n:'Verde', c:[102,255,26]}, azul:{n:'Azul', c:[36,140,255]}, rosado:{n:'Rosado', c:[255,54,140]}, morado:{n:'Morado', c:[178,82,255]}};
+const NEON = {amarillo:{n:'Amarillo', c:[255,196,0]}, verde:{n:'Verde', c:[102,255,26]}, azul:{n:'Azul', c:[36,140,255]}, rosado:{n:'Rosado', c:[255,54,140]}, morado:{n:'Morado', c:[178,82,255]}, laca:{n:'Laca y Ónix', c:[255,214,10], bg:'linear-gradient(135deg,#ffd60a 0 50%,#0a0a0c 50% 100%)'}};
 const neonActivo = () => NEON[T.neon] ? T.neon : 'amarillo';
 function elegirNeon(k){ if (!NEON[k]) return; T.neon = k; guardarTema(); aplicarTema(); conservarScroll(route); snack('Color ' + NEON[k].n.toLowerCase() + ' activado'); }
 const MESES = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
@@ -2665,7 +2697,7 @@ function pPerfil(c){
   return `<header class="nx-page"><h1>Perfil</h1><small>Tu cuenta y tu app</small></header>
     <section class="nx-card nx-perfil"><span class="nx-avatar big">${esc(ini(c.nombre))}</span><div><b>${esc(c.nombre)}</b><small>${esc(pl.nombre)}${c.meta && META[c.meta] ? ' · ' + META[c.meta] : ''}</small><span class="nx-tag ${e.k === 'ok' ? 'ok' : e.k === 'bad' ? 'bad' : ''}">${esc(e.t)}</span></div></section>
     <section class="nx-card nx-pad nx-colores"><div class="nx-sec">${ic('palette')}Elige tu color favorito</div>
-      <div class="nx-sw">${Object.entries(NEON).map(([k, o]) => `<button type="button" class="${neonActivo() === k ? 'on' : ''}" aria-label="${o.n}" aria-pressed="${neonActivo() === k}" onclick="elegirNeon('${k}')"><i style="background:rgb(${o.c});box-shadow:0 0 14px rgba(${o.c},.8)"></i><span>${o.n}</span></button>`).join('')}</div>
+      <div class="nx-sw">${Object.entries(NEON).map(([k, o]) => `<button type="button" class="${neonActivo() === k ? 'on' : ''}" aria-label="${o.n}" aria-pressed="${neonActivo() === k}" onclick="elegirNeon('${k}')"><i style="background:${o.bg || 'rgb(' + o.c + ')'};box-shadow:0 0 14px rgba(${o.c},.8)"></i><span>${o.n}</span></button>`).join('')}</div>
       <p class="nx-sub" style="text-align:center">Se guarda en este celular.</p></section>
     ${esCliente() ? cuentaCliente() : ''}
     ${esCliente() ? `<button type="button" class="nx-link" onclick="abrirGuiaCliente('${id}')">Ver guía rápida de la aplicación</button>` : ''}`;
