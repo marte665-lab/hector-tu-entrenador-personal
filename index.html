@@ -441,7 +441,7 @@ body.portal a:focus-visible,body.portal button:focus-visible{outline:3px solid #
 .fg .pd{fill:#fff}.fg .pl{fill:none;stroke:#fff;stroke-width:2.4}
 .fg .gr{stroke:rgba(255,255,255,.25);stroke-width:1}.fg .st{stroke:rgba(255,255,255,.4);stroke-width:2.4;stroke-linecap:round}
 .nx-demo{width:100%;height:100%}
-.dx-lib-card .media .nx-demo{height:100%;padding:6px}
+.dx-lib-card .media .nx-demo{width:100%;height:120px;box-sizing:border-box;padding:6px}.nx-demo .fg{display:block}
 .nx-demo.big{height:210px;margin-bottom:12px;border:1px solid rgba(var(--yr),.35);border-radius:18px;background:#08080a;padding:8px}
 #nx-snack{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;pointer-events:none;z-index:200;display:flex;align-items:center;gap:12px;max-width:min(440px,calc(100% - 28px));width:max-content;padding:12px 14px;border-radius:14px;background:#17171b;color:#fff;border:1px solid rgba(var(--yr),.65);box-shadow:0 8px 28px rgba(0,0,0,.6);font-size:13.5px;font-weight:650;line-height:1.35;transition:opacity .22s,transform .22s}
 #nx-snack.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
@@ -2467,8 +2467,9 @@ const FG = (() => {
   return {CAT, idDe, svg, ids:Object.keys(CAT), marcos};
 })();
 const animDe = e => FG.idDe(e);
+const urlHttps = u => /^https:\/\//i.test(String(u || '').trim());
 function demoEjercicio(e, cls = ''){
-  if (e && urlOk(e.g || e.gif)) return `<div class="nx-demo ${cls}"><img src="${esc(e.g || e.gif)}" alt="Demostración de ${esc(e.n || e.nombre || '')}" loading="lazy"></div>`;
+  if (e && urlHttps(e.g || e.gif)) return `<div class="nx-demo ${cls}"><img src="${esc(e.g || e.gif)}" alt="Demostración de ${esc(e.n || e.nombre || '')}" loading="lazy"></div>`;
   return `<div class="nx-demo ${cls}">${FG.svg(animDe(e))}</div>`;
 }
 
@@ -2720,7 +2721,7 @@ function asegurarPlan(c){ c.rutina = c.rutina || {}; c.comidas = c.comidas || {}
 function addEj(id){ const c = find(id); asegurarPlan(c); (c.rutina[diaEd] = c.rutina[diaEd] || []).push({id:uid(), n:'', s:'', v:'', x:''}); guardarDB(); conservarScroll(route); }
 function edEj(id, eid, campo, val){ const c = find(id); asegurarPlan(c); const e = (c.rutina[diaEd] || []).find(x => x.id === eid); if (e){ e[campo] = val.trim(); guardarDB(); } }
 function edRutNombre(id, v){ const c = find(id); asegurarPlan(c); c.rutinaNombre = {...(c.rutinaNombre || {}), [diaEd]:v.trim()}; guardarDB(); }
-function edEjG(id, eid, el){ if (el.value.trim() && !urlOk(el.value)){ el.value = ''; return snack('El enlace debe empezar con https://'); } edEj(id, eid, 'g', el.value); }
+function edEjG(id, eid, el){ if (el.value.trim() && !urlHttps(el.value)){ el.value = ''; return snack('El enlace debe empezar con https://'); } edEj(id, eid, 'g', el.value); }
 function delEj(id, eid){ const c = find(id); asegurarPlan(c); c.rutina[diaEd] = (c.rutina[diaEd] || []).filter(x => x.id !== eid); guardarDB(); conservarScroll(route); }
 function copiarRutina(id, desde){ if (!desde) return; const c = find(id); asegurarPlan(c); c.rutina[diaEd] = (c.rutina[desde] || []).map(e => ({...e, id:uid()})); guardarDB(); conservarScroll(route); }
 function edComida(id, k, val){ const c = find(id); asegurarPlan(c); c.comidas[diaEd] = {...(c.comidas[diaEd] || {}), [k]:val.trim()}; guardarDB(); }
