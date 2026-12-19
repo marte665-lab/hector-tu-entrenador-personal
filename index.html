@@ -1223,7 +1223,7 @@ const find = id => db.clientes.find(c => c.id === id);
 const planDe = c => db.cat.planes.find(p => p.id === c.plan) || {nombre:'Sin plan', precio:0, min:0, auto:false};
 const dietaDe = c => db.cat.dietas.find(d => d.id === c.dieta) || {nombre:'Sin dieta'};
 const sum = (arr, k) => arr.reduce((s,x) => s + Number(x[k] || 0), 0);
-const ini = n => (n || '?').trim().split(/\s+/).slice(0,2).map(x => x[0]).join('').toUpperCase();
+const ini = n => esc((String(n || '?').trim().split(/\s+/).slice(0,2).map(x => x[0]).join('') || '?').toUpperCase());
 const optHTML = (list, sel, lab = x => x.nombre) => list.map(x => `<option value="${x.id}" ${x.id === sel ? 'selected' : ''}>${esc(lab(x))}</option>`).join('');
 const obj2opts = (o, sel) => Object.entries(o).map(([k,v]) => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(typeof v === 'string' ? v : v.n)}</option>`).join('');
 
@@ -2690,7 +2690,7 @@ function pInicio(c){
   const sub2 = dbg ? (dd_.reps ? `${esc(dd_.reps)} Repeticiones` : esc(dd_.ex[0].x || '')) : '';
   return `<header class="nx-head"><div class="nx-brand">Héctor Tu Entrenador Personal ${ic('crown', 'sm')}</div>
       <a class="nx-bell" href="#/portal/${id}/avisos" aria-label="Avisos">${ic('bell')}${nAv ? `<i>${nAv}</i>` : ''}</a>
-      <a class="nx-avatar" href="#/portal/${id}/perfil" aria-label="Mi perfil">${esc(ini(c.nombre))}</a></header>
+      <a class="nx-avatar" href="#/portal/${id}/perfil" aria-label="Mi perfil">${ini(c.nombre)}</a></header>
     <section class="nx-hi"><h1>¡Hola, ${esc(primerNombre(c))}! <span>💪</span></h1><p>Vamos por tus objetivos</p></section>
     <section class="nx-card nx-rutina"><div class="nx-rtxt"><span class="nx-pill">${dbg ? 'TU RUTINA DE HOY' : 'HOY'}</span>
         <h2>${esc(dd_.nombre || 'Día de descanso')}</h2><p>${sub1}</p>${sub2 ? `<p>${sub2}</p>` : ''}
@@ -2787,7 +2787,7 @@ function pReferidos(c){
 function pPerfil(c){
   const id = c.id, pl = planDe(c), e = estado(c);
   return `<header class="nx-page"><h1>Perfil</h1><small>Tu cuenta y tu app</small></header>
-    <section class="nx-card nx-perfil"><span class="nx-avatar big">${esc(ini(c.nombre))}</span><div><b>${esc(c.nombre)}</b><small>${esc(pl.nombre)}${c.meta && META[c.meta] ? ' · ' + META[c.meta] : ''}</small><span class="nx-tag ${e.k === 'ok' ? 'ok' : e.k === 'bad' ? 'bad' : ''}">${esc(e.t)}</span></div></section>
+    <section class="nx-card nx-perfil"><span class="nx-avatar big">${ini(c.nombre)}</span><div><b>${esc(c.nombre)}</b><small>${esc(pl.nombre)}${c.meta && META[c.meta] ? ' · ' + META[c.meta] : ''}</small><span class="nx-tag ${e.k === 'ok' ? 'ok' : e.k === 'bad' ? 'bad' : ''}">${esc(e.t)}</span></div></section>
     <section class="nx-card nx-pad nx-colores"><div class="nx-sec">${ic('palette')}Elige tu color favorito</div>
       <div class="nx-sw">${Object.entries(NEON).map(([k, o]) => `<button type="button" class="${neonActivo() === k ? 'on' : ''}" aria-label="${o.n}" aria-pressed="${neonActivo() === k}" onclick="elegirNeon('${k}')"><i style="background:${o.bg || 'rgb(' + o.c + ')'};box-shadow:0 0 14px rgba(${o.c},.8)"></i><span>${o.n}</span></button>`).join('')}</div>
       <p class="nx-sub" style="text-align:center">Se guarda en este celular.</p></section>
