@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#161517">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://ewlddjwdusbdbdqduqzu.supabase.co https://script.google.com https://script.googleusercontent.com; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; img-src 'self' https: data: blob:; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://ewlddjwdusbdbdqduqzu.supabase.co https://script.google.com https://script.googleusercontent.com; media-src 'self' blob:; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="description" content="Gestión de clientes de entrenamiento personal">
 <link rel="manifest" href="manifest.webmanifest">
@@ -688,7 +688,39 @@ body.adm .btn.danger{background:var(--card) !important}
 body.adm .dsel button.on.hoy,body.adm .dsel button.on{color:var(--on) !important}
 /* paleta con tarjetas claras (zafiro): el texto de acento usa el tono más oscuro y los rellenos conservan el acento puro */
 body.adm.sf-claro :is(.card,.item,.banner,.adm-hero,.adm-tile,.adm-lista,.adm-gear,.adm-kpis div,.dx-lib-card,.dx-lib-hero,.tabbar,#nx-sheet,.top .back,.top .pill,.dsel button,.stats div,.cam-box){--y:var(--ys)}
-body.adm.sf-claro :is(.btn:not(.ghost):not(.danger),.dia input:checked+span,.tg.on,.av-ic,.rt .min,.paso i,.dsel button.on,.seg button.on,.tabbar .mid,.wa,.adm-mark,.pal b em,.dx-label,.dx-primary-btn){background:var(--ya) !important;border-color:var(--ya)}
+body.adm.sf-claro :is(.btn:not(.ghost):not(.danger),.dia input:checked+span,.tg.on,.av-ic,.rt .min,.paso i,.dsel button.on,.seg button.on,.tabbar .mid,.wa,.adm-mark,.pal b em,.dx-label,.dx-primary-btn,.fnt b em){background:var(--ya) !important;border-color:var(--ya)}
+
+/* interruptor luna/sol y estilos de letra */
+.adm-acc{display:flex;align-items:center;gap:8px;flex:none}
+.adm-brand>div{min-width:0}.adm-brand b,.adm-brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.modo{position:relative;display:inline-flex;align-items:center;width:64px;height:34px;flex:none;border-radius:99px;background:var(--card);border:1px solid var(--line);padding:0;cursor:pointer}
+.card .modo{background:var(--card2)}
+.modo-th{position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:var(--ya);transition:transform .22s ease;transform:translateX(30px)}
+.modo.claro .modo-th{transform:none}
+.modo span{position:relative;z-index:1;width:32px;height:100%;display:grid;place-items:center;color:var(--smu)}
+.modo.claro .s,.modo:not(.claro) .l{color:var(--on)}
+.modo .ic{width:16px;height:16px}
+@media (prefers-reduced-motion:reduce){.modo-th{transition:none}}
+.fnt{display:block;width:100%;text-align:left;font:inherit;color:var(--stx);background:var(--card2);border:2px solid var(--line);border-radius:16px;padding:12px;cursor:pointer}
+.fnt.on{border-color:var(--ys);box-shadow:0 0 0 3px rgba(var(--yr),.22)}
+.fnt-s{display:block;font-size:24px;line-height:1.15;margin-bottom:6px;font-variant-numeric:lining-nums}
+.fnt b{display:flex;align-items:center;justify-content:space-between;font-size:14.5px}
+.fnt b em,.pal b em{font-style:normal}
+.fnt b em{font-size:10.5px;font-weight:800;color:var(--on);background:var(--y);border-radius:99px;padding:2px 8px}
+.fnt small{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.3}
+body.adm :is(.adm-hero h1,.adm-brand b,.adm-sec-h h2,.top h2,.adm-num,.adm-kpis b){font-family:var(--fd);font-variant-numeric:lining-nums}
+body.adm.f-i .adm-hero h1{font-size:31px}body.adm.f-i .adm-sec-h h2{font-size:19px}body.adm.f-i .adm-num{font-size:27px}body.adm.f-i .adm-kpis b{font-size:clamp(15px,4.7vw,20px)}body.adm.f-i .top h2{font-size:1.18em}
+body.adm.f-g .adm-hero h1{font-size:27px}
+body.adm .cal-day.on{color:var(--stx)}
+body.adm .dia input:checked+span{background:var(--y) !important;color:var(--on) !important;border-color:var(--y) !important}
+body.adm .seg button.on{color:var(--on) !important}
+body.adm .rt .min small,body.adm .rt-h small{opacity:1}
+body.adm :is(.adm-av,.adm-ico){background:rgba(var(--yr),.12)}
+body.adm.sf-claro :is(.adm-av,.avatar){color:var(--stx)}
+body.adm .rt-h small,body.adm .rt-h span{color:var(--smu)}
+/* páginas claras: el botón de WhatsApp y el "+" llevan un aro oscuro para verse sobre el fondo */
+body.adm.pg-claro .wa{box-shadow:0 0 0 2px rgba(0,0,0,.55),0 6px 16px rgba(0,0,0,.25)}
+body.adm.sf-claro :is(.btn:not(.ghost):not(.danger),.dsel button.on,.tg.on,.pal b em,.fnt b em){box-shadow:inset 0 0 0 1px rgba(0,0,0,.18)}
 </style>
 </head>
 <body>
@@ -732,6 +764,8 @@ const P = {
   user:'<circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c.6-3.8 3.6-6 7.5-6s6.9 2.2 7.5 6"/>',
   note:'<path d="M6 3.5h9l3.5 3.5v13.5H6z"/><path d="M14.5 3.5V7.5h4M9 12h6M9 16h6"/>',
   mega:'<path d="M4 10.2v3.6a1 1 0 0 0 1 1h2.2l5.3 4V5.2l-5.3 4H5a1 1 0 0 0-1 1z"/><path d="M16 9.2a4 4 0 0 1 0 5.6M18.6 6.6a7.7 7.7 0 0 1 0 10.8"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6 7 7M17 17l1.4 1.4M18.4 5.6 17 7M7 17l-1.4 1.4"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>',
   palette:'<path d="M12 3.5a8.5 8.5 0 1 0 0 17c1.4 0 2-.9 2-1.8 0-1.4-1.2-1.5-1.2-2.7 0-.9.8-1.5 1.7-1.5H17a3.5 3.5 0 0 0 3.5-3.5C20.5 6.5 16.8 3.5 12 3.5z"/><circle cx="7.8" cy="11" r="1"/><circle cx="10.2" cy="7.6" r="1"/><circle cx="14.2" cy="7.6" r="1"/>',
   qr:'<path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM17 17h3v3h-3zM14 20h3"/>',
   print:'<path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="6" rx="1"/>',
@@ -1657,7 +1691,7 @@ function vistaAsistOk(raw){
       <div class="asq-ico">${ic(registrada ? 'check' : 'qr')}</div>
       <div style="font-size:12px;font-weight:900;letter-spacing:.08em;color:${registrada ? 'var(--ok)' : 'var(--y)'}">${titulo}</div>
       <div style="font-size:25px;font-weight:900;margin:6px 0">${esc(c.nombre)}</div>
-      <div class="muted">Hoy ${fdate(f)} · Asistencias del ciclo: <b style="color:var(--y)">${st.count} / ${ASISTENCIAS_META_ASIST}</b></div>
+      <div class="muted">Hoy ${fdate(f)} · Asistencias del ciclo: <b style="color:var(--ys)">${st.count} / ${ASISTENCIAS_META_ASIST}</b></div>
       <div class="bar" style="margin-top:12px"><i style="width:${st.listos ? 100 : st.pct}%"></i></div>
       ${st.listos ? '<div class="chip y" style="margin-top:10px">🎁 10% OFF LISTO</div>' : ''}
     </div>
@@ -1838,7 +1872,7 @@ function asistenciaCard(c, esAdminVista){
     <div class="asist-box ${st.listos ? 'ready' : ''}">
       <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
         <div>
-          <div style="font-size:15px;font-weight:800">Asistencias del ciclo: <span style="color:var(--y)">${st.count} / ${ASISTENCIAS_META_ASIST}</span></div>
+          <div style="font-size:15px;font-weight:800">Asistencias del ciclo: <span style="color:var(--ys)">${st.count} / ${ASISTENCIAS_META_ASIST}</span></div>
           <div class="muted" style="margin-top:2px">Inicio: ${fdate(st.ac.cycleStartDate)} (${st.dias} de ${DIAS_META_ASIST} días) · Última: ${st.ult ? fdate(st.ult) : 'Ninguna'}</div>
         </div>
         <div style="text-align:right">
@@ -1946,22 +1980,46 @@ function cuotaOpts(planId, cuota){
 const TKEY = 'hector-gym-tema';
 /* Regla 60/30/10: pg = fondo de la pantalla (60%), sf = tarjetas (30%), ac = botones y detalles (10%) */
 const PALETAS = {
-  onix:  {n:'Ónix y Laca',       d:'Fondo negro ónix con botones y detalles en amarillo laca. La más tranquila para la vista.',
-          pg:'#161517', sf:'#222024', sf2:'#2c2a2f', ln:'#37343c', ptx:'#F5F2EA', pmu:'#A9A4AF', stx:'#F5F2EA', smu:'#A9A4AF', ac:'#F3CF1F', acs:'#F3CF1F'},
-  laca:  {n:'Laca y Fucsia',     d:'Fondo amarillo laca, tarjetas negro ónix y detalles en rosa fucsia.',
-          pg:'#F3CF1F', sf:'#161517', sf2:'#242227', ln:'#34313a', ptx:'#161517', pmu:'#5E5314', stx:'#F5F2EA', smu:'#A9A4AF', ac:'#FF2A95', acs:'#FF4FA9'},
-  marfil:{n:'Marfil y Turquesa', d:'Fondo marfil antiguo, tarjetas negro piano y detalles en turquesa surf.',
-          pg:'#EEE3CC', sf:'#151515', sf2:'#222222', ln:'#303030', ptx:'#151515', pmu:'#5F5A4C', stx:'#F4F1EA', smu:'#A8A59C', ac:'#00C2B5', acs:'#00C2B5'},
-  zafiro:{n:'Zafiro y Naranja',  d:'Fondo zafiro profundo, tarjetas blanco perla y detalles en naranja brasa.',
-          pg:'#13285A', sf:'#ECE6DC', sf2:'#E1D9CA', ln:'#CFC6B3', ptx:'#ECE6DC', pmu:'#B4BCD3', stx:'#13285A', smu:'#4B5675', ac:'#FF5A12', acs:'#B23A0A', ok:'#1A7F45', bad:'#B3261E', warn:'#9A4A06'}
+  onix:{n:'Ónix y Laca', d:'Negro ónix con detalles en amarillo laca. En modo claro: fondo crema y tarjetas blancas.',
+    o:{pg:'#161517',sf:'#222024',sf2:'#2C2A2F',ln:'#37343C',ptx:'#F5F2EA',pmu:'#A9A4AF',stx:'#F5F2EA',smu:'#A9A4AF',ac:'#F3CF1F',acs:'#F3CF1F',ok:'#3DDC84',bad:'#FF6B6B',warn:'#FF8A3D'},
+    c:{pg:'#F4F1E8',sf:'#FFFFFF',sf2:'#F1EEE4',ln:'#DDD8CA',ptx:'#161517',pmu:'#5E5A64',stx:'#161517',smu:'#5E5A64',ac:'#F3CF1F',acs:'#161517',ok:'#197C43',bad:'#B3261E',warn:'#9A4A06'}},
+  laca:{n:'Laca y Fucsia', d:'Amarillo laca, negro ónix y rosa fucsia. En modo oscuro el fondo pasa a negro.',
+    o:{pg:'#161517',sf:'#222024',sf2:'#2C2A2F',ln:'#37343C',ptx:'#F5F2EA',pmu:'#A9A4AF',stx:'#F5F2EA',smu:'#A9A4AF',ac:'#FF2A95',acs:'#FF4AA5',ok:'#3DDC84',bad:'#FF6B6B',warn:'#FF8A3D'},
+    c:{pg:'#F3CF1F',sf:'#161517',sf2:'#242227',ln:'#34313A',ptx:'#161517',pmu:'#5E5314',stx:'#F5F2EA',smu:'#A9A4AF',ac:'#FF2A95',acs:'#FF2A95',ok:'#3DDC84',bad:'#FF6B6B',warn:'#FF8A3D'}},
+  marfil:{n:'Marfil y Turquesa', d:'Marfil antiguo, negro piano y turquesa surf. En modo oscuro el negro pasa al fondo.',
+    o:{pg:'#151515',sf:'#EEE3CC',sf2:'#E2D6BC',ln:'#CFC3A8',ptx:'#F4F1EA',pmu:'#A8A59C',stx:'#151515',smu:'#5F5A4C',ac:'#00C2B5',acs:'#00665F',ok:'#156939',bad:'#B3261E',warn:'#964806'},
+    c:{pg:'#EEE3CC',sf:'#151515',sf2:'#222222',ln:'#303030',ptx:'#151515',pmu:'#5F5A4C',stx:'#F4F1EA',smu:'#A8A59C',ac:'#00C2B5',acs:'#00C2B5',ok:'#3DDC84',bad:'#FF6B6B',warn:'#FF8A3D'}},
+  zafiro:{n:'Zafiro y Naranja', d:'Zafiro profundo, blanco perla y naranja brasa. En modo claro el perla pasa al fondo.',
+    o:{pg:'#13285A',sf:'#ECE6DC',sf2:'#E1D9CA',ln:'#CFC6B3',ptx:'#ECE6DC',pmu:'#B4BCD3',stx:'#13285A',smu:'#4B5675',ac:'#FF5A12',acs:'#A63A0C',ok:'#166C3B',bad:'#B3261E',warn:'#964806'},
+    c:{pg:'#ECE6DC',sf:'#13285A',sf2:'#1C3670',ln:'#2B427D',ptx:'#13285A',pmu:'#4B5675',stx:'#ECE6DC',smu:'#B4BCD3',ac:'#FF5A12',acs:'#FF7B41',ok:'#3DDC84',bad:'#FF7A7A',warn:'#FF8A3D'}},
+  costa:{n:'Costa', d:'Azul noche, azul petróleo y naranja suave. En modo claro el fondo es crema.',
+    o:{pg:'#1A1F2B',sf:'#264653',sf2:'#2F5766',ln:'#3A6270',ptx:'#FAF3E0',pmu:'#A9B6BF',stx:'#FAF3E0',smu:'#B8C8CD',ac:'#F4A261',acs:'#F7B988',ok:'#94E1D7',bad:'#FFC4C4',warn:'#FFC8A4'},
+    c:{pg:'#FAF3E0',sf:'#FFFFFF',sf2:'#F3EAD2',ln:'#E4D8BA',ptx:'#1A1F2B',pmu:'#555C6B',stx:'#1A1F2B',smu:'#555C6B',ac:'#F4A261',acs:'#A8521A',ok:'#1D7469',bad:'#B3261E',warn:'#9A4A06'}},
+  bosque:{n:'Bosque', d:'Verdes profundos con un toque lima. En modo claro el fondo es salvia clara.',
+    o:{pg:'#0F1F17',sf:'#1E3A2E',sf2:'#28483A',ln:'#35594A',ptx:'#E6E9DA',pmu:'#93A58E',stx:'#E6E9DA',smu:'#A9B8A4',ac:'#D5E86D',acs:'#D5E86D',ok:'#3DDC84',bad:'#FFA3A3',warn:'#FFA66B'},
+    c:{pg:'#E3E7D6',sf:'#F7F8F0',sf2:'#E9ECDD',ln:'#CBD1BA',ptx:'#0F1F17',pmu:'#4A5A47',stx:'#0F1F17',smu:'#4A5A47',ac:'#3E5A3F',acs:'#3E5A3F',ok:'#197942',bad:'#B3261E',warn:'#9A4A06'}},
+  ambar:{n:'Ámbar Atardecer', d:'Crema, naranja quemado y ámbar. En modo oscuro el fondo es marrón rojizo.',
+    o:{pg:'#2A1008',sf:'#6E2711',sf2:'#7E3214',ln:'#9A4528',ptx:'#FFFDF4',pmu:'#EBCDB0',stx:'#FFFDF4',smu:'#F8E1CB',ac:'#F59E0B',acs:'#FBCB6B',ok:'#50E090',bad:'#FFB5B5',warn:'#FFC3A0'},
+    c:{pg:'#FFFDF4',sf:'#FEF3C7',sf2:'#FDE8A6',ln:'#EBCB7B',ptx:'#7C2D12',pmu:'#8A5A44',stx:'#7C2D12',smu:'#8A4B2E',ac:'#EA580C',acs:'#B54409',ok:'#187540',bad:'#B3261E',warn:'#9A4A06'}}
 };
 const LETRAS = {m:{n:'Normal', z:1}, g:{n:'Grande', z:1.12}, xg:{n:'Muy grande', z:1.25}};
 const SEMANA = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
-const T0 = {paleta:'onix', letra:'m', negocio:'Héctor Tu Entrenador Personal', nombre:'Héctor', v:2};
+const SANS = "Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif";
+/* Estilos de letra para los títulos del administrador. Las dos serif se descargan de Google Fonts solo si se eligen o se miran en "Editar app". */
+const FUENTES = {
+  m:{n:'Moderna', d:'La letra de siempre: limpia y fácil de leer.', fam:SANS},
+  g:{n:'Estilo Gastie', d:'Serif moderna con trazo de contraste. Parecida a Gastie.', fam:"'Playfair Display',Georgia,'Times New Roman',serif", url:'https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;800&display=swap'},
+  i:{n:'Estilo Gimolla', d:'Serif fina y elegante. Parecida a Gimolla.', fam:"'Cormorant Garamond',Georgia,'Times New Roman',serif", url:'https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap'}
+};
+const T0 = {paleta:'onix', modo:'oscuro', fuente:'m', letra:'m', negocio:'Héctor Tu Entrenador Personal', nombre:'Héctor', v:3};
 let T = (() => {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(TKEY)) || {}; } catch(e) {}
-  if (saved.v !== 2){ ['acento','brillo','fondo','porDia','colorDia','colorCliente'].forEach(k => delete saved[k]); saved.v = 2; }
+  if (!(saved.v >= 2)) ['acento','brillo','fondo','porDia','colorDia','colorCliente'].forEach(k => delete saved[k]);
+  if (saved.v !== 3){
+    if (saved.modo !== 'claro' && saved.modo !== 'oscuro') saved.modo = ({laca:'claro', marfil:'claro'})[saved.paleta] || 'oscuro'; /* conserva el aspecto que ya tenía cada paleta */
+    saved.v = 3;
+  }
   return {...T0, ideas:[], ...saved};
 })();
 function guardarTema(){ try{ localStorage.setItem(TKEY, JSON.stringify(T)); }catch(e){} }
@@ -1969,20 +2027,36 @@ const hex2rgb = h => [1,3,5].map(i => parseInt(h.slice(i, i + 2), 16));
 let portalIdActivo = null;
 const lumi = ([r,g,b]) => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; return .2126 * f(r) + .7152 * f(g) + .0722 * f(b); };
 const sobreColor = rgb => { const L = lumi(rgb); return (L + .05) / .0565 >= 1.05 / (L + .05) ? '#17130a' : '#ffffff'; };
+const modoClaro = () => T.modo === 'claro';
+const variante = k => { const p = PALETAS[k] || PALETAS.onix; return modoClaro() ? p.c : p.o; };
+const fuentesCargadas = {};
+function cargarFuente(k){
+  const F = FUENTES[k]; if (!F || !F.url || fuentesCargadas[k]) return; fuentesCargadas[k] = 1;
+  try { const l = document.createElement('link'); l.rel = 'stylesheet'; l.href = F.url; document.head.appendChild(l); } catch(e) {}
+}
+const modoSwitch = () => `<button type="button" class="modo ${modoClaro() ? 'claro' : ''}" role="switch" aria-checked="${!modoClaro()}" aria-label="Modo oscuro" onclick="alternarModo()"><i class="modo-th"></i><span class="s">${ic('sun','sm')}</span><span class="l">${ic('moon','sm')}</span></button>`;
+function alternarModo(){
+  T.modo = modoClaro() ? 'oscuro' : 'claro'; guardarTema(); aplicarTema();
+  document.querySelectorAll('.modo').forEach(b => { b.classList.toggle('claro', modoClaro()); b.setAttribute('aria-checked', String(!modoClaro())); });
+  if (location.hash === '#/personalizar') conservarScroll(route);
+}
 function aplicarTema(){
   const nx = document.body.classList.contains('nx'), portal = document.body.classList.contains('portal');
   document.body.classList.toggle('laca', nx && neonActivo() === 'laca');
   document.body.classList.toggle('adm', !nx && !portal);
-  const P = (nx || portal) ? PALETAS.onix : (PALETAS[T.paleta] || PALETAS.onix);
+  const P = (nx || portal) ? PALETAS.onix.o : variante(T.paleta);
   const c1 = nx ? NEON[neonActivo()].c : hex2rgb(P.ac), c2 = c1.map(v => Math.round(v * .8));
   const r = document.documentElement.style, set = (k, v) => r.setProperty(k, v);
   set('--y', `rgb(${c1})`); set('--y2', `rgb(${c2})`); set('--yr', c1.join(',')); set('--on', sobreColor(c1));
   set('--ys', nx ? `rgb(${c1})` : P.acs);
   set('--ya', `rgb(${c1})`);
   document.body.classList.toggle('sf-claro', !nx && !portal && lumi(hex2rgb(P.sf)) > .4);
+  document.body.classList.toggle('pg-claro', !nx && !portal && lumi(hex2rgb(P.pg)) > .4);
   set('--bg', P.pg); set('--card', P.sf); set('--card2', P.sf2); set('--line', P.ln); set('--tabbg', `rgba(${hex2rgb(P.sf)},.95)`);
   set('--text', P.ptx); set('--muted', P.pmu); set('--stx', P.stx); set('--smu', P.smu);
-  set('--ok', P.ok || '#3ddc84'); set('--bad', P.bad || '#ff6b6b'); set('--warn', P.warn || '#ff8a3d');
+  set('--ok', P.ok); set('--bad', P.bad); set('--warn', P.warn);
+  const F = FUENTES[T.fuente] || FUENTES.m; set('--fd', F.fam); if (!nx && !portal) cargarFuente(T.fuente);
+  ['g','i'].forEach(k => document.body.classList.toggle('f-' + k, T.fuente === k));
   const z = (LETRAS[T.letra] || LETRAS.m).z;
   $('#app').style.zoom = z === 1 ? '' : z;
   const m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', P.pg);
@@ -2012,13 +2086,22 @@ function copiarIdeas(btn){
 function vistaPersonalizar(){
   const seg = (key, obj) => `<div class="seg">${Object.entries(obj).map(([k, o]) =>
     `<button type="button" class="${T[key] === k ? 'on' : ''}" onclick="setTema('${key}','${k}')">${o.n}</button>`).join('')}</div>`;
-  const pal = ([k, p]) => `<button type="button" class="pal ${T.paleta === k ? 'on' : ''}" aria-pressed="${T.paleta === k}" onclick="setTema('paleta','${k}')">
-    <span class="pal-bar"><i style="flex:60;background:${p.pg}"></i><i style="flex:30;background:${p.sf}"></i><i style="flex:10;background:${p.ac}"></i></span>
-    <b>${p.n}${T.paleta === k ? '<em>En uso</em>' : ''}</b><small>${p.d}</small><span class="reg">60% fondo · 30% tarjetas · 10% acento</span></button>`;
+  const pal = ([k, p]) => { const v = modoClaro() ? p.c : p.o; return `<button type="button" class="pal ${T.paleta === k ? 'on' : ''}" aria-pressed="${T.paleta === k}" onclick="setTema('paleta','${k}')">
+    <span class="pal-bar"><i style="flex:60;background:${v.pg}"></i><i style="flex:30;background:${v.sf}"></i><i style="flex:10;background:${v.ac}"></i></span>
+    <b>${p.n}${T.paleta === k ? '<em>En uso</em>' : ''}</b><small>${p.d}</small><span class="reg">60% fondo · 30% tarjetas · 10% acento</span></button>`; };
+  const fnt = ([k, f]) => `<button type="button" class="fnt ${(T.fuente || 'm') === k ? 'on' : ''}" aria-pressed="${(T.fuente || 'm') === k}" onclick="setTema('fuente','${k}')">
+    <span class="fnt-s" style="font-family:${f.fam}">Héctor · RD$1,250</span>
+    <b>${f.n}${(T.fuente || 'm') === k ? '<em>En uso</em>' : ''}</b><small>${f.d}</small></button>`;
+  Object.keys(FUENTES).forEach(cargarFuente);
   return topbar('Editar app', '#/') + `
+  <div class="card"><div class="sec">${ic(modoClaro() ? 'sun' : 'moon')}Modo de pantalla</div>
+    <div class="mov" style="border:0;padding:0"><div class="grow"><b>${modoClaro() ? 'Modo claro (sol)' : 'Modo oscuro (luna)'}</b><small>Cada paleta tiene su versión clara y su versión oscura.</small></div>${modoSwitch()}</div></div>
   <div class="card"><div class="sec">${ic('palette')}Paleta de colores</div>
     <p class="muted" style="margin-bottom:12px">Cada paleta usa la regla 60/30/10: un color grande de fondo, uno medio para las tarjetas y un acento pequeño para lo importante. Así la pantalla se ve ordenada y no cansa.</p>
     <div class="pals">${Object.entries(PALETAS).map(pal).join('')}</div></div>
+  <div class="card"><div class="sec">${ic('edit')}Estilo de letra</div>
+    <p class="muted" style="margin-bottom:12px">Cambia la letra de los títulos y las cifras grandes. Las dos serif se descargan de internet la primera vez; sin conexión se ve una letra parecida.</p>
+    <div class="pals">${Object.entries(FUENTES).map(fnt).join('')}</div></div>
   <div class="card"><div class="sec">${ic('note')}Tamaño de letra</div>${seg('letra', LETRAS)}</div>
   <div class="card"><div class="sec">${ic('edit')}Nombres</div>
     <label>Nombre del negocio<input value="${esc(T.negocio)}" oninput="setTexto('negocio', this.value)"></label>
@@ -2203,7 +2286,7 @@ function vistaHome(){
   ].join('');
   const fila = (href, av_, t, sub, der) => `<a class="adm-fila" href="${href}"><span class="adm-av">${av_}</span><div class="g"><b>${esc(t)}</b><small>${esc(sub)}</small></div>${der}</a>`;
   return `
-  <header class="adm-top"><div class="adm-brand"><span class="adm-mark">${ic('dumb')}</span><div><b>${esc(String(T.nombre || 'HÉCTOR').toUpperCase())}</b><small>TU ENTRENADOR PERSONAL</small></div></div><a href="#/personalizar" class="adm-gear" aria-label="Editar app">${ic('palette')}</a></header>
+  <header class="adm-top"><div class="adm-brand"><span class="adm-mark">${ic('dumb')}</span><div><b>${esc(String(T.nombre || 'HÉCTOR').toUpperCase())}</b><small>TU ENTRENADOR PERSONAL</small></div></div><div class="adm-acc">${modoSwitch()}<a href="#/personalizar" class="adm-gear" aria-label="Editar app">${ic('palette')}</a></div></header>
   <section class="adm-hero"><div class="adm-eyebrow">${fechaLarga()}</div><h1>¡Hola, ${esc(T.nombre)}!</h1><p>Esto es lo importante de tu negocio hoy.</p>
     <div class="adm-kpis"><div><small>Cobrado este mes</small><b>${money(mes)}</b></div><div><small>Por cobrar</small><b class="${deuda ? 'bad' : ''}">${money(deuda)}</b></div><div><small>Clientes con plan</small><b>${act}</b></div></div></section>
   ${nubeChip()}
