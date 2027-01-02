@@ -21,4 +21,13 @@ Actualizado: 29 dic 2026.
    - Migración SQL `supabase/migraciones/…referidos.sql` (+ `supabase/esquema.sql` + README). **Solo como archivo; no aplicarla a su base sin su permiso explícito.**
 2. **Revisión de seguridad** del código y del SQL (sin acceso a la base real sin permiso). Héctor aún no eligió entre esto y la Parte 3.
 3. Confirmar con Héctor que la hoja de Google Sheets ya muestra títulos y formato.
-4. Ofrecido y sin pedir: volver a poner el control de acento/brillo por día en el administrador; agregar el dorado `#E9C46A` a Costa (él pidió quitar dorado, por eso no está); hacer el artefacto una app que guarde datos de verdad; ajustar las letras serif si no le gustan en su celular.
+4. **Lo que falta para que esté completa** (revisado el 1 ene 2027 contra el código; "no encontré" = 0 resultados en `index.html`):
+   - Legal: ya hay aviso de privacidad y aceptación de términos con fecha y versión (`vistaConsentimiento`, tabla `consentimientos`). No encontré política de reembolsos/cambios ni cuestionario de salud dentro de la app (Héctor lo quería como formulario de Google). Textos por revisar con un abogado dominicano.
+   - Cuenta del cliente: no encontré "olvidé mi clave" ni cambio de clave para clientes (registro con `cliente_registrar`, mínimo 8 caracteres).
+   - Avisos: son dentro de la app y por enlace de WhatsApp; la app no usa notificaciones del teléfono (sin API `Notification`/push). Push real necesitaría servidor (Edge Function de Supabase).
+   - Fotos de progreso (antes/después): no existen; necesitarían almacenamiento y consentimiento aparte.
+   - Respaldo: es manual (Ajustes → Exportar respaldo); falta recordatorio o copia automática.
+   - Catálogo de ejercicios: Héctor compartió MoveKit (`movekit-dev.github.io/exercise-database`). Datos gratis con CC BY 4.0 (crédito: "Exercise data by MoveKit (https://movekit.com), licensed under CC BY 4.0."), todo en inglés, 850 ejercicios. Las imágenes/videos gratis llevan marca de agua y son solo para pruebas (no usar con clientes); los limpios son de pago (US$199–399). Plan: catálogo en español empezando por los ejercicios más usados + animaciones propias (`FG`).
+   - Dominio propio (ej. definitiongym.com): quiso tenerlo, aún sin registrar.
+   - Sin probar en el Samsung Note 10 real ni en el GitHub Pages real (desde el sandbox no se puede).
+5. Ofrecido y sin pedir: volver a poner el control de acento/brillo por día en el administrador; agregar el dorado `#E9C46A` a Costa (él pidió quitar dorado, por eso no está); hacer el artefacto una app que guarde datos de verdad; ajustar las letras serif si no le gustan en su celular.
